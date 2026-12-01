@@ -84,14 +84,17 @@ then choose to keep current preferences or reset active defaults.
   **Insert** on a row to put the source's text in as well; **📰 Customize this
   insertion** sets the layout for that batch without touching Preferences.
 - **Insert Source from Selection.** Select a reference you typed, e.g.
-  `Psalms 92:1`, and run it. The citation becomes the source.
+  `Psalms 92:1`, and run it; confirm the match in the review dialog and choose
+  **Insert**. The citation becomes the source.
 - **Several translations at once.** With Translation only or Stacked,
   Ctrl/Cmd-click in **Versions** adds or removes a translation, and Shift-click
   selects a range. A plain click selects only one. The filter box
   finds a language by name (*French*, *français*, *צרפתית*).
 - **Voices** (search Sefaria source sheets, grouped by topic) and **Lexicon**
   (the dictionary: pick a word, then the dictionaries' entries you want)
-  tabs. Each tab keeps its own results; **Enter** searches all three.
+  tabs. Each tab keeps its own results; typing searches the tab in view, and
+  **Enter** also searches the others the text suits (no Lexicon lookup for
+  `Genesis 1:1`).
 - **Session Library (📜):** what you've inserted recently, with pins (texts,
   sheets and words) and a **Copy References** list.
 - **Settings files** (**Preferences → Details → ⇅ Import/Export**, in either interface):
@@ -115,8 +118,8 @@ likely to report as bugs if nobody warns them.
    Divine Name Mappings**, or turn **Apply Divine-Name Replacements On
    Insertion** off to insert the name as Sefaria has it. **Transform Divine
    Names** asks before it changes anything, names what it will change, and
-   works on the body of the tab you have open (not headers, footers,
-   footnotes or other tabs).
+   works on the highlighted text, or with nothing selected, the body of the
+   tab you have open (not headers, footers, footnotes or other tabs).
 2. **Link Texts tells you what it did.** It links the citations it is sure
    of, then shows a summary, asks when a citation could mean more than one
    text, and lists what it couldn't link. By default it sends Sefaria only the

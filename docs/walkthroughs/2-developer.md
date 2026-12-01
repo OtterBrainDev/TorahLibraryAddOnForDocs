@@ -69,7 +69,7 @@ attribution.gs, gematriya.gs, transliteration.gs   pure, Node-testable helpers
    never overwrites one. `menu_layout` is deliberately left unset, so the user
    keeps tracking the code's default menu.
 2. `runUserPreferenceMigrationsIfNeeded_()` reads `prefs_schema_version` and
-   runs every `migrateToV<N>_` with `from < N`, then stamps `30`
+   runs every `migrateToV<N>_` with `from < N`, then stamps `35`
    (`PREFS_SCHEMA_CURRENT_`). Each migration only fills keys that are absent,
    or rewrites a value whose meaning changed (v24's old `teamim_filter =
    "torah"`, which meant Tanakh only, becomes `"tanakh"`).
@@ -128,9 +128,14 @@ Both load the real `.gs` into a `vm` context with fake `PropertiesService` and
    migrations again (they're idempotent, and this covers admin installs where
    `onInstall` never fires), then returns
    `{accountPreferences, sessionState, effectivePreferences, sessionId}`.
-4. **Two storage layers** meet here:
+4. **Three storage layers** meet here:
    - **Account preferences:** `UserProperties`, persistent, and they follow the
      Google account into every Doc.
+   - **This Document's preferences:** a per-Doc overlay stored in
+     `UserProperties` under `document_preferences_<hash of the Doc ID>`
+     (`server/document-preferences.gs`), folded over the account values by
+     `snapshotProperties_` (`server/preferences.gs`). Preferences saves here
+     by default.
    - **Sidebar session overrides:** `CacheService.getUserCache()`, keyed by
      `sessionId`, with a 6-hour TTL (`setSidebarSessionState`). The
      Insertion Options tray (`#layout-tray`, opened by `#open-layout-settings`)
@@ -420,14 +425,18 @@ most time.
    controls. That dialog calls `scanDocumentForReferences()`, so the user sees
    progress instead of a frozen menu, and `getPreferences()` to seed its
    *Customize this insertion* panel.
-3. `buildLinkerScanRequest_`: in **candidates** mode (the default),
-   `buildLinkerScanPayload_` (`server/linker-prefilter.gs`) walks the body
+3. The scope is captured first (`captureLinkerScope_`): the selected
+   body slices when text is highlighted, otherwise the open tab's body.
+   `buildLinkerScanRequest_`: in **candidates** mode (the default),
+   `buildLinkerScanPayload_` (`server/linker-prefilter.gs`) walks that
    text line by line. It keeps lines that contain a known title, a
    `chapter:verse`, a daf (`2a`) or a Hebrew abbreviation, pads them, merges
    overlapping windows, and joins them with a separator, keeping a
    `segments` table that maps payload offsets back to document offsets. Prose
-   with no citation never leaves the document. In **full** mode the whole body
-   is sent. The limit is 100,000 characters, with an explicit error above it.
+   with no citation never leaves the document. In **full** mode the whole
+   scope is sent. The limit is 100,000 characters, with an explicit error
+   above it. Text mixing Hebrew and Latin letters is sent once per linker
+   model (`he`, `en`) and the answers merged by span (`server/sefaria-fetch.gs`).
 4. `findRefsInDocumentText`:
    `POST /api/find-refs?with_text=1&max_segments=1`, then it polls
    `GET /api/async/{task_id}` (backing off, about 30 s in total). `with_text` returns `refData`
@@ -471,8 +480,8 @@ most time.
 7. **Quiet** mode (`runQuietLinkPass_`) skips the dialog: it links the
    unambiguous matches and alerts with every count.
 
-**Be upfront about the limits:** only the body is scanned (not headers,
-footers or footnotes). Polling lasts about 30 s; past that, the dialog says
+**Be upfront about the limits:** only the open tab's body, or the selection
+in it, is scanned (not headers, footers, footnotes or other tabs). Polling lasts about 30 s; past that, the dialog says
 Sefaria was still scanning, rather than reporting no citations. Any network
 failure says Sefaria couldn't be reached (`sefaria-unavailable.test.js`).
 

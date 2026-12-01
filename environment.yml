@@ -1,0 +1,31 @@
+# Development tools for Sefaria for Google Docs, for conda (Miniconda) or
+# micromamba. Nothing here is pushed to Apps Script or shipped to users.
+#
+#   micromamba create -f environment.yml && micromamba activate sefaria-gdocs
+#   conda env create -f environment.yml && conda activate sefaria-gdocs
+#
+# Then, from the repository root:
+#
+#   npm ci                                         # test-only linkedom
+#   npm ci --prefix tools/clasp --ignore-scripts   # the pinned clasp (npx runs it)
+#
+# clasp is not a conda package: it is pinned in tools/clasp/package-lock.json
+# and installed by npm, as the deploy workflow does. See README.md.
+name: sefaria-gdocs
+channels:
+  - conda-forge
+dependencies:
+  # node, npm and npx: `npm test`, clasp, tools/check-sefaria-v3.js,
+  # tools/sync-source-text.js, and pre_clasp_qc.sh's script syntax check.
+  # Version 22 is what CI uses.
+  - nodejs=22
+  # pre_clasp_qc.sh runs its checks in Python 3; tools/check-sefaria-v3.js
+  # fetches through it; tools/*/generate.py are Python 3.
+  - python=3.12
+  # pre_clasp_qc.sh needs Bash 4 or later (mapfile). macOS's /bin/bash is 3.2.
+  - bash>=5
+  # Cloning this repository; tools/proper-names and tools/hebrew-font-coverage
+  # clone their source data.
+  - git
+  # tools/hebrew-font-coverage/generate.py only.
+  - fonttools

@@ -74,7 +74,7 @@ top and a short credit line underneath naming the translation.
 - **Link references** to Sefaria: **🏃 → Link Texts with Sefaria**. Highlight
   text to limit the scan; clear the selection for the document body.
 - **Re-run setup:** **Help → Re-run Setup Wizard**, then keep or reset active preferences.
-- **Share or restore settings:** click **⇅ Import/Export** beside Interface in Preferences. Simple uses current preferences; Everything lets you choose a profile.
+- **Share or restore settings:** open **Preferences → Details → ⇅ Import/Export**. Simple uses current preferences; Everything lets you choose a profile.
 - **Get help:** click **Help** at the bottom of the sidebar, or visit
   [Sefaria's Help Center](https://help.sefaria.org/hc/en-us/sections/20235182393244).
 
@@ -88,6 +88,6 @@ top and a short credit line underneath naming the translation.
 | "Couldn't reach Sefaria" | Check your internet connection and try again. |
 | **Add Source** is greyed out | Read the notice: wait for *Updating preview…* to finish; if the chosen edition is unavailable, choose another in **Versions**; for a heading with no text, pick a specific passage such as `Genesis 1:1`. |
 | A translation leaves out a verse | That edition may not translate the whole passage. The add-on keeps its gaps instead of borrowing another edition's words; choose a fuller edition in **Versions**. |
-| You picked **Genesis** and the preview says **Genesis 1** | A whole book opens at its first chapter, and that one chapter is what **Add Source** inserts. Add a chapter or verse for a different passage. |
+| You picked **Genesis** and see a list of chapters instead of a preview | A whole book shows its table of contents: pick a chapter and **Open section** to preview it. If Sefaria gives no contents, the book opens at its first chapter, and that one chapter is what **Add Source** inserts. |
 | Nothing found | Check the spelling, or try the Hebrew name, or a phrase from the text. |
 | No Voices or Lexicon tab under the search box | It is switched off. Turn it on in **Preferences → Sidebar**, then **Save**. |

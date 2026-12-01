@@ -72,6 +72,41 @@ search, not repairs.
 - **Notes default documented as Separate.** Help, the README and the
   walkthroughs said Omit; the default has been Separate since 2026-11-25.
 
+### Documentation updates and improvements
+
+These update the repository's documents and the add-on's Help text; nothing
+else in the add-on changes.
+
+- **README: setting up.** *Try it before it is published* starts with the
+  commands to download the code (`git clone`, or the ZIP). A new
+  *Development tools* section lists every tool the README and the
+  repository's scripts call (Node.js 22, Python 3, Bash 4 or later, git,
+  fontTools, the pinned clasp, linkedom), and `environment.yml` provides them
+  as a micromamba or Miniconda environment. The repository structure lists
+  the files that exist now, and its documents are links.
+- **Documents for Sefaria in one folder.** The review notes, the Marketplace
+  console package, the draft upgrade notice, the pre-upstream review and the
+  store assets moved to `docs/for-sefaria/`, with an index. `docs/PRIVACY.md`
+  stays where the add-on links to it.
+- **The end-user guide** (`google-docs-walkthrough.md`) moved into
+  `docs/walkthroughs/`, beside the five demo scripts.
+- **Walkthroughs caught up with the code.** Preferences save to This Document
+  by default, and the Profiles column shows in both interfaces; 🖉 and
+  ⇅ Import/Export are in the Details tab. Insert Source from Selection always
+  opens the review dialog. Transform Divine Names works on a selection;
+  Unlink Sources asks first and covers every tab, header, footer and
+  footnote. A book title shows its table of contents. Link Texts scans the
+  selection or the open tab, with both linker models on mixed text. Auto-Scale
+  Hebrew is described, with a stress-test row. New stress-test rows cover
+  Link Texts and Gematriya Count on a selection.
+- **Help: Auto-Scale Hebrew.** Help → Insertion Options explains why it exists
+  (many fonts draw Hebrew smaller than Latin at the same size), how to turn it
+  on or off (Preferences → Insertion → Layout, then Save), when the switch
+  shows and what it never resizes. Troubleshooting has *The Hebrew looks
+  smaller (or larger) than the English*, and About → New in 2.0 lists it.
+- **Schema number.** The live test checklist and the review notes named
+  preference schema 34 as current; it is 35.
+
 ### Earlier unreleased changes
 
 - **Transform Divine Names** uses selected text when highlighted and the current tab’s body otherwise. The confirmation and replacement count name the scope.

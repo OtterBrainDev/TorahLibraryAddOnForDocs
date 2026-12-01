@@ -770,9 +770,9 @@ different repo.
   add-on's pages load from. The add-on and the listing link to Sefaria's own
   privacy policy and terms.
 - `docs/archive/` — planning documents from earlier stages; historical only.
-- `docs/marketplace-listing.md` — the store console package: every console
+- `docs/for-sefaria/marketplace-listing.md` — the store console package: every console
   field, the listing copy, and the release procedure.
-- `docs/for-sefaria-review.md` — what is left for Sefaria to decide, change
+- `docs/for-sefaria/for-sefaria-review.md` — what is left for Sefaria to decide, change
   and check to publish this under its own name, and what an in-place upgrade
   of *Sefaria for Google Docs* 1.0 needs.
 - `docs/architecture.md` — the server/client boundary, the include
@@ -809,6 +809,9 @@ different repo.
 - `test/tests/` — Node unit tests.
 - `test/ui/` — contract / snapshot / wiring tests.
 - `pre_clasp_qc.sh` — the last line of defense before `clasp push`.
+- `environment.yml` — micromamba / Miniconda environment for the
+  development tools (Node 22, Python 3, Bash 4+, git, fontTools); the npm
+  packages still come from `npm ci`. See README *Development tools*.
 
 ### Selection and setup contracts
 

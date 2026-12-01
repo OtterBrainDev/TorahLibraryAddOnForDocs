@@ -113,7 +113,7 @@ and the grep that finds stragglers.
 5. `npm ci && npm test` — expect **0 failing and 0 skipped**. A non-zero skipped
    count means `npm ci` did not run and the sanitizer assertions sat out.
 6. `bash pre_clasp_qc.sh apps-script` — exit 0.
-7. Work `docs/marketplace-listing.md` if scopes or data handling changed.
+7. Work `docs/for-sefaria/marketplace-listing.md` if scopes or data handling changed.
 8. Tag the commit `v2.0.X`, and freeze the build with the same text:
    `clasp version "v2.0.X"`. The tag is the only durable record that a given
    commit is what a given user is running.

@@ -12,12 +12,14 @@ want → link the whole document → tidy up.**
 ## 1. Set your defaults once (5 min)
 
 Open **⚙︎** (bottom of the sidebar; it says *Opening Preferences…* while it
-loads) or **Extensions → Sefaria for Google Docs → Preferences**. These are saved to
-your Google account and apply in every document.
+loads) or **Extensions → Sefaria for Google Docs → Preferences**. Changes
+save to **This Document** unless you select **User Profile** or a named profile
+in the Profiles column; those follow your Google account into every document
+(see **Profiles** below).
 
 At the top, **Interface** should be **Everything**. **Simple** hides the result
-sort, Restore Corpus and 🧪 in the sidebar, plus the Search, Linking, Advanced
-and Experimental tabs and the Profiles column here. This tour uses Everything.
+sort, Restore Corpus and 🧪 in the sidebar, plus the Search, Linking and
+Experimental tabs here. This tour uses Everything.
 
 **Insertion tab: fonts and titles**
 
@@ -37,6 +39,11 @@ the same for the citation.
   marks a font lacks in Noto Serif Hebrew (Noto Sans Hebrew for a sans-serif
   font). There's no setting; Help → Insertion Options → *Fonts and
   cantillation marks* explains it.
+- **Layout → Auto-Scale Hebrew** (off by default) shows while the Hebrew font
+  and size are both left to match the document. On, it enlarges Hebrew
+  letters where needed to balance nearby Latin text, in fonts whose letter
+  heights have been measured; explicit fonts and sizes, unmeasured fonts and
+  text inserted into Hebrew keep their size.
 - **Layout → Title style → Heading 2 or 3.** Every inserted source then
   shows up in the document outline and in a table of contents. For a long
   source sheet this is the most useful setting in the add-on. The title
@@ -294,13 +301,15 @@ alone.
 ## 6. Tidy up (2 min)
 
 - **Insert Source from Selection** (**Sel → ס**): type `Psalms 92:1` in your
-  notes, select it, run it, and the citation becomes the source.
+  notes, select it and run it; confirm the match in the review dialog and
+  choose **Insert**: the citation becomes the source.
 - **Transform Divine Names** (**ה → ש**): apply your divine-name rules to text
   already in the document, including text you pasted from elsewhere. Highlight
   a passage to limit the replacements to it. Clear the selection to use the
   current tab’s body. It names the scope and asks first.
 - **Unlink Sources** (menu): removes every sefaria.org link and leaves other
-  links alone. Useful before printing.
+  links alone. It asks first and covers every tab, header, footer and
+  footnote. Useful before printing.
 - **Gematriya Count** (menu): the gematria total of the selection or the whole
   document.
 
