@@ -46,6 +46,7 @@ test('the citation paragraph takes the citation style', () => {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('apps-script/server/source-text.gs', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('apps-script/server/insertion-content.gs', 'utf8'), context);
   vm.runInContext(fs.readFileSync('apps-script/server/insertion.gs', 'utf8'), context);
   context.applyRoleTypography_ = (paragraph, typography, role) => { paragraph.roles.push(role); };
   const paragraph = {

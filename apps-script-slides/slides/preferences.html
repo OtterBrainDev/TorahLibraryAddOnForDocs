@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Preferences</title>
+    <?!= include('shared/ui/head'); ?>
+    <?!= include('shared/css/native-controls'); ?>
+    <?!= include('css/tokens'); ?>
+    <style>
+      body { margin: 0; padding: 16px 18px; font: 13px/1.5 Roboto, Arial, sans-serif; color: var(--text); background: var(--bg); }
+      h2 { font-size: 14px; margin: 0 0 4px; color: var(--sefaria-blue); }
+      fieldset { border: 0; margin: 0 0 18px; padding: 0; }
+      legend { padding: 0; font-size: 14px; font-weight: 700; color: var(--sefaria-blue); }
+      .sp-help { margin: 2px 0 8px; color: var(--muted); }
+      .sp-choice { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; }
+      .sp-choice span { display: block; }
+      .sp-choice small { display: block; color: var(--muted); }
+      .sp-slider-row { display: flex; align-items: center; gap: 12px; }
+      .sp-slider-row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+      .sp-slider-value { flex: 0 0 auto; min-width: 9ch; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .sp-meaning { margin: 8px 0 0; padding: 8px 10px; background: var(--panel); border: 1px solid var(--row-divider); border-radius: 6px; }
+      .sp-meaning p { margin: 0; }
+      .sp-meaning p + p { margin-top: 4px; color: var(--muted); }
+      .sp-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+      .sp-status { margin-right: auto; color: var(--muted); }
+      .sp-status.is-error { color: var(--halakhah-red); }
+      .sp-version { margin: 12px 0 0; color: var(--muted); font-size: 11px; text-align: right; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <fieldset>
+        <legend>Where a source goes</legend>
+        <p class="sp-help">When text or a text box, shape or table cell is selected, the source goes there: after the paragraph the selection is in, or at the end of the selected element's text. With nothing like that selected:</p>
+        <label class="sp-choice">
+          <input type="radio" name="slides_insert_target" value="current_slide">
+          <span>Add a text box to the current slide<small>The box fills the slide, less 0.1 inch on each side.</small></span>
+        </label>
+        <label class="sp-choice">
+          <input type="radio" name="slides_insert_target" value="new_slide">
+          <span>Add a new slide after the current one<small>A blank slide, with the same full-slide text box.</small></span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend id="sp-warning-legend">Warn before long inserts</legend>
+        <p class="sp-help" id="sp-warning-help">Ask before inserting a source that is likely to run past the bottom of its box. Vowel points and cantillation marks are not counted.</p>
+        <div class="sp-slider-row">
+          <input type="range" id="slides-insert-warning-chars" aria-labelledby="sp-warning-legend" aria-describedby="sp-warning-help sp-meaning">
+          <output class="sp-slider-value" id="sp-slider-value" for="slides-insert-warning-chars"></output>
+        </div>
+        <div class="sp-meaning" id="sp-meaning">
+          <p id="sp-meaning-share"></p>
+          <p id="sp-meaning-fonts"></p>
+        </div>
+      </fieldset>
+
+      <div class="sp-actions">
+        <span class="sp-status" id="sp-status" role="status" aria-live="polite"></span>
+        <button type="button" id="sp-cancel">Cancel</button>
+        <button type="button" class="action" id="sp-save">Save</button>
+      </div>
+      <p class="sp-version" id="sp-version"></p>
+    </main>
+
+    <script type="application/json" id="app-config"><?!= appConfigJson ?></script>
+    <?!= include('slides/font-metrics'); ?>
+    <script>
+// The dialog's two settings. Every value shown is set with textContent; the
+// server checks what is saved (saveSlidesPreferences).
+var SP_CONFIG = JSON.parse(document.getElementById('app-config').textContent);
+
+// Visible characters a text area holds: the same arithmetic as
+// slidesCapacity_ (server/slides-capacity.gs), with the geometry the server
+// sent. test/ui/slides-preferences.test.js holds the two together.
+function spCapacity(width, height, advance, line, size) {
+  var geometry = SP_CONFIG.geometry;
+  return width / (advance * size) * geometry.wrap * Math.floor(height / (line * size) + 1e-9);
+}
+
+// What a new full-slide box takes before the warning, in `font` at the
+// reference size, from the measured table (FONT_METRICS, generated).
+function spNewBoxLimit(chars, font) {
+  var entry = FONT_METRICS[font];
+  if (!entry || !(entry.he > 0)) return null;
+  var geometry = SP_CONFIG.geometry;
+  var width = geometry.pageWidth - 4 * geometry.inset;
+  var height = geometry.pageHeight - 4 * geometry.inset;
+  return chars / SP_CONFIG.referenceCapacity * spCapacity(width, height, entry.he, entry.line, SP_CONFIG.reference.size);
+}
+
+function spFormat(value) {
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function spRoundTo(value, step) {
+  return Math.round(value / step) * step;
+}
+
+function spRender() {
+  var slider = document.getElementById('slides-insert-warning-chars');
+  var chars = Number(slider.value);
+  document.getElementById('sp-slider-value').textContent = spFormat(chars) + ' characters';
+  var share = Math.round(chars / SP_CONFIG.referenceCapacity * 100);
+  document.getElementById('sp-meaning-share').textContent =
+    'Warns when a source is estimated to take more than about ' + share + '% of the height of the place it is going' +
+    (share > 100 ? ' (more than a box holds: in effect, only when it will not fit by a wide margin).' : '.');
+  var parts = ['Noto Sans Hebrew', 'Noto Serif Hebrew'].map(function (font) {
+    var limit = spNewBoxLimit(chars, font);
+    return limit == null ? '' : font + ' about ' + spFormat(spRoundTo(limit, 10));
+  }).filter(Boolean);
+  document.getElementById('sp-meaning-fonts').textContent = parts.length
+    ? 'In a new full-slide box at ' + SP_CONFIG.reference.size + ' pt, that is: ' + parts.join('; ') + ' characters. An estimate from the fonts\' measurements, not from a real slide.'
+    : '';
+}
+
+function spStatus(message, isError) {
+  var status = document.getElementById('sp-status');
+  status.textContent = message;
+  status.classList.toggle('is-error', !!isError);
+}
+
+function spInit() {
+  var slider = document.getElementById('slides-insert-warning-chars');
+  slider.min = SP_CONFIG.slider.min;
+  slider.max = SP_CONFIG.slider.max;
+  slider.step = SP_CONFIG.slider.step;
+  slider.value = SP_CONFIG.values.slides_insert_warning_chars;
+  var radios = document.querySelectorAll('input[name="slides_insert_target"]');
+  Array.prototype.forEach.call(radios, function (radio) {
+    radio.checked = radio.value === SP_CONFIG.values.slides_insert_target;
+  });
+  document.getElementById('sp-version').textContent = 'Sefaria for Google Slides, version ' + SP_CONFIG.version;
+  slider.addEventListener('input', spRender);
+  document.getElementById('sp-cancel').addEventListener('click', function () { google.script.host.close(); });
+  document.getElementById('sp-save').addEventListener('click', spSave);
+  spRender();
+}
+
+function spSave() {
+  var chosen = document.querySelector('input[name="slides_insert_target"]:checked');
+  var save = document.getElementById('sp-save');
+  save.disabled = true;
+  spStatus('Saving…', false);
+  google.script.run
+    .withSuccessHandler(function () { google.script.host.close(); })
+    .withFailureHandler(function (error) {
+      save.disabled = false;
+      spStatus((error && error.message) || 'These settings could not be saved. Try again.', true);
+    })
+    .saveSlidesPreferences({
+      slides_insert_target: chosen ? chosen.value : '',
+      slides_insert_warning_chars: document.getElementById('slides-insert-warning-chars').value
+    });
+}
+
+spInit();
+    </script>
+  </body>
+</html>

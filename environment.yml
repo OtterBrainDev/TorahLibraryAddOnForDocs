@@ -27,5 +27,5 @@ dependencies:
   # Cloning this repository; tools/proper-names and tools/hebrew-font-coverage
   # clone their source data.
   - git
-  # tools/hebrew-font-coverage/generate.py only.
+  # tools/hebrew-font-coverage/generate.py and tools/font-metrics/generate.py.
   - fonttools

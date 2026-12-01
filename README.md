@@ -498,6 +498,14 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - `apps-script/css/` — tokens and component styles composed via `include()`.
 - `apps-script/shared/` — partials shared by the entry templates: `ui/` (head and core client helpers), `css/` (including `native-controls`), `composition-card/`, `insertion-options/`, `fonts/`, `surprise-me/` and the generated `source-text.html`.
 
+### The Slides add-on (started, not yet run in Google Slides)
+
+`apps-script-slides/` is a second add-on, for Google Slides: its own Apps Script project, with its own manifest and scopes. It has the Texts sidebar and inserts one source into a text box. It has been tested only against stand-ins for Google Slides, and has never been pushed or run there.
+
+- `apps-script-slides/server/` and `slides/` — its own code: placement, the insert, the overflow warning, the menu, Preferences.
+- `apps-script-slides/core/` — the Docs add-on's Docs-free files, **generated** by `node tools/sync-core.js` from `tools/core-manifest.json`. Edit the file under `apps-script/` and run the tool; never edit `core/`.
+- [`docs/slides-addon.md`](./docs/slides-addon.md) — what is built, the design, and the live checks still to be made.
+
 ### Documentation
 
 - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) - User-facing changes by release.
@@ -507,6 +515,7 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - [`docs/for-sefaria/`](./docs/for-sefaria/README.md) - For Sefaria: the review notes and what is left to publish it under Sefaria's name, the Marketplace console package and release procedure, the draft upgrade notice, the pre-upstream review and the store assets.
 - [`docs/sefaria-api-migration.md`](./docs/sefaria-api-migration.md) - The Sefaria Texts v3 migration handoff.
 - [`docs/architecture.md`](./docs/architecture.md), [`docs/regression-log.md`](./docs/regression-log.md), [`docs/versioning.md`](./docs/versioning.md) - For contributors.
+- [`docs/slides-addon.md`](./docs/slides-addon.md) - The Slides add-on: design, state and pending live checks.
 - [`docs/archive/`](./docs/archive/README.md) - Earlier planning documents, historical only.
 
 ### Tooling
@@ -514,12 +523,14 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - [`environment.yml`](./environment.yml) - micromamba / Miniconda environment for the development tools (see [Development tools](#development-tools)).
 - [`pre_clasp_qc.sh`](./pre_clasp_qc.sh) - Checks that must pass before `clasp push`.
 - `tools/clasp/` - The pinned clasp and the optional deploy workflow ([README](./tools/clasp/README.md)).
-- `tools/hebrew-font-coverage/`, `tools/mishneh-torah-sections/`, `tools/proper-names/` - Generators for the generated `.gs` files, each with its own README.
+- `tools/hebrew-font-coverage/`, `tools/mishneh-torah-sections/`, `tools/proper-names/`, `tools/font-metrics/` - Generators for the generated `.gs` files, each with its own README.
+- `tools/sync-core.js`, `tools/core-manifest.json` - Copy the files the Slides add-on shares into `apps-script-slides/core/` (`--check` reports any difference).
 - `tools/check-sefaria-v3.js` - Opt-in live checks against Sefaria (`node tools/check-sefaria-v3.js`).
 
 ### Tests
 - `test/tests/*.test.js` - Unit tests for server logic (insertion, attribution, preferences and migrations, Hebrew display and divine names, linker, search normalization, the HTML sanitizer, triggers), loading the real `.gs` files via `vm`.
 - `test/ui/*.test.js` - Template, contract and snapshot tests for the sidebar and dialog entry points.
+- `test/helpers/` - Stand-ins for `SlidesApp`, for the Slides add-on's tests.
 - Run everything with `npm ci && npm test` from the repo root. `CLAUDE.md` lists every test file and the expected count.
 
 ## Development workflow

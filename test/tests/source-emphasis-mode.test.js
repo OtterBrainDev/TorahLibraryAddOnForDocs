@@ -18,9 +18,10 @@ const vm = require('node:vm');
 const PREFS = 'apps-script/server/preferences.gs';
 const MENU = 'apps-script/server/menu-layout.gs';
 const INSERTION = 'apps-script/server/insertion.gs';
+const INSERTION_CONTENT = 'apps-script/server/insertion-content.gs';
 // Every role paragraph borrows missing Hebrew marks (always on), so the
 // insert path needs the font table and its planner.
-const FONTS = ['apps-script/server/hebrew-font-coverage.gs', 'apps-script/server/hebrew-fonts.gs'];
+const FONTS = ['apps-script/server/hebrew-font-coverage.gs', 'apps-script/server/hebrew-fonts.gs', 'apps-script/server/hebrew-fonts-docs.gs'];
 const CARD = 'apps-script/shared/composition-card/shared.html';
 
 function load(files, props = {}) {
@@ -73,7 +74,7 @@ function applyEdits(text, edits) {
   return out;
 }
 
-const ctx = load([MENU, PREFS, ...FONTS, INSERTION]);
+const ctx = load([MENU, PREFS, ...FONTS, INSERTION_CONTENT, INSERTION]);
 const only = (html) => {
   const { text, runs } = parse(html);
   return applyEdits(text, ctx.planEmphasisOnlyEdits_(text, runs));

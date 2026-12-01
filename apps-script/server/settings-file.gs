@@ -57,7 +57,7 @@ var SETTINGS_FILE_GROUPS_ = [
 
 function settingsFileGroupOf_(key) {
   if (key === 'menu_layout' || key === 'experimental_features_enabled' || key === 'surprise_me_enabled' || /^show_(voices|lexicon)_tab$|^sidebar_/.test(key)) return 'menu';
-  if (/^search_corpus_|^lexicon_dictionary_|^voices_topic_|^hidden_translation_languages$|^show_unavailable_translations$|^link_texts_default$|^link_sources_insert_after_linking$|^linker_|^insert_from_selection_replace$/.test(key)) return 'search';
+  if (/^search_corpus_|^lexicon_dictionary_|^voices_topic_|^hidden_translation_languages$|^show_unavailable_translations$|^link_texts_default$|^link_sources_insert_after_linking$|^linker_|^insert_from_selection_replace$|^slides_insert_/.test(key)) return 'search';
   if (key === 'auto_scale_hebrew') return 'look';
   if (/_font(_size|_style|_color|_background)?$|^emphasis_(bold|italic)_|_format_override$|_edition_label$|^source_title_heading$|^translation_language_typography$/.test(key)) return 'look';
   return 'text';
@@ -82,6 +82,8 @@ function settingsFileValueOk_(key, value, defaults) {
   if (text.length > PREFERENCE_VALUE_MAX_CHARS_) return false;
   var fallback = defaults[key];
   if (key === 'source_notes_mode') return ['omit', 'inline', 'separate'].indexOf(text) >= 0;
+  if (key === 'slides_insert_target') return SLIDES_INSERT_TARGETS_.indexOf(text) >= 0;
+  if (key === 'slides_insert_warning_chars') return isSlidesWarningChars_(text);
   // Older profiles could export this generated sentinel because these keys
   // had no canonical defaults. An old settings file must not reintroduce it.
   if (['voices_insert_mode_default', 'voices_translit_default', 'lexicon_insert_mode_default'].indexOf(key) >= 0 && text === 'undefined') return false;

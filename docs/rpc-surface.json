@@ -55,7 +55,7 @@
     {
       "name": "getInsertionPointFont",
       "arity": 0,
-      "definedIn": "apps-script/server/hebrew-fonts.gs"
+      "definedIn": "apps-script/server/hebrew-fonts-docs.gs"
     },
     {
       "name": "getNameCandidates",

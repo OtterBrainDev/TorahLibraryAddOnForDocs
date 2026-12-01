@@ -25,8 +25,8 @@ function loadServer(props = {}) {
   };
   vm.createContext(context);
   ['apps-script/server/utils.gs', 'apps-script/server/menu-layout.gs', 'apps-script/server/preferences.gs',
-    'apps-script/server/hebrew-font-coverage.gs', 'apps-script/server/hebrew-fonts.gs',
-    'apps-script/server/source-text.gs', 'apps-script/server/insertion.gs', 'apps-script/gematriya.gs', 'apps-script/server/text-processing.gs',
+    'apps-script/server/hebrew-font-coverage.gs', 'apps-script/server/hebrew-fonts.gs', 'apps-script/server/hebrew-fonts-docs.gs',
+    'apps-script/server/source-text.gs', 'apps-script/server/insertion-content.gs', 'apps-script/server/insertion.gs', 'apps-script/gematriya.gs', 'apps-script/server/text-processing.gs',
   ].forEach((file) => vm.runInContext(read(file), context, { filename: file }));
   return context;
 }

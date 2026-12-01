@@ -125,6 +125,47 @@ else in the add-on changes.
 - **Schema number.** The live test checklist and the review notes named
   preference schema 34 as current; it is 35.
 
+### A Slides add-on is started (not released, not yet run in Google Slides)
+
+Nothing here changes Sefaria for Google Docs: its behavior, its version and
+its permissions are as they were.
+
+- **`apps-script-slides/`** is a second Apps Script project, for Google
+  Slides, with its own manifest (`presentations.currentonly`; no documents
+  scope). It opens the Texts sidebar and inserts one source into a text box:
+  a linked title, the text, the transliteration, the edition credits, with
+  the Hebrew filters, right-to-left Hebrew paragraphs and the borrowed
+  cantillation marks. The source goes after selected text, or at the end of a
+  selected text box, shape or table cell; with nothing selected, into a new
+  text box on the current slide or on a new slide. It asks before an insert
+  estimated to overfill its box (Insert anyway, or Cancel). Its version is
+  0.1 (`docs/VERSION-slides.json`). It has been tested against stand-ins for
+  Google Slides only. [`docs/slides-addon.md`](slides-addon.md) lists what has
+  to be checked in a real presentation.
+- **Shared code is copied, not duplicated by hand.** `node tools/sync-core.js`
+  copies the Docs-free files listed in `tools/core-manifest.json` into
+  `apps-script-slides/core/`; a test fails if a copy differs. To make that
+  possible, the pure parts of two files moved into files of their own
+  (`server/insertion-content.gs`, `server/hebrew-fonts-docs.gs`), with no
+  change in what they do.
+- **`tools/font-metrics/`** measures the average character advance and the
+  line height of every font in the pickers, from the font files. The Slides
+  add-on estimates a text box's capacity from it.
+- **`pre_clasp_qc.sh`** runs on either project. The deploy workflow has a
+  Slides job, skipped until a repository sets `CLASP_SCRIPT_ID_SLIDES`.
+
+### Preference schema 36: two settings for the Slides add-on
+
+- **`slides_insert_target` and `slides_insert_warning_chars` (schema 36).**
+  The Slides add-on under `apps-script-slides/` shares this add-on's
+  preference code, so its two settings are declared here: where an insert goes
+  when nothing is selected (`current_slide`, the default, or `new_slide`), and
+  the length it warns at (200 to 4,000 visible characters in steps of 50,
+  default 1,000). The Docs add-on reads neither and shows neither in
+  Preferences; nothing a user stored is changed. A settings file carries them
+  in its *Search and linking* part. The migration gives each its default to
+  anyone without one.
+
 ### Earlier unreleased changes
 
 - **Transform Divine Names** uses selected text when highlighted and the current tab’s body otherwise. The confirmation and replacement count name the scope.

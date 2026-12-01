@@ -4,7 +4,7 @@ Written 2026-11-17 against the 2.0.0 release candidate (816 tests passing,
 `pre_clasp_qc.sh` clean, preference schema 31).
 
 The dated counts describe the original review. The current source targets
-2.0.0, preference schema 35 ([`docs/VERSION.json`](../VERSION.json)). The [API handoff](../sefaria-api-migration.md)
+2.0.0, preference schema 36 ([`docs/VERSION.json`](../VERSION.json)). The [API handoff](../sefaria-api-migration.md)
 records the Texts v3 migration and related behavior. The engineering review
 below identifies what can be verified in source and which checks require
 the release candidate running in Google Docs.

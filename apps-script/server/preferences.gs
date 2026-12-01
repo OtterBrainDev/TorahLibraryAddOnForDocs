@@ -122,7 +122,9 @@ const SETTINGS = [
   "sidebar_quick_actions_hidden",
   "sidebar_options_hidden",
   "menu_layout",
-  "insert_from_selection_replace"
+  "insert_from_selection_replace",
+  "slides_insert_target",
+  "slides_insert_warning_chars"
 ];
 
 //returns the user preference w.r.t. displaying the versioning dropdowns in the insertion module
@@ -275,7 +277,7 @@ function getDefaultPreferences() {
     // the Hebrew, in its column (what it has always done), or a column of
     // its own "left" or "right" of the Hebrew's. Stacked and Hebrew-only
     // inserts always put it below the Hebrew. normalizeTransliterationPosition_
-    // in insertion.gs reads anything else as "below".
+    // in insertion-content.gs reads anything else as "below".
     transliteration_position: "below",
     transliteration_overrides: "{}",
     transliteration_is_biblical_hebrew: true,
@@ -373,8 +375,42 @@ function getDefaultPreferences() {
     // named profiles and which one is in use, as JSON. "" = none made yet: the
     // settings in use are the only set. Not in SETTINGS: written only by the
     // profile functions, never by setPreferences or a settings file.
-    settings_profiles: ""
+    settings_profiles: "",
+    // The Slides add-on (apps-script-slides/; this file is shared with it).
+    // Nothing in the Docs add-on reads either.
+    // Where an insert goes when no text or text-capable element is selected:
+    // "current_slide" (a new text box on the slide in view) or "new_slide"
+    // (a blank slide after it, with a new text box).
+    slides_insert_target: SLIDES_INSERT_TARGETS_[0],
+    // Warn before an insert estimated to fill more of its box than this many
+    // visible characters fill a full slide at the reference font
+    // (apps-script-slides/server/slides-capacity.gs). Preferences' slider.
+    slides_insert_warning_chars: String(SLIDES_WARNING_CHARS_.fallback)
   };
+}
+
+// ── Slides add-on settings (schema 36) ────────────────────────────────────
+var SLIDES_INSERT_TARGETS_ = ['current_slide', 'new_slide'];
+var SLIDES_WARNING_CHARS_ = { min: 200, max: 4000, step: 50, fallback: 1000 };
+
+/** "current_slide" or "new_slide"; anything else is "current_slide". */
+function normalizeSlidesInsertTarget_(value) {
+  var target = String(value == null ? '' : value).trim();
+  return SLIDES_INSERT_TARGETS_.indexOf(target) >= 0 ? target : SLIDES_INSERT_TARGETS_[0];
+}
+
+/** Whether `value` is a position of the warning slider: 200 to 4000 in steps of 50. */
+function isSlidesWarningChars_(value) {
+  var text = String(value == null ? '' : value).trim();
+  if (!/^\d{3,4}$/.test(text)) return false;
+  var chars = Number(text);
+  return chars >= SLIDES_WARNING_CHARS_.min && chars <= SLIDES_WARNING_CHARS_.max &&
+    chars % SLIDES_WARNING_CHARS_.step === 0;
+}
+
+/** The stored warning length as a number; anything the slider cannot hold is 1000. */
+function normalizeSlidesWarningChars_(value) {
+  return isSlidesWarningChars_(value) ? Number(String(value).trim()) : SLIDES_WARNING_CHARS_.fallback;
 }
 
 // ── Sidebar controls (Preferences → Sidebar) ──────────────────────────────
@@ -747,7 +783,7 @@ function getTypographySettings(properties) {
     he: userProperties.getProperty("hebrew_link_format_override") !== "false"
   };
   // Whether a linked title names its edition (unset is on: linked titles
-  // always did). See linkedTitleText_ in insertion.gs.
+  // always did). See linkedTitleText_ in insertion-content.gs.
   const linkEditionLabel = {
     en: userProperties.getProperty("sefaria_link_edition_label") !== "false",
     he: userProperties.getProperty("hebrew_link_edition_label") !== "false"

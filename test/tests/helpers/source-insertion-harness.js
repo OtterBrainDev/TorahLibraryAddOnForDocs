@@ -86,7 +86,7 @@ function loadSourceInsertion({ preferences = {}, versions = {} } = {}) {
   vm.createContext(ctx);
   for (const file of ['gematriya.gs', 'server/menu-layout.gs', 'server/preferences.gs', 'server/source-text.gs',
     'server/text-processing.gs', 'server/utils.gs', 'server/insertion-target.gs',
-    'server/hebrew-font-coverage.gs', 'server/hebrew-fonts.gs', 'server/insertion.gs']) {
+    'server/hebrew-font-coverage.gs', 'server/hebrew-fonts.gs', 'server/hebrew-fonts-docs.gs', 'server/insertion-content.gs', 'server/insertion.gs']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps-script', file), 'utf8'), ctx, { filename: file });
   }
   ctx.findReference = (ref, selected) => {

@@ -283,7 +283,7 @@ test('Factory applies the complete preset while preserving inactive profiles, hi
   };
   const { ctx, props, calls } = load(initial);
   const preset = vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx);
-  assert.equal(Object.keys(preset).length, 113);
+  assert.equal(Object.keys(preset).length, 115);
   const result = ctx.restorePreferencePreset('factory', 'p1');
   assert.equal(result.uiMode, 'simple');
   assert.equal(result.preferences.source_notes_mode, 'separate');
@@ -324,4 +324,21 @@ test('profile reset affects only profile fields and saves refuse a stale profile
   assert.equal(props.store.source_notes_mode, 'inline');
   assert.equal(props.store.show_voices_tab, 'true');
   assert.equal(props.store.linker_upload_acknowledged, undefined);
+});
+
+test('the Slides settings: in the Search part, never in a profile, and only values they can hold', () => {
+  const { ctx } = load();
+  const defaults = ctx.getDefaultPreferences();
+  for (const key of ['slides_insert_target', 'slides_insert_warning_chars']) {
+    assert.equal(ctx.settingsFileGroupOf_(key), 'search', key);
+    assert.ok(ctx.settingsFileKeys_().includes(key), key);
+    assert.ok(!ctx.settingsProfileKeys_().includes(key), key + ' is not part of a profile');
+    assert.ok(ctx.settingsFileValueOk_(key, defaults[key], defaults), key + ' default');
+  }
+  assert.ok(ctx.settingsFileValueOk_('slides_insert_target', 'new_slide', defaults));
+  assert.ok(!ctx.settingsFileValueOk_('slides_insert_target', 'every_slide', defaults));
+  assert.ok(ctx.settingsFileValueOk_('slides_insert_warning_chars', '4000', defaults));
+  for (const bad of ['150', '4050', '1025', 'lots', '']) {
+    assert.ok(!ctx.settingsFileValueOk_('slides_insert_warning_chars', bad, defaults), bad);
+  }
 });

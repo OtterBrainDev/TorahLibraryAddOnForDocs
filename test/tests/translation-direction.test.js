@@ -155,7 +155,7 @@ function loadInsertion(resolved) {
   vm.createContext(context);
   // text-processing.gs for the "Line by line" pairing (buildAlignedLinePairs_).
   for (const file of ['apps-script/gematriya.gs', 'apps-script/server/source-text.gs', 'apps-script/server/text-processing.gs',
-    'apps-script/server/utils.gs', 'apps-script/server/insertion-target.gs', 'apps-script/server/insertion.gs']) {
+    'apps-script/server/utils.gs', 'apps-script/server/insertion-target.gs', 'apps-script/server/insertion-content.gs', 'apps-script/server/insertion.gs']) {
     vm.runInContext(read(file), context, { filename: file });
   }
   context.formatDataForPesukim = (d) => d;

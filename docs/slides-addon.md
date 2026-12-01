@@ -1,0 +1,332 @@
+# The Slides add-on
+
+A second add-on in this repository, for Google Slides, under
+`apps-script-slides/`. It is a separate Apps Script project with its own
+manifest, scopes and stored preferences. It shares the Docs add-on's Docs-free
+code as generated copies.
+
+**State: started, never run in Google Slides.** Everything below is built and
+tested against stand-ins for `SlidesApp` (`test/helpers/slides-app.js`). Nothing
+has been pushed to Apps Script and nothing has been seen in a real
+presentation. [Live checks still pending](#live-checks-still-pending) lists what
+has to be looked at before any of it is called working.
+
+**Version: 0.1.** The owner set it, and will move it to 1.0 when they are
+happy with the add-on. [`docs/VERSION-slides.json`](VERSION-slides.json) holds
+it; `docs/VERSION.json` is the Docs add-on's and does not describe this one.
+
+## What is built
+
+| Phase | What | State |
+| --- | --- | --- |
+| 0 | `tools/font-metrics/`: advance and line height of every picker font | Built |
+| 1 | The project, the shared core, QC on both roots, the deploy job, the RPC surface | Built |
+| 2 | Texts sidebar; insert one source; the overflow warning; two preferences | Built against the fakes |
+| 3 | Tables: side-by-side columns and Line by line | Arithmetic only (below) |
+| 4 | Link Texts and Transform Divine Names | Not started (below) |
+| later | Voices, Lexicon, several translations at once, Session Library, Help | Not started |
+
+## How the two add-ons share code
+
+Apps Script has no module loader, and a script project is one flat set of
+files. So the shared files exist twice, and a tool and a test keep the copies
+identical.
+
+- `tools/core-manifest.json` lists the shared files: server code with no
+  `DocumentApp` call, and the sidebar with every partial it includes.
+- `node tools/sync-core.js` copies each one from `apps-script/` to the same
+  path under `apps-script-slides/core/`, under a one-line header that says
+  "generated: edit `apps-script/...` instead". `--check` writes nothing and
+  exits 1 on any difference.
+- `test/ui/slides-core-sync.test.js` fails when a copy differs, when a listed
+  file was never copied, or when `core/` holds a file the manifest does not
+  list.
+
+**Edit a shared file in `apps-script/`, then run `node tools/sync-core.js`.
+Never edit `core/`.**
+
+A file that mixes Docs calls with pure logic is split in `apps-script/` first,
+in its own commit, with the Docs tests green. That has been done three times:
+`server/insertion-content.gs` (what an insert says) out of `insertion.gs`,
+`server/hebrew-fonts-docs.gs` (the calls that touch the document) out of
+`hebrew-fonts.gs`, and the small `resolveInsertLanguage_` and
+`hebrewAutoScaledSize_`.
+
+### What the shared code asks its host
+
+The shared files name a few functions only a host can answer.
+`apps-script-slides/server/slides-host.gs` answers them for Slides:
+
+| Function | What Slides answers |
+| --- | --- |
+| `resolveIncludePath_(name)` | `core/<name>` for a shared partial, `slides/<name>` for its own pages. `include()` in `server/utils.gs` asks it; the Docs add-on defines none. |
+| `readSurroundingTextStyle_()` | The font and size at the cursor or at the end of the selected element; null when the insert will make a new box. |
+| `applyMatchedHebrewScale_(role, surrounding)` | Auto-Scale Hebrew, without the Docs fallback to the document's Normal style. |
+| `getInsertionPointFont()` | The same font and size, for the sidebar's preview. |
+| `getUiMode_()`, `normalizeUiMode_()` | `full`: one interface for now. |
+| `rebuildMenuQuietly_()` | Rebuilds the Slides menu. |
+| `getSidebarBootstrapData(mode, sessionId)` | The Docs add-on's shape; the mode is always Texts. |
+
+`test/ui/slides-project.test.js` finds every Docs add-on function the Slides
+project names and does not define. Each must be defined, or listed there with
+the reason its line is not reached. Three are listed today, all guarded or
+behind a feature Slides does not have.
+
+### The sidebar
+
+The sidebar is the Docs add-on's `sidebar.html`, unchanged, opened from
+`core/`. `openSlidesSidebar_` adds `slides/sidebar-overlay.html` at the end of
+the page. The overlay hides, with CSS only, what is not built for Slides: the
+Voices and Lexicon tabs, the Session Library and Quick Actions buttons, Help
+and Feedback, and three insertion options that need a table (Arrangement,
+Line by line, the transliteration's Position). It also keeps the translation
+list to one choice.
+
+Every server call the sidebar can make exists in the Slides project
+(`docs/rpc-surface-slides.json`). A feature that is not built answers "… is
+not available in Slides yet." instead of failing as a missing function.
+
+Arrangement is stored as Stacked in the Slides project's own preferences, so
+the preview shows what an insert writes.
+
+## Placement
+
+`server/slides-target.gs`. Decided by the owner.
+
+1. **Text is selected, or the cursor is in text:** after the paragraph that
+   holds the end of the selection, in that shape or table cell. On an empty
+   line the source takes the line.
+2. **A text-capable element is selected** (text box, shape with text,
+   placeholder, table cell): at the end of its text.
+3. **Otherwise** the preference `slides_insert_target`:
+   - `current_slide` (default): a new text box on the current slide.
+   - `new_slide`: a Blank-layout slide after the current one, with a new box.
+
+   A new box fills the page less 0.1 in on each side.
+
+Finding the place reads the selection and changes nothing. The slide and the
+box are made only after the overflow warning is answered, so Cancel leaves the
+presentation as it was. With a layout or master in view the insert is refused.
+
+A source is paragraphs in one text box: a linked title, the text, the
+transliteration under the Hebrew, the edition credits and the citation. Both
+languages are always stacked, the Hebrew first. Hebrew paragraphs are set
+right to left. The Hebrew marks a font lacks are set in Noto Serif or Sans
+Hebrew, as in Docs. In a box made for the insert, text with no size of its
+own is set at 14 pt.
+
+## The overflow warning
+
+`server/slides-capacity.gs`. Decided by the owner.
+
+The preference `slides_insert_warning_chars` is a Preferences slider, 200 to
+4000 in steps of 50, default 1000.
+
+**Counting.** Visible characters are code points other than Unicode Mn, Me and
+Cf, so vowel points, cantillation marks and bidi controls are not counted.
+The count is of the text after processing: filters, notes, transliteration,
+translations, credits.
+
+**The reference.** The value is defined at Noto Sans Hebrew 14 pt in a
+full-slide 16:9 box with 0.1 in insets (705.6 × 390.6 pt of text). The
+advance and line height are the ones measured from the font file:
+
+| | |
+| --- | --- |
+| Average advance | 0.4354 em |
+| Line height (hhea) | 1.36 |
+| Wrap factor | 0.95 |
+| Characters a line | 705.6 / (0.4354 × 14) × 0.95 = 110.0 |
+| Lines | floor(390.6 / (1.36 × 14)) = 20 |
+| **Capacity** | **about 2,200** |
+
+The advance was first assumed to be 0.47 em (capacity about 2,040). The font
+file gives 0.4354 over Genesis 1:1–5 as Sefaria serves it (0.482 over the
+letters alone; the spaces bring it down), and the owner chose to make the
+reference match the measurement. A test fails if the font metrics table and
+the reference part. They are written out separately on purpose: moving the
+reference changes what every stored setting means.
+
+**The rule.** The value becomes a share of a box, f = value / 2,200. The
+insert warns when the content's estimated height is more than f times the
+usable height of its target, using the target's real size and the font and
+size in use. So 1,000 warns at 45% of a box (f = 0.455): in the reference box,
+in the reference font, at 1,000 characters of running text.
+
+**The estimate.** For each paragraph: characters a line = usable width /
+(advance × size) × 0.95; lines = visible characters / that, rounded up, at
+least one; height = lines × line height × size. Advances and line heights come
+from the font files (`tools/font-metrics/`). A line break inside a paragraph (a
+line per verse) starts a new line.
+
+**The dialog.** `slides/overflow-warning.html`: the character count, the
+estimated lines and the share of the height, the setting, and two buttons,
+**Insert anyway** and **Cancel**. Nothing is split across slides.
+
+A dialog cannot answer the call that opened it, so a long insert is in two
+steps:
+
+1. `insertReference` plans the source, sees it is long, keeps the plan in the
+   user cache for ten minutes under a random token, opens the dialog, and
+   answers the sidebar `{pending: true}` with a notice. Nothing is written and
+   no box or slide is made. The sidebar shows the notice and does not record
+   the source as inserted (`sidebar/js/footer-actions.html`; the Docs add-on
+   never answers this way).
+2. **Insert anyway** calls `confirmSlidesInsert(token)`, which finds the place
+   again and writes the kept plan. **Cancel** calls `cancelSlidesInsert(token)`.
+
+The plan is used once: a second Insert anyway, an expired plan or an unknown
+token is refused with a sentence. What is kept is the planned text and its
+styles, not the payload the sidebar sent, in parts under the cache's 100 KB
+value limit. The sidebar is not told when Insert anyway finishes, so that
+source is not added to the session's inserted list.
+
+Two things follow from the rule and are worth knowing:
+
+- **The warning measures height, not characters.** With Line numbers on, each
+  verse is a line of its own. Three verses with transliteration, both titles
+  and both credits are thirteen lines, over half a full-slide box at 14 pt, so
+  the default asks first at about 340 characters.
+  `test/tests/slides-insert.test.js` pins it.
+- **A new box is a little smaller than the reference box.** It has its own
+  insets inside its 0.1 in margins, and whole lines are what is counted: nine
+  lines pass 45% of its height, so there the default asks from about 860
+  characters of running text in Noto Sans Hebrew 14 pt.
+
+## Tables (Phase 3: design only)
+
+Nothing inserts a table yet. The arithmetic is in `slides-capacity.gs` and
+tested, so Phase 3 starts from agreed numbers.
+
+A source set side by side is a table: a title row, then the text, one column
+per language, and one for the transliteration when it has its own.
+
+- **Column text width:** w = (W − (n + 1) × border) / n − 2 × cellPadH
+- **Usable height:** the table's height less the title row and the cell's
+  padding.
+- **Column limit:** f × capacity(w, usable height)
+- **Line by line:** a row per line of the source. Row height = the tallest
+  cell's lines × line height + padding. Warn when the rows' sum is more than
+  f × usable height.
+
+At the reference, with a 1 pt border and 0.1 in padding:
+
+| Columns | Text width | Characters a line | Lines | Limit at 1,000 |
+| --- | --- | --- | --- | --- |
+| 2 | 336.9 pt | 52.5 | 18 | about 430 a column |
+| 3 | 219.5 pt | 34.2 | 18 | about 280 a column |
+
+The limits are the same under either reference advance: a wider line holds
+more characters and f is smaller by the same factor.
+
+Still to decide for Phase 3: what a table's width is when it goes into an
+existing slide beside other elements, and whether a selected table cell that
+is too small for a table gets paragraphs or a refusal.
+
+## Link Texts and Transform Divine Names (Phase 4: not started)
+
+Decided by the owner: both walk every text-capable element on every slide,
+with the same matching logic as in Docs. The matching code is already in the
+shared core or can be moved there the same way: `server/linker-prefilter.gs`
+is shared; the classification in `server/document-actions.gs` is mixed with
+Docs calls and has to be split first, in its own commit.
+
+## Preferences
+
+Both keys are declared in the shared `server/preferences.gs`, with a default
+in `getDefaultPreferences()`, the migration `migrateToV36_` and schema 36
+(hard rules 1 and 2). The Docs add-on reads neither and shows neither.
+
+The two add-ons do not share stored preferences. Each script project has its
+own `UserProperties`, so a font chosen in Docs is not chosen in Slides.
+
+The Slides Preferences dialog (`slides/preferences.html`) holds only these two
+settings. Everything else is set in the sidebar's Insertion Options, where
+**Save as defaults** stores it. The Docs add-on's full Preferences dialog is
+not ported.
+
+## Project files
+
+| Path | What |
+| --- | --- |
+| `apps-script-slides/appsscript.json` | Scopes: `presentations.currentonly`, `script.container.ui`, `script.external_request`, `script.storage`. No documents scope. |
+| `apps-script-slides/.clasp.json` | A placeholder `scriptId`. Not a project. |
+| `apps-script-slides/triggers.gs` | `onInstall`, `onOpen` |
+| `apps-script-slides/server/slides-host.gs` | Menu, sidebar, Preferences, host functions, "not yet" answers |
+| `apps-script-slides/server/slides-target.gs` | Placement |
+| `apps-script-slides/server/slides-plan.gs` | One source as paragraphs and styled stretches (pure) |
+| `apps-script-slides/server/slides-insert.gs` | The warning and its kept plan, the writer, `insertReference`, `confirmSlidesInsert` |
+| `apps-script-slides/server/slides-capacity.gs` | The capacity arithmetic (pure) |
+| `apps-script-slides/server/font-metrics.gs`, `slides/font-metrics.html` | Generated by `tools/font-metrics/` |
+| `apps-script-slides/slides/` | The sidebar overlay, the Preferences dialog, the length warning |
+| `docs/VERSION-slides.json` | The Slides add-on's version |
+| `apps-script-slides/core/` | Generated by `tools/sync-core.js`. Never edit. |
+
+## Deploying
+
+Nothing is deployed. To try it in a presentation:
+
+1. Create an Apps Script project for it and put its script ID in
+   `apps-script-slides/.clasp.json` locally. Do not commit the ID.
+2. `node tools/sync-core.js --check`
+3. `bash pre_clasp_qc.sh apps-script-slides`
+4. From `apps-script-slides/`: `npx --prefix ../tools/clasp clasp push`
+5. Apps Script → Deploy → Test deployments → install into a presentation.
+
+The deploy workflow has a job for it, keyed on the repository variable
+`CLASP_SCRIPT_ID_SLIDES` and skipped until a repository sets it.
+
+## Live checks still pending
+
+None of these has been done. Each is something the tests cannot show.
+
+**The owner's four:**
+
+1. **Mixed Hebrew and English in one box.** A Both insert puts right-to-left
+   and left-to-right paragraphs in one text box. Check each paragraph's
+   direction and alignment, and that a linked Hebrew title with a Latin
+   edition name in parentheses reads in the right order.
+2. **Real line height against the estimate.** A 1,000-character passage
+   should fill about half a slide in Noto Sans Hebrew 14 pt. Compare the lines
+   Slides draws with the estimate for two or three fonts and sizes, with and
+   without cantillation. Slides' line spacing may not be the font's hhea line
+   height.
+3. **Right-to-left paragraphs that start with a verse number.** A numbered
+   Hebrew verse begins "(א) ". Check that the number sits at the right-hand
+   start of the line and the parentheses face the right way.
+4. **The Marketplace listing.** One listing for both hosts or two; whose name
+   it is under; what the Slides manifest's `addOns.common.name` and logo
+   should be. The manifest says "Sefaria for Google Slides" as a working name.
+
+**What the code assumes about Slides and has not seen:**
+
+5. A text box's inset is 0.1 in on each side. `SlidesApp` does not report it.
+6. A new text box's default font, and whether 14 pt set by the insert is what
+   is wanted. The estimate takes Arial for a box with no font of its own.
+7. `insertText` at the index just before a paragraph's line break adds
+   paragraphs after it, and a range read before an insert must be read again
+   afterwards. The fakes enforce the second; the first is as documented.
+8. `getSelection()` for a cursor in a text box, in a table cell, and with a
+   placeholder selected: the selection types and ranges the code expects.
+9. `setTextDirection` on a range covering several paragraphs sets them all.
+10. `setLinkUrl` before the title's style: whether Slides' own link colour
+    and underline survive a role with no colour of its own.
+11. The borrowed cantillation marks: how a mark in Noto Hebrew sits on a
+    letter in another font, in Slides' renderer.
+12. A shape's `getWidth()` / `getHeight()` for a placeholder that inherits its
+    size, and a table row's `getMinimumHeight()` as the height a cell can use.
+13. The length warning: that a modal dialog opened from a sidebar call shows
+    over the sidebar; that the selection (a cursor in a text box above all) is
+    still the same when **Insert anyway** finds the place again; and how the
+    sidebar's notice reads while the dialog is open.
+14. The sidebar itself: that the shared page opens from `core/` with the
+    overlay, at Slides' sidebar width, and that search, preview and the
+    insertion options work.
+15. `onOpen` and the add-on menu in a presentation, installed and as a test
+    deployment.
+
+## Open questions for the owner
+
+- **The Marketplace listing** (check 4).
+- **Verdana** has no font file in Google Fonts and no metric-compatible
+  stand-in; the estimate uses the defaults for it.

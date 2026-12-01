@@ -147,13 +147,26 @@ NAMED_FUNC = re.compile(r'\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(')
 INCLUDE_RE = re.compile(r"""include\s*\(\s*['\"]([^'\"]+)['\"]\s*\)""")
 
 # Each of these is its own HtmlService output (sidebar / dialog / modal);
-# their <script> bodies never co-exist on a page.
+# their <script> bodies never co-exist on a page. The last three are the Slides
+# add-on's (apps-script-slides/): the shared sidebar, copied under core/, and
+# its own Preferences dialog and length warning.
 ENTRY_TEMPLATES = [
     "sidebar.html", "preferences.html", "ai_lesson.html", "surprise-me.html",
     "help-modal.html", "feedback-modal.html", "release-notes.html",
     "gematriya-count.html", "session-library-modal.html", "linker-results.html",
     "first-run-setup.html", "startup-fallback.html",
+    "core/sidebar.html", "slides/preferences.html", "slides/overflow-warning.html",
 ]
+
+# The Slides project keeps the shared partials under core/ and its include()
+# looks there (resolveIncludePath_), so include('shared/ui/head') names
+# core/shared/ui/head.html. A root with no core/ folder is unaffected.
+def resolve_include(ref, keys):
+    if ref in keys:
+        return ref
+    if "core/" + ref in keys:
+        return "core/" + ref
+    return None
 
 def walk(exts):
     for dirpath, _dirs, files in os.walk("."):
@@ -178,8 +191,8 @@ includes = defaultdict(set)
 for rel in html_paths_by_key.values():
     text = Path(rel).read_text(encoding="utf-8")
     for m in INCLUDE_RE.finditer(text):
-        ref = m.group(1).strip()
-        if ref in html_paths_by_key:
+        ref = resolve_include(m.group(1).strip(), html_paths_by_key)
+        if ref:
             includes[rel].add(html_paths_by_key[ref])
 
 # For each entry template, compute the transitive closure of reachable HTML partials.
@@ -269,6 +282,7 @@ ENTRY_TEMPLATES = {
     "release-notes.html", "gematriya-count.html",
     "session-library-modal.html", "linker-results.html",
     "first-run-setup.html", "startup-fallback.html",
+    "overflow-warning.html",
 }
 
 INCLUDE_RE = re.compile(r"""include\s*\(\s*['\"]([^'\"]+)['\"]\s*\)""")
@@ -287,6 +301,8 @@ for path in sorted(walk([".html", ".gs", ".js"])):
     text = Path(path).read_text(encoding="utf-8")
     for m in INCLUDE_RE.finditer(text):
         referenced.add(m.group(1).strip())
+        # The Slides project's shared partials live under core/ (see check 6).
+        referenced.add("core/" + m.group(1).strip())
     if path.endswith(".html"):
         all_html.append(path)
 

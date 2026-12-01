@@ -1,0 +1,220 @@
+[
+  {
+    "type": "TEXT_BOX",
+    "frame": {
+      "left": 7.2,
+      "top": 7.2,
+      "width": 705.6,
+      "height": 390.6
+    },
+    "paragraphs": [
+      {
+        "text": "בראשית א׳:א׳-ג׳ (Hebrew • Miqra according to the Masorah)",
+        "direction": "RIGHT_TO_LEFT",
+        "runs": [
+          {
+            "text": "בראשית א׳:א׳-ג׳ (Hebrew • Miqra according to the Masorah)",
+            "underline": true,
+            "font": "Arial",
+            "size": 14,
+            "link": "https://www.sefaria.org/Genesis_1%3A1-3"
+          }
+        ]
+      },
+      {
+        "text": "(א) בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+        "direction": "RIGHT_TO_LEFT",
+        "runs": [
+          {
+            "text": "(א) בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "(ב) וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֙הוּ֙ וָבֹ֔הוּ",
+        "direction": "RIGHT_TO_LEFT",
+        "runs": [
+          {
+            "text": "(ב) וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֙הוּ֙ וָבֹ֔הוּ",
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "(ג) וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר",
+        "direction": "RIGHT_TO_LEFT",
+        "runs": [
+          {
+            "text": "(ג) וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר",
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "(א) Bereshit bara elohim et hashamayim ve'et ha'arets׃",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "(א) Bereshit bara elohim et hashamayim ve'et ha'arets׃",
+            "italic": true,
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "(ב) Veha'arets haytah tohu vavohu",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "(ב) Veha'arets haytah tohu vavohu",
+            "italic": true,
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "(ג) Vayomer elohim yehi or",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "(ג) Vayomer elohim yehi or",
+            "italic": true,
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "Genesis 1:1-3 (Translation • The Holy Scriptures: A New Translation (JPS 1917))",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "Genesis 1:1-3 (Translation • The Holy Scriptures: A New Translation (JPS 1917))",
+            "underline": true,
+            "font": "Arial",
+            "size": 14,
+            "link": "https://www.sefaria.org/Genesis_1%3A1-3"
+          }
+        ]
+      },
+      {
+        "text": "(1) In the beginning God created the heaven and the earth.",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "(1) In the ",
+            "font": "Arial",
+            "size": 14
+          },
+          {
+            "text": "beginning",
+            "bold": true,
+            "font": "Arial",
+            "size": 14
+          },
+          {
+            "text": " God created the heaven and the earth.",
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "(2) Now the earth was unformed and voida",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "(2) Now the earth was ",
+            "font": "Arial",
+            "size": 14
+          },
+          {
+            "text": "unformed",
+            "italic": true,
+            "font": "Arial",
+            "size": 14
+          },
+          {
+            "text": " and void",
+            "font": "Arial",
+            "size": 14
+          },
+          {
+            "text": "a",
+            "font": "Arial",
+            "size": 14,
+            "baseline": "SUPERSCRIPT"
+          }
+        ]
+      },
+      {
+        "text": "(3) And God said: \"Let there be light.\"",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "(3) And God said: \"Let there be light.\"",
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "The Holy Scriptures: A New Translation (JPS 1917) · Source: opensiddur.org · License: Public Domain",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "The Holy Scriptures: A New Translation (JPS 1917) · ",
+            "italic": true,
+            "font": "Arial",
+            "size": 8
+          },
+          {
+            "text": "Source: opensiddur.org",
+            "italic": true,
+            "font": "Arial",
+            "size": 8,
+            "link": "https://opensiddur.org/"
+          },
+          {
+            "text": " · ",
+            "italic": true,
+            "font": "Arial",
+            "size": 8
+          },
+          {
+            "text": "License: Public Domain",
+            "italic": true,
+            "font": "Arial",
+            "size": 8,
+            "link": "https://en.wikipedia.org/wiki/Public_domain"
+          }
+        ]
+      },
+      {
+        "text": "Hebrew: Miqra according to the Masorah · License: CC-BY-SA",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "Hebrew: Miqra according to the Masorah · ",
+            "italic": true,
+            "font": "Arial",
+            "size": 8
+          },
+          {
+            "text": "License: CC-BY-SA",
+            "italic": true,
+            "font": "Arial",
+            "size": 8,
+            "link": "https://creativecommons.org/licenses/by-sa/3.0/"
+          }
+        ]
+      }
+    ]
+  }
+]

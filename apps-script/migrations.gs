@@ -26,7 +26,7 @@ only a profile's keys.
 */
 
 var PREFS_SCHEMA_KEY_ = 'prefs_schema_version';
-var PREFS_SCHEMA_CURRENT_ = '35';
+var PREFS_SCHEMA_CURRENT_ = '36';
 
 function runUserPreferenceMigrationsIfNeeded_() {
   var userProperties = PropertiesService.getUserProperties();
@@ -296,6 +296,9 @@ function applyMigrationsFrom_(userProperties, from) {
   // v34: new optional optical Hebrew scaling, off to preserve existing formatting.
   if (from < 34) migrateToV34_(userProperties);
   if (from < 35) migrateToV35_(userProperties);
+  // v36: the Slides add-on's two settings. Nothing stored is changed; the Docs
+  // add-on reads neither.
+  if (from < 36) migrateToV36_(userProperties);
 }
 
 /**
@@ -856,6 +859,22 @@ function migrateToV35_(userProperties) {
     if (JSON.stringify(layout) !== oldPreset) return;
     layout.hidden = layout.hidden.filter(function (id) { return id !== 'unlink_sources'; });
     userProperties.setProperty(key, JSON.stringify(layout));
+    wrote = true;
+  });
+  return wrote;
+}
+
+/**
+ * The Slides add-on's settings, for anyone without them: where an insert goes
+ * with nothing selected (the current slide) and the length it warns at
+ * (1,000 visible characters at the reference font). A stored choice is kept.
+ */
+function migrateToV36_(userProperties) {
+  var defaults = { slides_insert_target: 'current_slide', slides_insert_warning_chars: '1000' };
+  var wrote = false;
+  Object.keys(defaults).forEach(function (key) {
+    if (userProperties.getProperty(key) != null) return;
+    userProperties.setProperty(key, defaults[key]);
     wrote = true;
   });
   return wrote;

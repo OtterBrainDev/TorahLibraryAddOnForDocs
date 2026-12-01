@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>This source is long</title>
+    <?!= include('shared/ui/head'); ?>
+    <?!= include('shared/css/native-controls'); ?>
+    <?!= include('css/tokens'); ?>
+    <style>
+      body { margin: 0; padding: 16px 18px; font: 13px/1.5 Roboto, Arial, sans-serif; color: var(--text); background: var(--bg); }
+      p { margin: 0 0 10px; }
+      .ow-estimate { font-size: 14px; }
+      .ow-estimate strong { color: var(--sefaria-blue); }
+      .ow-muted { color: var(--muted); }
+      .ow-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 16px; }
+      .ow-status { margin-right: auto; color: var(--muted); }
+      .ow-status.is-error { color: var(--halakhah-red); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="ow-estimate" id="ow-estimate"></p>
+      <p id="ow-setting"></p>
+      <p class="ow-muted">Text that does not fit runs past the bottom of the box. It is not split across slides. Vowel points and cantillation marks are not counted.</p>
+      <div class="ow-actions">
+        <span class="ow-status" id="ow-status" role="status" aria-live="polite"></span>
+        <button type="button" id="ow-cancel">Cancel</button>
+        <button type="button" class="action" id="ow-insert">Insert anyway</button>
+      </div>
+    </main>
+
+    <script type="application/json" id="app-config"><?!= appConfigJson ?></script>
+    <script>
+// The length warning. Every value shown is set with textContent. Insert
+// anyway writes the plan the server kept for this dialog's token
+// (confirmSlidesInsert); Cancel forgets it. Nothing is in the presentation
+// until Insert anyway.
+var OW_CONFIG = JSON.parse(document.getElementById('app-config').textContent);
+
+function owFormat(value) {
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function owEstimateText(estimate) {
+  var text = 'About ' + owFormat(estimate.chars) + ' characters: an estimated ' + owFormat(estimate.lines) +
+    ' line' + (estimate.lines === 1 ? '' : 's');
+  if (estimate.sharePercent == null) return text + '.';
+  return text + ', about ' + owFormat(estimate.sharePercent) + '% of the height of the place it is going.' +
+    (estimate.fits ? '' : ' It will not fit.');
+}
+
+function owSettingText(estimate) {
+  return 'Your warning is set at ' + owFormat(estimate.settingChars) + ' characters, about ' +
+    estimate.settingPercent + '% of a text box. Change it in Preferences.';
+}
+
+function owStatus(message, isError) {
+  var status = document.getElementById('ow-status');
+  status.textContent = message;
+  status.classList.toggle('is-error', !!isError);
+}
+
+function owBusy(busy) {
+  document.getElementById('ow-insert').disabled = busy;
+  document.getElementById('ow-cancel').disabled = busy;
+}
+
+function owInsert() {
+  owBusy(true);
+  owStatus('Inserting…', false);
+  google.script.run
+    .withSuccessHandler(function () { google.script.host.close(); })
+    .withFailureHandler(function (error) {
+      // The plan is used once: after a failure there is nothing to retry here.
+      document.getElementById('ow-cancel').disabled = false;
+      document.getElementById('ow-cancel').textContent = 'Close';
+      owStatus((error && error.message) || 'The source could not be inserted. Insert it again from the sidebar.', true);
+    })
+    .confirmSlidesInsert(OW_CONFIG.token);
+}
+
+function owCancel() {
+  owBusy(true);
+  var close = function () { google.script.host.close(); };
+  // Forgetting the plan is a courtesy: it expires on its own. Close either way.
+  google.script.run.withSuccessHandler(close).withFailureHandler(close).cancelSlidesInsert(OW_CONFIG.token);
+}
+
+document.getElementById('ow-estimate').textContent = owEstimateText(OW_CONFIG.estimate);
+document.getElementById('ow-setting').textContent = owSettingText(OW_CONFIG.estimate);
+document.getElementById('ow-insert').addEventListener('click', owInsert);
+document.getElementById('ow-cancel').addEventListener('click', owCancel);
+    </script>
+  </body>
+</html>
