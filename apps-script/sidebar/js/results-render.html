@@ -316,11 +316,24 @@ function computeResultPostProcessing(mode, qs, ps) {
   return qs;
 }
 
+// The shown tab's search is still waiting for an answer and has nothing to
+// list yet: it keeps "Searching Sefaria…". A search answers in parts (Texts
+// lists its own title matches at once, then the reference lookup and
+// Sefaria's search as each arrives), and an empty first part once ended the
+// loading state and read "No library matches." while Sefaria was still being
+// asked.
+function shownSearchStillLoading() {
+  var run = typeof shownSearchRun === 'function' ? shownSearchRun() : null;
+  return !!(run && run.loading) && !getAllProcessedResults().length;
+}
+
 function applyResultPostProcessing() {
   computeResultPostProcessing(appMode, queryState, resultPostProcessState);
   ensureSelectedResultStillVisible();
   renderResultFilterStrip();
-  setResultsLoading(false);
+  var stillLoading = shownSearchStillLoading();
+  // Redrawing the busy row on every partial answer would restart its animation.
+  if (!(stillLoading && resultsLoading)) setResultsLoading(stillLoading);
   if (appMode === 'lexicon') syncLexiconAfterFiltering();
   if (typeof noteShownSearchRunCount === 'function') noteShownSearchRunCount();
 }

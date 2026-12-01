@@ -325,3 +325,47 @@ test('a check that fails or finds nothing says so and hides nothing it did not c
   assert.equal(sent.length, many.env.get('SEARCH_TRANSLATION_CHECK_LIMIT'));
   assert.equal(many.listed().length, 30, 'the other eighteen are listed all the same');
 });
+
+// A search answers in parts. Texts lists its own title matches at once
+// (often none), and that empty first part ended "Searching Sefaria…" and
+// read "No library matches." while the reference lookup and Sefaria's search
+// were still out. Nothing to list while a search is out is still searching.
+test('a search still waiting for Sefaria says it is searching, not that nothing was found', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  env.ctx.setSidebarMode('texts', true);
+  const searching = () => env.get('resultsLoading') && /Searching Sefaria/.test(env.dom.html['.library-results'] || '');
+  env.type('zzqx unfindable phrase');
+  env.ctx.runUnifiedQuery({ fromTyping: true });
+  assert.ok(searching(), 'searching once the search starts');
+
+  env.last('findReferenceForSidebar').ok({ error: 'not found' });
+  assert.ok(searching(), 'still searching after an empty first answer');
+  assert.equal(env.hint(), '', 'no dead end said yet');
+
+  env.last('findSearchAdvanced').ok({ hits: { hits: [], received: 0, total: 0 } });
+  (env.last('getNameCandidates') || { ok() {} }).ok([]);
+  (env.last('getNameCandidates') || { ok() {} }).ok([]);
+  assert.equal(env.get('resultsLoading'), false, 'done once every part has answered');
+  assert.match(env.hint(), /No results for/);
+});
+
+test('results that arrive while the rest of the search is out are listed at once', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  env.ctx.setSidebarMode('texts', true);
+  env.type('zzqx unfindable phrase');
+  env.ctx.runUnifiedQuery({ fromTyping: true });
+  env.last('findSearchAdvanced').ok(require('./fixtures/search-hits.json').english.slice(0, 1));
+  assert.equal(env.pending('findReferenceForSidebar').length, 1, 'the reference lookup is still out');
+  assert.equal(env.get('resultsLoading'), false);
+  assert.deepEqual(env.shown(), ['Genesis 1:3']);
+});
+
+test('Voices keeps searching until its answer, then says what it found', () => {
+  const env = inVoices();
+  env.type('shalom');
+  env.ctx.runUnifiedQuery({ fromTyping: true });
+  assert.equal(env.get('resultsLoading'), true);
+  env.last('searchVoices').ok([]);
+  assert.equal(env.get('resultsLoading'), false);
+  assert.match(env.hint(), /No source sheets matched/);
+});
