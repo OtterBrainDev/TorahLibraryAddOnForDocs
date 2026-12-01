@@ -202,8 +202,12 @@ function buildSlidesInsertPlan_(data, opts, typography, prefs, context) {
     add(slidesTitleParagraph_(
       insertSefariaLink ? linkedTitleText_(title, data, 'en', typography) : title,
       typography, insertSefariaLink, 'en', sefariaUrl, false));
+    // The translation's text runs as its edition does (Sefaria's `direction`:
+    // Yiddish, Arabic and Persian right to left), as in the Docs add-on. Its
+    // title is the Latin reference and stays left to right.
     add(slidesBodyParagraph_(data.text, sourceTextOptions_(data, typography, 'translation'),
-      typographyForTranslation_(typography, data), 'translation', false));
+      typographyForTranslation_(typography, data), 'translation',
+      sourceTranslationDirection_(segmentedData) === 'rtl'));
   }
 
   // Credit every edition that is actually inserted.

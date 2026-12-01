@@ -30,6 +30,37 @@ function sourceCommentaryProfile_(data) {
   return 'none';
 }
 
+/**
+ * The translation's writing direction, 'rtl' or 'ltr', as Sefaria states it
+ * for the edition (`direction`). It belongs to the edition, not the language:
+ * Sefaria's Yiddish, Persian and Judeo-Italian editions are right-to-left,
+ * its Latin-script Ladino edition left-to-right. A payload that doesn't say
+ * is read from its first letter.
+ */
+function sourceTranslationDirection_(data) {
+  if (!data) return 'ltr';
+  function stated(v) {
+    var direction = String((v && v.direction) || '').toLowerCase();
+    return direction === 'rtl' || direction === 'ltr' ? direction : '';
+  }
+  var title = String(data.versionTitle || '');
+  var version = data.translationVersion;
+  if (version && (!title || version.versionTitle === title) && stated(version)) return stated(version);
+  if (title && Array.isArray(data.versions)) {
+    // One bilingual publication can give its Hebrew edition the same title.
+    var entry = data.versions.filter(function (v) {
+      return v && v.versionTitle === title && stated(v) &&
+        String(v.actualLanguage || v.language || '').toLowerCase() !== 'he';
+    })[0];
+    if (entry) return stated(entry);
+  }
+  function flat(value) {
+    return Array.isArray(value) ? value.map(flat).join(' ') : (typeof value === 'string' ? value : '');
+  }
+  var letter = /\p{L}/u.exec(flat(data.text).replace(/<[^>]*>/g, ' ').replace(/&[#\w]+;/g, ' '));
+  return letter && /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/u.test(letter[0]) ? 'rtl' : 'ltr';
+}
+
 function sourceTextDecode_(text) {
   var entities = {
     amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',

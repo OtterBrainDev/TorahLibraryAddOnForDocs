@@ -60,6 +60,12 @@ search, not repairs.
   the add-on tried.
 - **Arrow keys after a new search.** Enter in the search box searches again
   instead of opening the row the arrow keys had reached in the old results.
+- **"No library matches" while still searching.** A search answers in parts,
+  and an empty first part (the Texts tab's own title matches, often none)
+  ended *Searching Sefaria…* and said nothing was found while Sefaria was
+  still being asked. The search now shows *Searching Sefaria…* until it has
+  something to list or every part has answered; results that arrive early are
+  listed at once.
 - **Title list cached.** The list of Sefaria titles (3.3 MB) is kept for six
   hours, in parts, instead of being downloaded on every sidebar open and
   every Link Texts run; Link Texts keeps only the 13 KB it reads.
@@ -71,6 +77,18 @@ search, not repairs.
   documents; settings saved or exported earlier are read as before.
 - **Notes default documented as Separate.** Help, the README and the
   walkthroughs said Omit; the default has been Separate since 2026-11-25.
+- **Right-to-left translations.** Every translation was written left to
+  right, so a Yiddish, Arabic or Persian translation was set the wrong way
+  round. A translation's text now runs in the direction Sefaria gives its
+  edition: Sefaria's Yiddish, Persian and Judeo-Italian editions are
+  right-to-left, its Latin-script Ladino edition left-to-right. This applies
+  in every arrangement (alone, stacked, side by side, line by line, several
+  translations) and in the sidebar preview. Its title, the Latin reference,
+  stays left to right.
+- **"God" in small capitals.** With the English *God* rule on (Preferences →
+  Insertion → Divine Name Mappings), JPS's small-capital G<small>OD</small>
+  (Psalms 23: "GOD is my shepherd") was left as it was. It is now replaced as
+  *GOD* is (G-D, or your replacement in capitals).
 
 ### Documentation updates and improvements
 

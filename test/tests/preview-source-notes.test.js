@@ -110,6 +110,23 @@ test('whole-passage layouts keep their single Notes block and disambiguated labe
   }
 });
 
+test('a right-to-left translation edition previews right-to-left, as it inserts; its title does not', () => {
+  const yiddish = () => ({ ...payload(), versionTitle: 'Yehoyesh', actualLanguage: 'yi', text: ['אין אנהייב', 'די ערד'],
+    translationVersion: { versionTitle: 'Yehoyesh', actualLanguage: 'yi', direction: 'rtl' } });
+  for (const options of [{ output: 'en' }, { layout: 'he-top', aligned: false }, { layout: 'he-top', aligned: true },
+    { layout: 'he-right', aligned: true }, { layout: 'he-left', aligned: false }]) {
+    const { ctx } = preview({ transliteration: false, ...options });
+    const doc = parse(ctx.renderPreviewHTML(yiddish(), 'Genesis 1:1-2'));
+    const blocks = [...doc.querySelectorAll('[dir="rtl"]')].filter((el) => !el.classList.contains('preview-he'));
+    assert.ok(blocks.length, JSON.stringify(options));
+    assert.ok(blocks.every((el) => /אין|די/.test(el.textContent) && !/Genesis/.test(el.textContent)), JSON.stringify(options));
+    assert.ok(!doc.querySelector('[dir="rtl"] .meta'), 'the title stays out of the right-to-left block');
+  }
+  const { ctx } = preview({ output: 'en' });
+  const english = parse(ctx.renderPreviewHTML(payload(), 'Genesis 1:1-2'));
+  assert.ok(english.querySelector('[dir="ltr"]') && !english.querySelector('[dir="rtl"]'));
+});
+
 test('a string payload falls back to a whole-passage preview exactly as insertion does', () => {
   const data = payload();
   data.he = data.he.join(' ');

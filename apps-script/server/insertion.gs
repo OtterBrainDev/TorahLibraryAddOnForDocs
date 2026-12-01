@@ -599,7 +599,8 @@ function insertCitationParagraph(doc, insertAtIndex, citationLines, typography) 
  * one-block Stacked insert follows its title.
  *
  * @param {Array<{he: string, transliteration: string,
- *         translations: Array<{html: string, typography: Object}>}>} lines
+ *         translations: Array<{html: string, typography: Object, rtl: boolean}>}>} lines
+ *        `rtl`: the translation's edition is right-to-left (Yiddish, Arabic).
  * @return {number} The index after the last paragraph inserted.
  */
 function insertInterleavedLines_(doc, start, lines, typography) {
@@ -615,7 +616,7 @@ function insertInterleavedLines_(doc, start, lines, typography) {
     if (line.transliteration) paragraphs.push({ role: 'transliteration', text: line.transliteration });
     (line.translations || []).forEach(function (translation) {
       if (hasInsertableText_(translation.html)) {
-        paragraphs.push({ role: 'translation', html: translation.html, typography: translation.typography || typography, sourceOptions: translation.sourceOptions });
+        paragraphs.push({ role: 'translation', html: translation.html, typography: translation.typography || typography, sourceOptions: translation.sourceOptions, rtl: translation.rtl === true });
       }
     });
   });
@@ -627,7 +628,7 @@ function insertInterleavedLines_(doc, start, lines, typography) {
       continue;
     }
     const paragraph = doc.insertParagraph(start, "");
-    paragraph.setLeftToRight(part.role !== 'hebrew');
+    paragraph.setLeftToRight(part.role !== 'hebrew' && !part.rtl);
     paragraph.setAttributes(nullStyle);
     insertRichTextFromHTML(paragraph, part.html, part.sourceOptions);
     paragraph.setAttributes(noUnderline);
@@ -739,6 +740,11 @@ function insertReference(data, opts) {
     resolvedBilingualLayout = "he-right";
   }
 
+  // The translation's text runs as its edition does (Sefaria's `direction`):
+  // Yiddish, Arabic and Persian right to left. Its title is the Latin
+  // reference, so it stays left to right.
+  const translationLtr = sourceTranslationDirection_(segmentedData) !== 'rtl';
+
   if (singleLanguage) {
     let ltr = (singleLanguage == "he") ? false : true;
     let titleText = (singleLanguage == "he") ? data.heRef : title;
@@ -766,7 +772,7 @@ function insertReference(data, opts) {
     }
     insertRichTextFromHTML(mainTextParagraph, mainText, sourceTextOptions_(data, typography, singleLanguage === 'he' ? 'hebrew' : 'translation'));
     mainTextParagraph.setAttributes(noUnderline);
-    mainTextParagraph.setLeftToRight(ltr);
+    mainTextParagraph.setLeftToRight(singleLanguage == "he" ? false : translationLtr);
     applyRoleTypography_(
       mainTextParagraph,
       singleLanguage == "he" ? typography : typographyForTranslation_(typography, data),
@@ -828,7 +834,7 @@ function insertReference(data, opts) {
         he: pair.he,
         sourceOptions: sourceTextOptions_(data, typography, 'hebrew'),
         transliteration: transliterationText ? transliterateLine(pair) : "",
-        translations: [{ html: pair.en, typography: translationTypography, sourceOptions: sourceTextOptions_(data, typography, 'translation') }]
+        translations: [{ html: pair.en, typography: translationTypography, sourceOptions: sourceTextOptions_(data, typography, 'translation'), rtl: !translationLtr }]
       })), typography);
 
       if (attributionLines.length > 0) {
@@ -855,7 +861,7 @@ function insertReference(data, opts) {
       insertTranslationTitleAt(index + (transliterationText ? 3 : 2));
 
       let engTextParagraph = doc.insertParagraph(index + (transliterationText ? 4 : 3), "");
-      engTextParagraph.setLeftToRight(true);
+      engTextParagraph.setLeftToRight(translationLtr);
       engTextParagraph.setAttributes(nullStyle);
       insertRichTextFromHTML(engTextParagraph, data.text, sourceTextOptions_(data, typography, 'translation'));
       engTextParagraph.setAttributes(noUnderline);
@@ -936,7 +942,7 @@ function insertReference(data, opts) {
         let engText = table.getCell(row, englishColumn)
           .setText("")
           .insertParagraph(0, "")
-          .setLeftToRight(true);
+          .setLeftToRight(translationLtr);
         engText.setAttributes(nullStyle);
         insertRichTextFromHTML(engText, englishHtml, sourceTextOptions_(data, typography, 'translation'));
         engText.setAttributes(noUnderline);
@@ -1293,7 +1299,7 @@ function insertReferenceVersions(ref, opts) {
     }
 
     let textPara = doc.insertParagraph(index + 1, '');
-    textPara.setLeftToRight(true).setAttributes(nullStyle);
+    textPara.setLeftToRight(sourceTranslationDirection_(kept[i].data) !== 'rtl').setAttributes(nullStyle);
     insertRichTextFromHTML(textPara, d.text, sourceTextOptions_(d, typography, 'translation'));
     textPara.setAttributes(noUnderline);
     applyRoleTypography_(textPara, typographyForTranslation_(typography, d), 'translation', { preserveSourceEmphasis: true, sourceTextProcessed: true });
@@ -1384,7 +1390,8 @@ function insertReferenceVersionLines_(doc, index, kept, linePairLists, settings)
       sourceOptions: sourceTextOptions_(firstData, typography, 'hebrew'),
       transliteration: (settings.transliterator && hebrewPair) ? settings.transliterator.line(hebrewPair) : '',
       translations: linePairLists.map(function (pairs, v) {
-        return { html: pairs[r] ? pairs[r].en : '', typography: translationTypographies[v], sourceOptions: sourceTextOptions_(formatted[v], typography, 'translation') };
+        return { html: pairs[r] ? pairs[r].en : '', typography: translationTypographies[v], sourceOptions: sourceTextOptions_(formatted[v], typography, 'translation'),
+          rtl: sourceTranslationDirection_(formatted[v]) === 'rtl' };
       })
     });
   }

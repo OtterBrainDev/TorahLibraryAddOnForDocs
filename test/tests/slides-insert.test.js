@@ -128,6 +128,27 @@ test('direction: every Hebrew paragraph is right to left, verse lines included; 
   for (const p of paragraphs.filter((q) => !hebrew.includes(q))) assert.equal(p.direction, 'LEFT_TO_RIGHT', p.text);
 });
 
+test('a right-to-left translation edition is written right to left; its title, the Latin reference, is not', () => {
+  // As in the Docs add-on (sourceTranslationDirection_, shared): the edition's
+  // own `direction`, else the script of its first letter.
+  const yiddish = GENESIS();
+  yiddish.text = ['אין אנהייב האט גאט באשאפן', 'און די ערד איז געווען וויסט', 'און גאט האט געזאגט'];
+  yiddish.versionTitle = 'Yehoash Yiddish';
+  yiddish.translationVersion = { versionTitle: 'Yehoash Yiddish', direction: 'rtl', actualLanguage: 'yi' };
+  const loaded = loadSlidesAddon();
+  insertAnswering(loaded, yiddish, { singleLanguage: 'en', pasukPreference: true }, 'insert');
+  const paragraphs = describeText(loaded.presentation._slides[0]._elements[0]);
+  assert.deepEqual(paragraphs.map((p) => p.direction), ['LEFT_TO_RIGHT', 'RIGHT_TO_LEFT', 'RIGHT_TO_LEFT', 'RIGHT_TO_LEFT']);
+  assert.equal(paragraphs[0].text, 'Genesis 1:1-3');
+  // An edition that says left to right is, whatever its letters.
+  yiddish.translationVersion.direction = 'ltr';
+  const stated = loadSlidesAddon();
+  yiddish.text = ['אין אנהייב'];
+  yiddish.he = [GENESIS().he[0]];
+  insertAnswering(stated, yiddish, { singleLanguage: 'en', pasukPreference: false }, 'insert');
+  assert.deepEqual(describeText(stated.presentation._slides[0]._elements[0]).map((p) => p.direction), ['LEFT_TO_RIGHT', 'LEFT_TO_RIGHT']);
+});
+
 test('the text is the processed text: filters, notes and options change what is written and what is counted', () => {
   // The sidebar's fetch applies the Hebrew filters; the insert applies what is
   // left to it: line numbers, transliteration, credits, notes.

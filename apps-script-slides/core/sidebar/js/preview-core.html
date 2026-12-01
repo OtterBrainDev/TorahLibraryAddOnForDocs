@@ -578,6 +578,10 @@ function renderPreviewHTML(dataIn, inputTitle, transliterationSources) {
   var prepared = prepareSourceCommentaryData_(dataIn, emphasisMode);
   updateSidebarTextOptionsAvailability(dataIn, prepared);
   var translationProfile = prepared.commentaryPrepared ? 'none' : sourceCommentaryProfile_(prepared);
+  // The translation runs as its edition does (Yiddish, Arabic right to left),
+  // as it is inserted; its title, the Latin reference, stays left to right.
+  var translationDir = sourceTranslationDirection_(dataIn);
+  function translationBlock(html) { return "<div dir='" + translationDir + "'>" + html + '</div>'; }
   var alignedPairs = mode === 'both' && $('.wants-aligned-rows').prop('checked')
     ? previewAlignedSourcePairs_(prepared, pointedHebrew) : null;
   if (alignedPairs) {
@@ -590,6 +594,8 @@ function renderPreviewHTML(dataIn, inputTitle, transliterationSources) {
         en: previewTranslationEmphasisHtml(pair.en, emphasisMode, false, extendedGemara,
           translationProfile, notesMode, prepared.commentaryPunctuationStripped)
       };
+    }).map(function (pair) {
+      return { heRaw: pair.heRaw, he: pair.he, en: pair.en ? translationBlock(pair.en) : '' };
     });
     var heMeta = buildPreviewMeta(dataIn.heRef, dataIn);
     var enMeta = buildPreviewMeta(dataIn.ref, inputTitle);
@@ -618,6 +624,7 @@ function renderPreviewHTML(dataIn, inputTitle, transliterationSources) {
   );
   // Empty output is deliberate; never restore source text after filtering it.
   if (!enHtml) enHtml = '<p class="preview-state-message">No translation text remains with these options.</p>';
+  else enHtml = translationBlock(enHtml);
 
   if (mode === 'he') {
     return buildPreviewMeta(dataIn.heRef, dataIn) +

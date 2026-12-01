@@ -227,7 +227,11 @@ function finishSearchRun(run, failed) {
   if (!isShownSearchRun(run)) computeResultPostProcessing(run.mode, run.queryState, run.postState);
   run.count = SEARCH_TABS[run.mode].count(run.queryState);
   if (isShownSearchRun(run)) {
+    // Still "Searching Sefaria…" (nothing to list came in): now the lists
+    // say what the finished search found.
+    var wasLoading = resultsLoading;
     setResultsLoading(false);
+    if (wasLoading) renderResults();
     if (SEARCH_TABS[run.mode].onShow) SEARCH_TABS[run.mode].onShow(run);
     runSearchRunHooks(run);
   } else {
