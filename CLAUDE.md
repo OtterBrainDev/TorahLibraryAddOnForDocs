@@ -196,7 +196,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1141 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1152 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -294,7 +294,8 @@ and fix it before touching the feature you came to change.
   used literally, punctuation kept when niqqud is stripped; a substitute keeps
   the name's vowels and cantillation (יְהוָ֥ה → יְיָ֥, אֱלֹהִ֑ים → אֱלוֹקִ֑ים;
   another word such as השם keeps the cantillation only), on insert and in
-  Transform Divine Names.
+  Transform Divine Names. English *God* matches JPS's small-caps
+  `G<small>OD</small>` (Psalms 23) as it does GOD; LORD is untouched.
 - `typography-defaults.test.js` — "Match the document" fonts, the title
   heading style, and reading the style at the insertion point.
 - `source-emphasis-mode.test.js` — legacy mode normalization, low-level
@@ -319,7 +320,8 @@ and fix it before touching the feature you came to change.
   and Texts refreshes safely after switching tabs.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
-  for the same reference.
+  for the same reference. A right-to-left translation edition previews
+  right-to-left, its title not.
 - `multi-version-insert.test.js` — multi-translation insert: one title per
   block, blank-line separation, empty translations skipped, every block
   formatted like the first; HTML-entity decoding (`&thinsp;` and friends). With
@@ -329,6 +331,13 @@ and fix it before touching the feature you came to change.
 - `translation-language-typography.test.js` — per-language translation
   formatting: stored entries cleaned, the translation's language read from
   Sefaria's payload, and only that language's blocks reformatted.
+- `translation-direction.test.js` — a translation runs in its edition's
+  `direction` as Sefaria states it (`sourceTranslationDirection_`, in
+  `server/source-text.gs`), not its language's: Yiddish right-to-left (real
+  captured payload), a Latin-script Ladino edition left-to-right; a payload
+  without one is read from its first letter. Every layout (alone, Stacked,
+  side by side, Line by line, several translations) sets the translation's
+  paragraphs so; its title, the Latin reference, stays left-to-right.
 - `sidebar-session-fetch.test.js` — the Layout tray's Vowels, Cantillation
   and Punctuation pills (sidebar session overrides) reach the fetched, and so
   the inserted, text; every sidebar fetch passes its session.
