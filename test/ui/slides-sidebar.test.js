@@ -184,6 +184,7 @@ test('the one function the overlay replaces is still the one the shared sidebar 
 
 test('a feature that is not in Slides yet answers with a sentence, not a missing function', () => {
   const { ctx } = loadSlidesAddon();
+  // insertReferenceVersions aside, which has its own sentence.
   const calls = {
     insertSheet: [{}, {}], insertLexiconEntry: [{}], searchLexicon: ['שם'], insertSourceFromSelection: [],
     transformDivineNames: [], linkerHTML: [], surpriseMeHTML: [], insertSurpriseMe: [{}],
@@ -209,7 +210,8 @@ test('Preferences opens a dialog told the two settings, the slider\'s range and 
   assert.deepEqual(config.slider, { min: 200, max: 4000, step: 50, fallback: 1000 });
   assert.equal(config.reference.font, 'Noto Sans Hebrew');
   assert.equal(config.reference.size, 14);
-  assert.ok(Math.abs(config.referenceCapacity - 2040) < 5);
+  assert.ok(Math.abs(config.referenceCapacity - 2200) < 5);
+  assert.equal(config.version, '0.1');
   // A stored value the slider cannot hold is shown as the default, not as itself.
   const junk = loadSlidesAddon({ preferences: { slides_insert_target: 'x', slides_insert_warning_chars: '77' } });
   assert.deepEqual({ ...junk.ctx.slidesPreferenceValues_(junk.ctx.getPreferences()) },
@@ -292,21 +294,22 @@ test('the dialog shows the stored settings and says what the slider means', () =
   assert.deepEqual([slider.min, slider.max, slider.step, slider.value], [200, 4000, 50, '1000']);
   assert.deepEqual(radios.map((radio) => radio.checked), [false, true]);
   assert.equal(elements['sp-slider-value'].textContent, '1,000 characters');
-  assert.match(elements['sp-meaning-share'].textContent, /more than about 49% of the height of the place it is going\.$/);
+  assert.equal(elements['sp-version'].textContent, 'Sefaria for Google Slides, version 0.1');
+  assert.match(elements['sp-meaning-share'].textContent, /more than about 45% of the height of the place it is going\.$/);
   assert.match(elements['sp-meaning-fonts'].textContent, /^In a new full-slide box at 14 pt, that is: Noto Sans Hebrew about [\d,]+; Noto Serif Hebrew about [\d,]+ characters\./);
   assert.match(elements['sp-meaning-fonts'].textContent, /An estimate from the fonts' measurements, not from a real slide\./);
   // Moving the slider re-states it.
   slider.value = '4000';
   slider.listeners.input();
   assert.equal(elements['sp-slider-value'].textContent, '4,000 characters');
-  assert.match(elements['sp-meaning-share'].textContent, /about 196% .*more than a box holds/);
+  assert.match(elements['sp-meaning-share'].textContent, /about 182% .*more than a box holds/);
   assert.equal(typeof page.spCapacity, 'function');
 });
 
 test('the dialog\'s arithmetic is the server\'s', () => {
   const { ctx, page } = runPreferencesPage({});
   // spCapacity mirrors slidesCapacity_.
-  for (const [width, height, advance, line, size] of [[705.6, 390.6, 0.47, 1.36, 14], [336.9, 342.76, 0.47, 1.36, 14], [691.2, 376.2, 0.4354, 1.36, 14], [300, 200, 0.45, 1.15, 28]]) {
+  for (const [width, height, advance, line, size] of [[705.6, 390.6, 0.4354, 1.36, 14], [336.9, 342.76, 0.4354, 1.36, 14], [691.2, 376.2, 0.4354, 1.36, 14], [300, 200, 0.45, 1.15, 28]]) {
     assert.equal(page.spCapacity(width, height, advance, line, size), ctx.slidesCapacity_(width, height, advance, line, size));
   }
   // The "new full-slide box" line: the box a new insert makes, in the measured font.

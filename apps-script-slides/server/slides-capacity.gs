@@ -7,11 +7,12 @@
 // The setting. "Warn before long inserts" (slides_insert_warning_chars) is a
 // number of visible characters, 200 to 4000. It is defined at a reference:
 // Noto Sans Hebrew 14 pt in a text box the size of a 16:9 slide (10 x 5.625 in)
-// with 0.1 in insets, which holds about 2,040 visible characters. The value is
-// turned into a share of that box, f = value / 2,040, and the warning asks
+// with 0.1 in insets, which holds about 2,200 visible characters. The value is
+// turned into a share of that box, f = value / 2,200, and the warning asks
 // whether the content's estimated height is more than f of the height its real
 // target can use, in the font and size it will really be set in. So 1,000 (the
-// default) warns at about half a box, whatever the box and the font.
+// default) warns at a little under half a box (45%), whatever the box and the
+// font.
 //
 // The estimate. A character's width is the font's average advance (em) times
 // the size; a line holds width / that, times 0.95 because lines break at
@@ -33,14 +34,18 @@ var SLIDES_WRAP_FACTOR_ = 0.95;
 // A table's border lines, for the Phase 3 column widths.
 var SLIDES_TABLE_BORDER_PT_ = 1;
 
-// The reference the setting is defined at. The advance is the reference's
-// own number, not the measured one (FONT_METRICS_ has 0.435 for the same
-// font over Genesis 1:1-5): changing it would change what every stored
-// setting means.
+// The reference the setting is defined at. The advance and the line height
+// are the measured ones: what FONT_METRICS_ (generated from the font file)
+// has for this font, so the reference and the estimate agree, and a value of
+// N warns at N characters of running text in the reference box.
+// test/tests/slides-capacity.test.js fails if the table and these numbers
+// part. They are written out, not read from the table, because moving them
+// changes what every stored setting means: that has to be a decision, not a
+// side effect of regenerating the table.
 var SLIDES_REFERENCE_ = {
   font: 'Noto Sans Hebrew',
   size: 14,
-  advance: 0.47,
+  advance: 0.4354,
   line: 1.36,
   pageWidth: 720,
   pageHeight: 405
@@ -48,7 +53,7 @@ var SLIDES_REFERENCE_ = {
 
 // A font the table does not have (Verdana, a theme's own font): the
 // reference's numbers for Hebrew, a middling Latin advance.
-var SLIDES_DEFAULT_METRICS_ = { he: 0.47, latin: 0.45, line: 1.36 };
+var SLIDES_DEFAULT_METRICS_ = { he: 0.4354, latin: 0.45, line: 1.36 };
 // What text in a new box is taken to be when nothing says otherwise.
 var SLIDES_DEFAULT_FONT_ = 'Arial';
 var SLIDES_DEFAULT_FONT_SIZE_ = 14;
@@ -93,7 +98,7 @@ function slidesUsableArea_(width, height) {
   };
 }
 
-/** The reference box's capacity: about 2,040 visible characters. */
+/** The reference box's capacity: about 2,200 visible characters. */
 function slidesReferenceCapacity_() {
   var area = slidesUsableArea_(SLIDES_REFERENCE_.pageWidth, SLIDES_REFERENCE_.pageHeight);
   return slidesCapacity_(area.width, area.height, SLIDES_REFERENCE_.advance, SLIDES_REFERENCE_.line, SLIDES_REFERENCE_.size);

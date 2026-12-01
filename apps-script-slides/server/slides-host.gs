@@ -11,6 +11,10 @@
 //
 // Not yet checked in a real presentation (docs/slides-addon.md).
 
+// The Slides add-on's version: docs/VERSION-slides.json decides it, and
+// test/ui/slides-project.test.js holds this copy to it. The owner moves it.
+var SLIDES_ADDON_VERSION_ = '0.1';
+
 // ── Includes ───────────────────────────────────────────────────────────────
 
 /**
@@ -185,6 +189,7 @@ function preferencesPopup() {
   runUserPreferenceMigrationsIfNeeded_();
   var template = HtmlService.createTemplateFromFile('slides/preferences');
   template.appConfigJson = toEmbeddedJson_(getUiAppConfig_('slides-preferences', 'preferences', {
+    version: SLIDES_ADDON_VERSION_,
     values: slidesPreferenceValues_(getPreferences()),
     slider: SLIDES_WARNING_CHARS_,
     reference: SLIDES_REFERENCE_,
@@ -196,7 +201,7 @@ function preferencesPopup() {
       pageHeight: SLIDES_REFERENCE_.pageHeight
     }
   }));
-  SlidesApp.getUi().showModalDialog(template.evaluate().setWidth(460).setHeight(520), 'Preferences');
+  SlidesApp.getUi().showModalDialog(template.evaluate().setWidth(460).setHeight(540), 'Preferences');
 }
 
 /**

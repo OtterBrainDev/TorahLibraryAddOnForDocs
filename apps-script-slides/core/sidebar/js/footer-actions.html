@@ -175,6 +175,11 @@ $('#insert-source').click(function () {
   showBusyOverlay('insert');
   google.script.run.withSuccessHandler(function (result) {
     hideBusyOverlay();
+    // A host may answer that nothing is inserted yet: it has put a question to
+    // the reader in a dialog of its own (the Slides add-on's length warning).
+    // The notice says so, and the source is not recorded as inserted. The
+    // Docs add-on never answers this way.
+    if (result && result.pending === true) { showInsertNotice(result); return; }
     upsertSessionEntry('inserted', buildSessionEntry(data.ref, selectedResultSummary && selectedResultSummary.label ? selectedResultSummary.label : data.ref, getCurrentCorpusForRef(data.ref)));
     showInsertNotice(result);
   }).withFailureHandler(showInsertFailure).insertReference(data, {

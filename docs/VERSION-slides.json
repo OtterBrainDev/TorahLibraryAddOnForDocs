@@ -1,0 +1,24 @@
+{
+  "_description": "The Slides add-on's version (apps-script-slides/). Separate from docs/VERSION.json, which is the Docs add-on's: the two add-ons are released separately and neither number follows the other. test/ui/slides-project.test.js checks every place listed in `surfaces` against this file.",
+
+  "_version": "0.1 while the add-on is being built and tried. The owner moves it to 1.0 when they are happy with it; never move it yourself.",
+  "version": "0.1",
+  "status": "in-development",
+  "released": null,
+
+  "_prefsSchemaVersion": "The preference schema is shared with the Docs add-on (the same preferences.gs and migrations.gs, copied by tools/sync-core.js). It is docs/VERSION.json's prefsSchemaVersion and is not repeated here.",
+
+  "_surfaces": "Every place the Slides add-on's version is written.",
+  "surfaces": [
+    {
+      "file": "apps-script-slides/server/slides-host.gs",
+      "shows": "var SLIDES_ADDON_VERSION_ = '0.1';",
+      "note": "The one copy in code. The Preferences dialog shows it (Version 0.1)."
+    },
+    {
+      "file": "docs/slides-addon.md",
+      "shows": "**Version: 0.1.**",
+      "note": "The design and state document."
+    }
+  ]
+}

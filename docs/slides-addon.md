@@ -11,9 +11,9 @@ has been pushed to Apps Script and nothing has been seen in a real
 presentation. [Live checks still pending](#live-checks-still-pending) lists what
 has to be looked at before any of it is called working.
 
-It has no version. The Slides add-on's version line is the owner's decision
-and has not been made; `docs/VERSION.json` is the Docs add-on's and does not
-describe it.
+**Version: 0.1.** The owner set it, and will move it to 1.0 when they are
+happy with the add-on. [`docs/VERSION-slides.json`](VERSION-slides.json) holds
+it; `docs/VERSION.json` is the Docs add-on's and does not describe this one.
 
 ## What is built
 
@@ -128,21 +128,30 @@ The count is of the text after processing: filters, notes, transliteration,
 translations, credits.
 
 **The reference.** The value is defined at Noto Sans Hebrew 14 pt in a
-full-slide 16:9 box with 0.1 in insets (705.6 × 390.6 pt of text):
+full-slide 16:9 box with 0.1 in insets (705.6 × 390.6 pt of text). The
+advance and line height are the ones measured from the font file:
 
 | | |
 | --- | --- |
-| Average advance | 0.47 em |
+| Average advance | 0.4354 em |
 | Line height (hhea) | 1.36 |
 | Wrap factor | 0.95 |
-| Characters a line | 705.6 / (0.47 × 14) × 0.95 = 101.9 |
+| Characters a line | 705.6 / (0.4354 × 14) × 0.95 = 110.0 |
 | Lines | floor(390.6 / (1.36 × 14)) = 20 |
-| **Capacity** | **about 2,040** |
+| **Capacity** | **about 2,200** |
 
-**The rule.** The value becomes a share of a box, f = value / 2,040. The
+The advance was first assumed to be 0.47 em (capacity about 2,040). The font
+file gives 0.4354 over Genesis 1:1–5 as Sefaria serves it (0.482 over the
+letters alone; the spaces bring it down), and the owner chose to make the
+reference match the measurement. A test fails if the font metrics table and
+the reference part. They are written out separately on purpose: moving the
+reference changes what every stored setting means.
+
+**The rule.** The value becomes a share of a box, f = value / 2,200. The
 insert warns when the content's estimated height is more than f times the
 usable height of its target, using the target's real size and the font and
-size in use. So 1,000 warns at about half a box (f = 0.49).
+size in use. So 1,000 warns at 45% of a box (f = 0.455): in the reference box,
+in the reference font, at 1,000 characters of running text.
 
 **The estimate.** For each paragraph: characters a line = usable width /
 (advance × size) × 0.95; lines = visible characters / that, rounded up, at
@@ -150,10 +159,27 @@ least one; height = lines × line height × size. Advances and line heights come
 from the font files (`tools/font-metrics/`). A line break inside a paragraph (a
 line per verse) starts a new line.
 
-**The dialog.** It gives the character count, the estimated lines and the
-share of the height, and the setting. It is the host's own confirm dialog, so
-its buttons read **OK** (insert anyway) and **Cancel**. Nothing is split
-across slides.
+**The dialog.** `slides/overflow-warning.html`: the character count, the
+estimated lines and the share of the height, the setting, and two buttons,
+**Insert anyway** and **Cancel**. Nothing is split across slides.
+
+A dialog cannot answer the call that opened it, so a long insert is in two
+steps:
+
+1. `insertReference` plans the source, sees it is long, keeps the plan in the
+   user cache for ten minutes under a random token, opens the dialog, and
+   answers the sidebar `{pending: true}` with a notice. Nothing is written and
+   no box or slide is made. The sidebar shows the notice and does not record
+   the source as inserted (`sidebar/js/footer-actions.html`; the Docs add-on
+   never answers this way).
+2. **Insert anyway** calls `confirmSlidesInsert(token)`, which finds the place
+   again and writes the kept plan. **Cancel** calls `cancelSlidesInsert(token)`.
+
+The plan is used once: a second Insert anyway, an expired plan or an unknown
+token is refused with a sentence. What is kept is the planned text and its
+styles, not the payload the sidebar sent, in parts under the cache's 100 KB
+value limit. The sidebar is not told when Insert anyway finishes, so that
+source is not added to the session's inserted list.
 
 Two things follow from the rule and are worth knowing:
 
@@ -162,12 +188,10 @@ Two things follow from the rule and are worth knowing:
   and both credits are thirteen lines, over half a full-slide box at 14 pt, so
   the default asks first at about 340 characters.
   `test/tests/slides-insert.test.js` pins it.
-- **The measured advance is lower than the reference's.** The font file gives
-  Noto Sans Hebrew 0.435 em over Genesis 1:1–5 (0.482 over the letters alone;
-  the spaces bring it down), not 0.47. The reference keeps 0.47, because
-  changing it would change what every stored setting means. The estimate uses
-  the measured number. In a new box in Noto Sans Hebrew 14 pt, the default
-  therefore warns at about 1,000 characters of running text.
+- **A new box is a little smaller than the reference box.** It has its own
+  insets inside its 0.1 in margins, and whole lines are what is counted: nine
+  lines pass 45% of its height, so there the default asks from about 860
+  characters of running text in Noto Sans Hebrew 14 pt.
 
 ## Tables (Phase 3: design only)
 
@@ -189,8 +213,11 @@ At the reference, with a 1 pt border and 0.1 in padding:
 
 | Columns | Text width | Characters a line | Lines | Limit at 1,000 |
 | --- | --- | --- | --- | --- |
-| 2 | 336.9 pt | 48.6 | 18 | about 430 a column |
-| 3 | 219.5 pt | 31.7 | 18 | about 280 a column |
+| 2 | 336.9 pt | 52.5 | 18 | about 430 a column |
+| 3 | 219.5 pt | 34.2 | 18 | about 280 a column |
+
+The limits are the same under either reference advance: a wider line holds
+more characters and f is smaller by the same factor.
 
 Still to decide for Phase 3: what a table's width is when it goes into an
 existing slide beside other elements, and whether a selected table cell that
@@ -228,10 +255,11 @@ not ported.
 | `apps-script-slides/server/slides-host.gs` | Menu, sidebar, Preferences, host functions, "not yet" answers |
 | `apps-script-slides/server/slides-target.gs` | Placement |
 | `apps-script-slides/server/slides-plan.gs` | One source as paragraphs and styled stretches (pure) |
-| `apps-script-slides/server/slides-insert.gs` | The warning, the writer, `insertReference` |
+| `apps-script-slides/server/slides-insert.gs` | The warning and its kept plan, the writer, `insertReference`, `confirmSlidesInsert` |
 | `apps-script-slides/server/slides-capacity.gs` | The capacity arithmetic (pure) |
 | `apps-script-slides/server/font-metrics.gs`, `slides/font-metrics.html` | Generated by `tools/font-metrics/` |
-| `apps-script-slides/slides/` | The sidebar overlay and the Preferences dialog |
+| `apps-script-slides/slides/` | The sidebar overlay, the Preferences dialog, the length warning |
+| `docs/VERSION-slides.json` | The Slides add-on's version |
 | `apps-script-slides/core/` | Generated by `tools/sync-core.js`. Never edit. |
 
 ## Deploying
@@ -287,9 +315,10 @@ None of these has been done. Each is something the tests cannot show.
     letter in another font, in Slides' renderer.
 12. A shape's `getWidth()` / `getHeight()` for a placeholder that inherits its
     size, and a table row's `getMinimumHeight()` as the height a cell can use.
-13. `Ui.alert` from a sidebar call in Slides, and what the sidebar shows after
-    Cancel ("Could not insert the source. You chose Cancel at the length
-    warning, so nothing was inserted.").
+13. The length warning: that a modal dialog opened from a sidebar call shows
+    over the sidebar; that the selection (a cursor in a text box above all) is
+    still the same when **Insert anyway** finds the place again; and how the
+    sidebar's notice reads while the dialog is open.
 14. The sidebar itself: that the shared page opens from `core/` with the
     overlay, at Slides' sidebar width, and that search, preview and the
     insertion options work.
@@ -298,14 +327,6 @@ None of these has been done. Each is something the tests cannot show.
 
 ## Open questions for the owner
 
-- **The Slides version line.** No version is written anywhere.
 - **The Marketplace listing** (check 4).
-- **The warning's buttons.** The decision names them *Insert anyway* and
-  *Cancel*. A host confirm dialog can only say OK and Cancel. Custom labels
-  need an HTML dialog and an insert in two steps (the first call ends when the
-  dialog opens; the dialog's button calls the insert). It was not built
-  because the shared sidebar would record the source as inserted when the
-  first call returns.
-- **The reference advance** (0.47 against the measured 0.435), above.
 - **Verdana** has no font file in Google Fonts and no metric-compatible
   stand-in; the estimate uses the defaults for it.

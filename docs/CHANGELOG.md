@@ -120,7 +120,8 @@ its permissions are as they were.
   cantillation marks. The source goes after selected text, or at the end of a
   selected text box, shape or table cell; with nothing selected, into a new
   text box on the current slide or on a new slide. It asks before an insert
-  estimated to overfill its box. It has been tested against stand-ins for
+  estimated to overfill its box (Insert anyway, or Cancel). Its version is
+  0.1 (`docs/VERSION-slides.json`). It has been tested against stand-ins for
   Google Slides only. [`docs/slides-addon.md`](slides-addon.md) lists what has
   to be checked in a real presentation.
 - **Shared code is copied, not duplicated by hand.** `node tools/sync-core.js`

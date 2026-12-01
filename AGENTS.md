@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1234 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1241 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -578,7 +578,8 @@ and fix it before touching the feature you came to change.
   1.186.
 - `slides-capacity.test.js` — the Slides add-on's capacity arithmetic at the
   owner's reference numbers: visible characters leave out Mn, Me and Cf; the
-  reference box holds about 2,040; 1,000 is about half a box; a single box
+  reference box holds about 2,200 (the measured Noto Sans Hebrew advance; the
+  reference must equal the font metrics table); 1,000 is 45% of a box; a single box
   (the target's real size, the font and size in use); 2 columns about 430 and
   3 about 280 a column; Line by line rows as tall as their tallest cell.
 - `slides-target.test.js` — where a Slides insert goes: after the paragraph
@@ -591,8 +592,11 @@ and fix it before touching the feature you came to change.
   `UPDATE_SLIDES_SNAPSHOTS=1 npm test`, never by hand): titles, links,
   direction, emphasis, superscripts, credits, borrowed cantillation. The
   overflow warning: counted after processing, follows the slider and the
-  place, OK inserts, Cancel makes nothing. A requested language with no words
-  is refused before anything is made.
+  place; the insert answers `pending`, keeps its plan (in parts, once, ten
+  minutes) and opens the dialog; Insert anyway writes exactly what a short
+  source gets, Cancel makes nothing; the shared sidebar does not record a
+  pending source as inserted. A requested language with no words is refused
+  before anything is made.
 
 and in `test/ui/`:
 
@@ -729,7 +733,8 @@ and in `test/ui/`:
 - `slides-project.test.js` — the Slides manifest's four scopes (no documents
   scope) and the Docs manifest unchanged; `.clasp.json` holds a placeholder;
   the deploy job is keyed on `CLASP_SCRIPT_ID_SLIDES`; every Docs add-on
-  function the Slides project names is defined in it or listed as not reached.
+  function the Slides project names is defined in it or listed as not reached;
+  the Slides version is `docs/VERSION-slides.json`'s wherever it is written.
 - `slides-sidebar.test.js` — the shared sidebar as Slides opens it (Texts
   only, the overlay last on the page); every overlay selector still matches
   the shared markup, and what it hides and leaves (linkedom); features not in
@@ -798,9 +803,10 @@ Rules:
    no presentations scope. A Slides preference is declared in the shared
    `preferences.gs` with a default, a migration and a schema bump (hard rules
    1 and 2), because that file is shared; the Docs add-on must not read it.
-4. **The Slides add-on has no version.** Its version line is the owner's
-   decision. `docs/VERSION.json` is the Docs add-on's; write no Slides version
-   anywhere until the owner gives one.
+4. **The Slides add-on's version is 0.1**, in `docs/VERSION-slides.json`; the
+   owner moves it to 1.0 when they are happy with it. Never move it yourself,
+   and list any new place that shows it in that file's `surfaces`.
+   `docs/VERSION.json` is the Docs add-on's and does not follow it.
 5. **Hard-code no script ID.** `apps-script-slides/.clasp.json` holds a
    placeholder; the deploy job reads `CLASP_SCRIPT_ID_SLIDES`.
 6. **A function the shared code asks its host for** (`resolveIncludePath_`,
@@ -818,7 +824,9 @@ What it does today: the Texts sidebar; inserting one source as paragraphs in a
 text box (linked title, text, transliteration, credits; Hebrew right to left;
 borrowed cantillation marks); placement by the selection, else
 `slides_insert_target`; a warning before an insert estimated to fill more of
-its place than `slides_insert_warning_chars` allows. Not built: tables
+its place than `slides_insert_warning_chars` allows (a dialog with Insert
+anyway and Cancel; the insert is in two steps, see `docs/slides-addon.md`).
+Not built: tables
 (side-by-side, Line by line; the arithmetic is there), splitting across
 slides, several translations at once, Voices, Lexicon, Link Texts, Transform
 Divine Names.
@@ -892,6 +900,7 @@ different repo.
   code, placement, the overflow warning's arithmetic, the Phase 3 table
   design, and the live checks still pending.
 - `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
+- `docs/VERSION-slides.json` — the Slides add-on's version (0.1).
 - `apps-script-slides/` — the Slides add-on's project. `core/` is generated.
 - `tools/sync-core.js`, `tools/core-manifest.json` — copy the shared files
   into `apps-script-slides/core/`; `--check` reports drift.

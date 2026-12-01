@@ -4,42 +4,109 @@
 // style it.
 //
 // insertReference and insertReferenceVersions are the names the shared
-// sidebar calls (core/sidebar/js/footer-actions.html); docs/rpc-surface-slides.json
-// pins them.
+// sidebar calls (core/sidebar/js/footer-actions.html); confirmSlidesInsert and
+// cancelSlidesInsert are the length warning's (slides/overflow-warning.html).
+// docs/rpc-surface-slides.json pins them.
 //
 // Not yet checked in a real presentation (docs/slides-addon.md).
 
-var SLIDES_INSERT_CANCELLED_MESSAGE_ = 'You chose Cancel at the length warning, so nothing was inserted.';
 var SLIDES_SEVERAL_TRANSLATIONS_MESSAGE_ =
   'Inserting several translations at once is not available in Slides yet. Select one translation and insert again.';
+var SLIDES_INSERT_PENDING_NOTICE_ =
+  'This source is long. Choose Insert anyway or Cancel in the dialog.';
+var SLIDES_INSERT_EXPIRED_MESSAGE_ =
+  'This insert is no longer waiting (it was answered, or ten minutes passed). Insert the source again from the sidebar.';
 
-function slidesFormatCount_(value) {
-  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// ── The length warning ─────────────────────────────────────────────────────
+// A dialog of the add-on's own, so its buttons can say what they do: Insert
+// anyway, Cancel. A dialog cannot answer the call that opened it, so the
+// insert is in two steps: insertReference keeps the plan it made (the user
+// cache, ten minutes) and opens the dialog; Insert anyway calls
+// confirmSlidesInsert with the plan's token. Nothing is written, and no box
+// or slide is made, before that.
+
+var SLIDES_PENDING_SECONDS_ = 600;
+// CacheService holds 100 KB a value; pointed Hebrew is two to three bytes a
+// character.
+var SLIDES_PENDING_CHUNK_CHARS_ = 30000;
+
+function slidesPendingKey_(token, part) {
+  return 'slides_pending_insert_' + token + '_' + part;
 }
 
-/** The length warning's words: the estimate, the setting it passed, and what inserting anyway does. */
-function slidesOverflowMessage_(estimate, warningChars) {
-  var fill = estimate.fill;
-  var share = isFinite(fill) ? Math.round(fill * 100) : null;
-  var lines = [
-    'This source is about ' + slidesFormatCount_(estimate.chars) + ' characters (vowel points and cantillation marks not counted): an estimated ' +
-      slidesFormatCount_(estimate.lines) + ' line' + (estimate.lines === 1 ? '' : 's') +
-      (share == null ? '.'
-        : share > 100 ? ', about ' + slidesFormatCount_(share) + '% of the height of the place it is going. It will not fit.'
-          : ', about ' + slidesFormatCount_(share) + '% of the height of the place it is going.'),
-    'Your warning is set at ' + slidesFormatCount_(normalizeSlidesWarningChars_(warningChars)) + ' characters, about ' +
-      Math.round(estimate.limit * 100) + '% of a text box (Preferences).',
-    'Text that does not fit runs past the bottom of the box. It is not split across slides.',
-    'OK inserts it anyway. Cancel inserts nothing.'
-  ];
-  return lines.join('\n\n');
+/** Keep a plan until the dialog is answered. The borrowed-mark spans are left out: they are planned again at the target. */
+function storePendingSlidesInsert_(plan) {
+  var token = Utilities.getUuid();
+  var json = JSON.stringify({
+    ref: plan.ref,
+    paragraphs: plan.paragraphs.map(function (paragraph) {
+      return Object.assign({}, paragraph, { spans: paragraph.spans.filter(function (span) { return !span.lent; }) });
+    })
+  });
+  var values = {};
+  var parts = 0;
+  for (var at = 0; at < json.length; at += SLIDES_PENDING_CHUNK_CHARS_) {
+    values[slidesPendingKey_(token, parts++)] = json.slice(at, at + SLIDES_PENDING_CHUNK_CHARS_);
+  }
+  values[slidesPendingKey_(token, 'parts')] = String(parts);
+  CacheService.getUserCache().putAll(values, SLIDES_PENDING_SECONDS_);
+  return token;
 }
 
-/** Ask before a long insert. True = insert anyway. */
-function confirmSlidesOverflow_(estimate, warningChars) {
-  var ui = SlidesApp.getUi();
-  var answer = ui.alert('This source is long', slidesOverflowMessage_(estimate, warningChars), ui.ButtonSet.OK_CANCEL);
-  return answer === ui.Button.OK;
+/** The kept plan, whole, or null: a missing part is no plan at all. */
+function readPendingSlidesInsert_(token) {
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(String(token || ''))) return null;
+  var cache = CacheService.getUserCache();
+  var parts = Number(cache.get(slidesPendingKey_(token, 'parts')));
+  if (!(parts > 0) || parts > 200) return null;
+  var keys = [];
+  for (var i = 0; i < parts; i++) keys.push(slidesPendingKey_(token, i));
+  var stored = cache.getAll(keys);
+  var json = '';
+  for (var k = 0; k < keys.length; k++) {
+    if (typeof stored[keys[k]] !== 'string') return null;
+    json += stored[keys[k]];
+  }
+  try {
+    var plan = JSON.parse(json);
+    return plan && Array.isArray(plan.paragraphs) ? plan : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function clearPendingSlidesInsert_(token) {
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(String(token || ''))) return;
+  var cache = CacheService.getUserCache();
+  var parts = Number(cache.get(slidesPendingKey_(token, 'parts')));
+  var keys = [slidesPendingKey_(token, 'parts')];
+  for (var i = 0; i < parts && i < 200; i++) keys.push(slidesPendingKey_(token, i));
+  cache.removeAll(keys);
+}
+
+/**
+ * The estimate as the dialog states it: the count, the lines, the share of
+ * the place's height (null when the place reports no height), and the setting
+ * it passed.
+ */
+function slidesOverflowSummary_(estimate, warningChars) {
+  return {
+    chars: Math.round(estimate.chars),
+    lines: Math.round(estimate.lines),
+    sharePercent: isFinite(estimate.fill) ? Math.round(estimate.fill * 100) : null,
+    fits: isFinite(estimate.fill) && estimate.fill <= 1,
+    settingChars: normalizeSlidesWarningChars_(warningChars),
+    settingPercent: Math.round(estimate.limit * 100)
+  };
+}
+
+function showSlidesOverflowDialog_(token, estimate, warningChars) {
+  var template = HtmlService.createTemplateFromFile('slides/overflow-warning');
+  template.appConfigJson = toEmbeddedJson_(getUiAppConfig_('slides-overflow-warning', 'dialog', {
+    token: token,
+    estimate: slidesOverflowSummary_(estimate, warningChars)
+  }));
+  SlidesApp.getUi().showModalDialog(template.evaluate().setWidth(440).setHeight(240), 'This source is long');
 }
 
 /** Style one stretch of text from a base style or a span. */
@@ -104,11 +171,15 @@ function writeSlidesPlan_(opened, plan) {
 /**
  * Insert a resolved Sefaria source into the active presentation.
  *
+ * When the source is estimated to overfill its place, nothing is inserted:
+ * the plan is kept, the length warning opens, and the answer is
+ * {pending: true} with a notice. confirmSlidesInsert finishes it.
+ *
  * @param {Object} data    the resolved Sefaria payload (required)
  * @param {Object} [opts]  the sidebar's options; see buildSlidesInsertPlan_.
  *                         opts.sessionId reads the fonts from the sidebar's
  *                         session overrides.
- * @return {{notice: string}}
+ * @return {{notice: string, pending: (boolean|undefined)}}
  */
 function insertReference(data, opts) {
   var options = opts || {};
@@ -124,12 +195,35 @@ function insertReference(data, opts) {
   var plan = buildSlidesInsertPlan_(data, options, typography, prefs, target.context);
 
   var estimate = slidesOverflowEstimate_(slidesPlanMeasure_(plan, target.context), target.usable, prefs.slides_insert_warning_chars);
-  if (estimate.exceeds && !confirmSlidesOverflow_(estimate, prefs.slides_insert_warning_chars)) {
-    throw new Error(SLIDES_INSERT_CANCELLED_MESSAGE_);
+  if (estimate.exceeds) {
+    showSlidesOverflowDialog_(storePendingSlidesInsert_(plan), estimate, prefs.slides_insert_warning_chars);
+    return { notice: SLIDES_INSERT_PENDING_NOTICE_, pending: true };
   }
 
   writeSlidesPlan_(target.open(), plan);
   return { notice: target.notice };
+}
+
+/**
+ * Insert anyway: write the plan the length warning was shown for. The place
+ * is found again (the dialog is modal, so the selection is the one the
+ * estimate was made for), and the plan is used once.
+ * @param {string} token  from the dialog
+ */
+function confirmSlidesInsert(token) {
+  var plan = readPendingSlidesInsert_(token);
+  if (!plan) throw new Error(SLIDES_INSERT_EXPIRED_MESSAGE_);
+  clearPendingSlidesInsert_(token);
+  var target = resolveSlidesInsertTarget_(SlidesApp.getActivePresentation(), getPreferences().slides_insert_target);
+  plan.paragraphs.forEach(function (paragraph) { slidesAddMarkFallback_(paragraph, target.context.font); });
+  writeSlidesPlan_(target.open(), plan);
+  return { notice: target.notice };
+}
+
+/** Cancel: forget the plan. Nothing was written. */
+function cancelSlidesInsert(token) {
+  clearPendingSlidesInsert_(token);
+  return true;
 }
 
 /**

@@ -369,6 +369,8 @@ function makeCache() {
     store,
     get: (key) => (Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null),
     put(key, value) { store[key] = String(value); },
+    /** Test helper: everything expires. */
+    _expire() { Object.keys(store).forEach((key) => { delete store[key]; }); },
     remove(key) { delete store[key]; },
     getAll: (keys) => Object.fromEntries(keys.filter((key) => key in store).map((key) => [key, store[key]])),
     putAll(values) { Object.assign(store, values); },
@@ -450,7 +452,34 @@ function loadSlidesAddon(options) {
   return { ctx, presentation, ui: SlidesApp._ui, props, cache, html };
 }
 
+/** The length warnings shown so far: each dialog's token and estimate, as its page is told them. */
+function lengthWarnings(loaded) {
+  return loaded.ui.dialogs
+    .filter((dialog) => dialog.output._name === 'slides/overflow-warning')
+    .map((dialog) => {
+      const config = JSON.parse(dialog.output._template.appConfigJson);
+      return { title: dialog.title, token: config.token, estimate: config.estimate };
+    });
+}
+
+/**
+ * Insert as a reader would: call insertReference and, when the length warning
+ * opens, answer it with the dialog's own button ("insert" = Insert anyway,
+ * "cancel" = Cancel). Returns the first call's result.
+ */
+function insertAnswering(loaded, data, opts, answer) {
+  const before = lengthWarnings(loaded).length;
+  const result = loaded.ctx.insertReference(data, opts);
+  if (result && result.pending) {
+    const warning = lengthWarnings(loaded)[before];
+    if ((answer || 'insert') === 'insert') loaded.ctx.confirmSlidesInsert(warning.token);
+    else loaded.ctx.cancelSlidesInsert(warning.token);
+  }
+  return result;
+}
+
 module.exports = {
+  lengthWarnings, insertAnswering,
   ROOT, SLIDES_ROOT, ENUMS,
   makePresentation, makeShape, makeImage, makeTable, makeSlidesApp, makeProperties, makeCache,
   describeText, describeSlide, loadSlidesAddon, walkGs,

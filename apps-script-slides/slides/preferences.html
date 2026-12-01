@@ -24,6 +24,7 @@
       .sp-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
       .sp-status { margin-right: auto; color: var(--muted); }
       .sp-status.is-error { color: var(--halakhah-red); }
+      .sp-version { margin: 12px 0 0; color: var(--muted); font-size: 11px; text-align: right; }
     </style>
   </head>
   <body>
@@ -59,6 +60,7 @@
         <button type="button" id="sp-cancel">Cancel</button>
         <button type="button" class="action" id="sp-save">Save</button>
       </div>
+      <p class="sp-version" id="sp-version"></p>
     </main>
 
     <script type="application/json" id="app-config"><?!= appConfigJson ?></script>
@@ -128,6 +130,7 @@ function spInit() {
   Array.prototype.forEach.call(radios, function (radio) {
     radio.checked = radio.value === SP_CONFIG.values.slides_insert_target;
   });
+  document.getElementById('sp-version').textContent = 'Sefaria for Google Slides, version ' + SP_CONFIG.version;
   slider.addEventListener('input', spRender);
   document.getElementById('sp-cancel').addEventListener('click', function () { google.script.host.close(); });
   document.getElementById('sp-save').addEventListener('click', spSave);

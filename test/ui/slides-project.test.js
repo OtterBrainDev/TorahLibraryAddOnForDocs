@@ -163,9 +163,25 @@ test('the simple triggers are at the project root and build the menu without rea
   assert.doesNotMatch(onOpen, /PropertiesService|getPreferences/, 'onOpen runs before authorization in AuthMode.NONE');
 });
 
+test('the Slides add-on\'s version is docs/VERSION-slides.json\'s, wherever it is written, and is not the Docs add-on\'s', () => {
+  const manifest = json('docs/VERSION-slides.json');
+  assert.equal(manifest.version, '0.1', 'the owner set 0.1, to become 1.0 when they say so: do not move it');
+  assert.equal(manifest.status, 'in-development');
+  assert.equal(manifest.released, null);
+  assert.ok(manifest.surfaces.length >= 2);
+  for (const surface of manifest.surfaces) {
+    assert.ok(read(surface.file).includes(surface.shows), surface.file + ' does not show: ' + surface.shows);
+    assert.ok(surface.shows.includes(manifest.version), surface.file);
+  }
+  // The Docs add-on's manifest is its own: it does not list the Slides project.
+  const docs = json('docs/VERSION.json');
+  for (const entry of docs.surfaces.concat(docs.docs)) assert.doesNotMatch(entry.file, /slides/i, entry.file);
+  assert.notEqual(docs.version, manifest.version);
+});
+
 test('the QC script takes either root, and knows the Slides project keeps shared partials under core/', () => {
   const qc = read('pre_clasp_qc.sh');
   assert.match(qc, /ROOT="\$\{1:-\.\}"/);
-  assert.match(qc, /"core\/sidebar\.html", "slides\/preferences\.html"/);
+  assert.match(qc, /"core\/sidebar\.html", "slides\/preferences\.html", "slides\/overflow-warning\.html"/);
   assert.match(qc, /def resolve_include\(ref, keys\)/);
 });

@@ -38,6 +38,12 @@ The generator stops if Noto Sans Hebrew's or Noto Serif Hebrew's line height
 is no longer 1.360 / 1.186: the reference capacity in `slides-capacity.gs`
 is defined at Noto Sans Hebrew, and both have to be looked at together.
 
+That reference also carries Noto Sans Hebrew's advance (0.4354), written out
+in `slides-capacity.gs`. If a new run measures a different number,
+`test/tests/slides-capacity.test.js` fails. Do not just copy the new number
+across: it changes what every stored *Warn before long inserts* setting means,
+so it is the owner's decision.
+
 ## Regenerating
 
 Re-run it when a font is added to a picker, or Google Fonts updates a family.

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  loadSlidesAddon, makePresentation, makeShape, makeImage, makeTable, describeText, describeSlide,
+  loadSlidesAddon, makePresentation, makeShape, makeImage, makeTable, describeText, describeSlide, insertAnswering,
 } = require('../helpers/slides-app');
 
 // Where a Slides insert goes (apps-script-slides/server/slides-target.gs):
@@ -159,8 +159,8 @@ test('a selected table cell: at the end of that cell\'s text, and no other cell'
   const slide = presentation._slides[0];
   const table = slide._add(makeTable(2, 2, { texts: [['a', 'b'], ['c', 'd']] }));
   presentation._selectCells(slide, table, [table.getCell(1, 0)]);
-  const { ctx } = loadSlidesAddon({ presentation });
-  ctx.insertReference(SOURCE(), PLAIN);
+  // A small cell: the length warning opens, and Insert anyway goes on.
+  insertAnswering(loadSlidesAddon({ presentation }), SOURCE(), PLAIN, 'insert');
   assert.deepEqual(texts(table.getCell(1, 0)), ['c', 'Genesis 1:1', 'In the beginning']);
   assert.deepEqual([texts(table.getCell(0, 0)), texts(table.getCell(0, 1)), texts(table.getCell(1, 1))], [['a'], ['b'], ['d']]);
   assert.equal(slide._elements.length, 1);
@@ -171,8 +171,7 @@ test('the cursor in a table cell: after its paragraph, in that cell', () => {
   const slide = presentation._slides[0];
   const table = slide._add(makeTable(1, 2, { texts: [['one\ntwo', 'b']] }));
   presentation._selectTextInCell(slide, table, table.getCell(0, 0), 1);
-  const { ctx } = loadSlidesAddon({ presentation });
-  ctx.insertReference(SOURCE(), PLAIN);
+  insertAnswering(loadSlidesAddon({ presentation }), SOURCE(), PLAIN, 'insert');
   assert.deepEqual(texts(table.getCell(0, 0)), ['one', 'Genesis 1:1', 'In the beginning', 'two']);
   assert.deepEqual(texts(table.getCell(0, 1)), ['b']);
 });

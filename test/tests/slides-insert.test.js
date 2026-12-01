@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  loadSlidesAddon, makePresentation, makeShape, describeText, describeSlide,
+  loadSlidesAddon, makePresentation, makeShape, describeText, describeSlide, lengthWarnings, insertAnswering,
 } = require('../helpers/slides-app');
 
 // What the Slides add-on inserts for one source (apps-script-slides/server/
@@ -77,15 +77,17 @@ const SIDEBAR_OPTIONS = {
 };
 
 test('snapshot: Both, in a new box: linked titles, numbered lines, transliteration, both credits', () => {
-  const { ctx, presentation, ui } = loadSlidesAddon();
-  ctx.insertReference(GENESIS(), SIDEBAR_OPTIONS);
-  matchSnapshot('both-new-box', describeSlide(presentation._slides[0]));
+  const loaded = loadSlidesAddon();
+  insertAnswering(loaded, GENESIS(), SIDEBAR_OPTIONS, 'insert');
+  matchSnapshot('both-new-box', describeSlide(loaded.presentation._slides[0]));
   // Thirteen lines: a line per verse three times over, two titles, two
   // credits. That is over half the box's height, so the default setting asks
   // first, though it is only some 340 characters: the warning measures
   // height, and short lines cost a whole line each.
-  assert.equal(ui.alerts.length, 1);
-  assert.match(ui.alerts[0].prompt, /an estimated 13 lines, about 5\d% of the height/);
+  const warnings = lengthWarnings(loaded);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].estimate.lines, 13);
+  assert.ok(warnings[0].estimate.sharePercent >= 50 && warnings[0].estimate.sharePercent < 60);
 });
 
 test('snapshot: Hebrew only in David Libre: the cantillation is lent by Noto Serif Hebrew, the letters and vowels are not', () => {
@@ -99,8 +101,8 @@ test('snapshot: translation only, after selected text: it joins that box and tak
   const slide = presentation._slides[0];
   const shape = slide._add(makeShape({ text: 'Opening question\nClosing thought', style: { font: 'EB Garamond', size: 24 } }));
   presentation._selectText(slide, shape, 3);
-  const { ctx } = loadSlidesAddon({ presentation });
-  ctx.insertReference(GENESIS(), { singleLanguage: 'en', pasukPreference: false, insertSefariaLink: false });
+  // 24 pt text in a small box: the warning opens; Insert anyway.
+  insertAnswering(loadSlidesAddon({ presentation }), GENESIS(), { singleLanguage: 'en', pasukPreference: false, insertSefariaLink: false }, 'insert');
   matchSnapshot('translation-into-text', describeSlide(slide));
 });
 
@@ -115,9 +117,9 @@ test('snapshot: the citation, and the reader\'s own emphasis mapping and colours
 });
 
 test('direction: every Hebrew paragraph is right to left, verse lines included; everything else left to right', () => {
-  const { ctx, presentation } = loadSlidesAddon();
-  ctx.insertReference(GENESIS(), SIDEBAR_OPTIONS);
-  const paragraphs = describeText(presentation._slides[0]._elements[0]);
+  const loaded = loadSlidesAddon();
+  insertAnswering(loaded, GENESIS(), SIDEBAR_OPTIONS, 'insert');
+  const paragraphs = describeText(loaded.presentation._slides[0]._elements[0]);
   const hebrew = paragraphs.filter((p) => /[א-ת]/.test(p.text.replace(/^\([^)]*\) /, '')));
   assert.equal(hebrew.length, 4, 'the Hebrew title and three verses');
   for (const p of hebrew) assert.equal(p.direction, 'RIGHT_TO_LEFT', p.text);
@@ -167,36 +169,69 @@ const LONG = () => {
   return data;
 };
 
-test('a long source asks first: the dialog gives the estimate, and OK inserts it', () => {
-  const { ctx, presentation, ui } = loadSlidesAddon();
-  ui.answer = 'OK';
-  ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
-  assert.equal(ui.alerts.length, 1);
-  const alert = ui.alerts[0];
-  assert.equal(alert.title, 'This source is long');
-  assert.equal(alert.buttons, 'OK_CANCEL');
-  // Visible characters of what will be written, counted after processing.
+test('a long source asks first: nothing is inserted, the plan waits, and the dialog is told the estimate', () => {
+  const loaded = loadSlidesAddon();
+  const { ctx, presentation } = loaded;
+  const result = ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
+  // What the sidebar is answered: not inserted yet, and a notice saying where to look.
+  assert.deepEqual({ ...result }, { notice: 'This source is long. Choose Insert anyway or Cancel in the dialog.', pending: true });
+  assert.deepEqual(presentation._log, [], 'no box and no slide yet');
+  const warnings = lengthWarnings(loaded);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].title, 'This source is long');
+  assert.match(warnings[0].token, /^[A-Za-z0-9-]{8,64}$/);
+  const estimate = warnings[0].estimate;
+  assert.deepEqual(Object.keys(estimate).sort(), ['chars', 'fits', 'lines', 'settingChars', 'settingPercent', 'sharePercent']);
+  assert.equal(estimate.settingChars, 1000);
+  assert.equal(estimate.settingPercent, 45);
+  assert.ok(estimate.lines >= 15 && estimate.sharePercent > 45, JSON.stringify(estimate));
+
+  // Insert anyway writes exactly what was measured.
+  ctx.confirmSlidesInsert(warnings[0].token);
+  assert.equal(presentation._slides[0]._elements.length, 1);
   const written = describeText(presentation._slides[0]._elements[0]);
+  // Visible characters of what was written, counted after processing.
   const chars = written.reduce((sum, p) => sum + ctx.visibleCharCount_(p.text), 0);
   assert.ok(chars > 1500 && chars < 2500, String(chars));
-  assert.ok(alert.prompt.includes('about ' + chars.toLocaleString('en-US') + ' characters'), alert.prompt);
-  assert.match(alert.prompt, /vowel points and cantillation marks not counted/);
-  assert.match(alert.prompt, /an estimated \d+ lines, about \d+% of the height of the place it is going/);
-  assert.match(alert.prompt, /Your warning is set at 1,000 characters, about 49% of a text box/);
-  assert.match(alert.prompt, /It is not split across slides/);
-  assert.match(alert.prompt, /OK inserts it anyway\. Cancel inserts nothing\./);
-  assert.equal(presentation._slides[0]._elements.length, 1);
+  assert.equal(estimate.chars, chars);
 });
 
-test('Cancel at the warning inserts nothing: no box, no slide, no text', () => {
-  const { ctx, presentation, ui } = loadSlidesAddon({ preferences: { slides_insert_target: 'new_slide' } });
-  ui.answer = 'CANCEL';
-  assert.throws(() => ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false }),
-    /You chose Cancel at the length warning, so nothing was inserted\./);
-  assert.equal(ui.alerts.length, 1);
+test('Insert anyway writes the same slide a short source gets: the kept plan loses nothing', () => {
+  // The same source and options, once under a high setting (no warning) and
+  // once through the dialog: the box must be identical, borrowed marks included.
+  const options = { singleLanguage: 'he', pasukPreference: true, includeTransliteration: true, includeTranslationSourceInfo: true, insertHebrewSefariaLink: true };
+  const preferences = { hebrew_font: 'David Libre', hebrew_font_size: '18', emphasis_bold_color: '#aa0000' };
+  // Twelve verses: over the box at the default, under it at the slider's top.
+  const twelve = () => {
+    const data = LONG();
+    data.he = data.he.slice(0, 12);
+    data.text = data.text.slice(0, 12);
+    return data;
+  };
+  const direct = loadSlidesAddon({ preferences: { ...preferences, slides_insert_warning_chars: '4000' } });
+  direct.ctx.insertReference(twelve(), options);
+  assert.equal(lengthWarnings(direct).length, 0);
+  const asked = loadSlidesAddon({ preferences });
+  insertAnswering(asked, twelve(), options, 'insert');
+  assert.equal(lengthWarnings(asked).length, 1);
+  assert.deepEqual(describeSlide(asked.presentation._slides[0]), describeSlide(direct.presentation._slides[0]));
+  // And it holds lent cantillation, so that part of the plan was rebuilt.
+  const fonts = new Set(describeText(asked.presentation._slides[0]._elements[0]).flatMap((p) => p.runs.map((run) => run.font)));
+  assert.ok(fonts.has('Noto Serif Hebrew') && fonts.has('David Libre'));
+});
+
+test('Cancel at the warning inserts nothing: no box, no slide, no text, and the plan is forgotten', () => {
+  const loaded = loadSlidesAddon({ preferences: { slides_insert_target: 'new_slide' } });
+  const { ctx, presentation, cache } = loaded;
+  const result = insertAnswering(loaded, LONG(), { singleLanguage: 'he', pasukPreference: false }, 'cancel');
+  assert.equal(result.pending, true);
   assert.deepEqual(presentation._log, []);
   assert.equal(presentation._slides.length, 1);
   assert.equal(presentation._slides[0]._elements.length, 0);
+  assert.deepEqual(cache.store, {});
+  // The dialog's token is spent: it cannot insert afterwards.
+  assert.throws(() => ctx.confirmSlidesInsert(lengthWarnings(loaded)[0].token), /no longer waiting/);
+  assert.deepEqual(presentation._log, []);
 });
 
 test('Cancel leaves selected text as it was', () => {
@@ -205,32 +240,78 @@ test('Cancel leaves selected text as it was', () => {
   const shape = slide._add(makeShape({ text: 'First point\nSecond point' }));
   presentation._selectText(slide, shape, 2);
   const before = describeSlide(slide);
-  const { ctx, ui } = loadSlidesAddon({ presentation });
-  ui.answer = 'CANCEL';
-  assert.throws(() => ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false }));
+  const loaded = loadSlidesAddon({ presentation });
+  insertAnswering(loaded, LONG(), { singleLanguage: 'he', pasukPreference: false }, 'cancel');
+  assert.equal(lengthWarnings(loaded).length, 1);
   assert.deepEqual(describeSlide(slide), before);
 });
 
+test('a plan is inserted once: a second Insert anyway, an expired plan and a made-up token are refused', () => {
+  const loaded = loadSlidesAddon();
+  const { ctx, presentation, cache } = loaded;
+  ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
+  const token = lengthWarnings(loaded)[0].token;
+  ctx.confirmSlidesInsert(token);
+  assert.equal(presentation._slides[0]._elements.length, 1);
+  assert.deepEqual(cache.store, {}, 'the plan is cleared once used');
+  assert.throws(() => ctx.confirmSlidesInsert(token), /no longer waiting.*Insert the source again from the sidebar/);
+  assert.equal(presentation._slides[0]._elements.length, 1);
+
+  // Ten minutes pass before the answer.
+  ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
+  cache._expire();
+  assert.throws(() => ctx.confirmSlidesInsert(lengthWarnings(loaded)[1].token), /no longer waiting/);
+  // Part of a plan is no plan.
+  ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
+  const third = lengthWarnings(loaded)[2].token;
+  delete cache.store['slides_pending_insert_' + third + '_0'];
+  assert.throws(() => ctx.confirmSlidesInsert(third), /no longer waiting/);
+  for (const junk of ['', null, undefined, 'x', '../../etc', 'a'.repeat(80), {}]) {
+    assert.throws(() => ctx.confirmSlidesInsert(junk), /no longer waiting/, String(junk));
+    assert.equal(ctx.cancelSlidesInsert(junk), true);
+  }
+  assert.equal(presentation._slides[0]._elements.length, 1);
+});
+
+test('a kept plan is stored in parts under the cache\'s value limit, and holds the text only', () => {
+  const loaded = loadSlidesAddon();
+  const { ctx, cache } = loaded;
+  const data = LONG();
+  // A very long passage: over 40,000 UTF-16 units of pointed Hebrew.
+  data.he = Array.from({ length: 16 }, () => LONG().he).flat();
+  data.versions = Array.from({ length: 200 }, (_, i) => ({ versionTitle: 'Edition ' + i, language: 'en', versionNotes: 'x'.repeat(500) }));
+  const passage = data.he.join(' ');
+  assert.ok(passage.length > 40000);
+  ctx.insertReference(data, { singleLanguage: 'he', pasukPreference: false });
+  const token = lengthWarnings(loaded)[0].token;
+  const keys = Object.keys(cache.store);
+  assert.ok(keys.length >= 3, 'several parts and their count');
+  for (const key of keys) {
+    assert.ok(key.startsWith('slides_pending_insert_' + token + '_'));
+    assert.ok(cache.store[key].length <= 30000, key + ' is ' + cache.store[key].length + ' characters');
+  }
+  // The payload's edition list (the bulk of what the sidebar sent) is not kept.
+  assert.ok(!keys.some((key) => cache.store[key].includes('Edition 1')));
+  ctx.confirmSlidesInsert(token);
+  const written = describeText(loaded.presentation._slides[0]._elements[0]);
+  assert.equal(written[1].text, passage);
+});
+
 test('the warning follows the slider and the place: the same source, different answers', () => {
-  const asked = (preferences, prepare) => {
+  const asked = (preferences, prepare, data, options) => {
     const presentation = makePresentation();
     if (prepare) prepare(presentation);
-    const { ctx, ui } = loadSlidesAddon({ presentation, preferences });
-    ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
-    return ui.alerts.length;
+    const loaded = loadSlidesAddon({ presentation, preferences });
+    insertAnswering(loaded, data, options, 'insert');
+    return lengthWarnings(loaded).length;
   };
   // About 1,900 characters in a full-slide box.
-  assert.equal(asked({ slides_insert_warning_chars: '1000' }), 1);
-  assert.equal(asked({ slides_insert_warning_chars: '4000' }), 0);
-  // Three verses: not at the default, but they pass a low setting...
-  const short = (preferences, prepare) => {
-    const presentation = makePresentation();
-    if (prepare) prepare(presentation);
-    const { ctx, ui } = loadSlidesAddon({ presentation, preferences });
-    // Both languages as prose: two titles and three lines of text.
-    ctx.insertReference(GENESIS(), { pasukPreference: false });
-    return ui.alerts.length;
-  };
+  const long = (preferences) => asked(preferences, null, LONG(), { singleLanguage: 'he', pasukPreference: false });
+  assert.equal(long({ slides_insert_warning_chars: '1000' }), 1);
+  assert.equal(long({ slides_insert_warning_chars: '4000' }), 0);
+  // Three verses, both languages as prose (two titles and three lines of
+  // text): not at the default, but they pass a low setting...
+  const short = (preferences, prepare) => asked(preferences, prepare, GENESIS(), { pasukPreference: false });
   assert.equal(short({}), 0);
   assert.equal(short({ slides_insert_warning_chars: '200' }), 1);
   // ...and the default in a small text box: the estimate is of the place it goes.
@@ -247,12 +328,74 @@ test('the estimate reads the size the text will have: large text in the place it
     const slide = presentation._slides[0];
     const shape = slide._add(makeShape({ text: 'Notes', width: 705.6, height: 390.6, style: { font: 'Noto Sans Hebrew', size } }));
     presentation._selectElements(slide, [shape]);
-    const { ctx, ui } = loadSlidesAddon({ presentation });
-    ctx.insertReference(GENESIS(), { singleLanguage: 'he', pasukPreference: false });
-    return ui.alerts.length;
+    const loaded = loadSlidesAddon({ presentation });
+    insertAnswering(loaded, GENESIS(), { singleLanguage: 'he', pasukPreference: false }, 'insert');
+    return lengthWarnings(loaded).length;
   };
   assert.equal(asked(14), 0);
   assert.equal(asked(48), 1);
+});
+
+test('the warning page: the estimate in words, two buttons that say what they do, nothing written as HTML', () => {
+  const page = fs.readFileSync(path.join(__dirname, '../../apps-script-slides/slides/overflow-warning.html'), 'utf8');
+  assert.match(page, /<button type="button" class="action" id="ow-insert">Insert anyway<\/button>/);
+  assert.match(page, /<button type="button" id="ow-cancel">Cancel<\/button>/);
+  assert.match(page, /It is not split across slides\./);
+  assert.doesNotMatch(page, /innerHTML|\.html\(/);
+  assert.match(page, /<script type="application\/json" id="app-config"><\?!= appConfigJson \?><\/script>/);
+  for (const partial of ['shared/ui/head', 'shared/css/native-controls', 'css/tokens']) assert.ok(page.includes("include('" + partial + "')"), partial);
+
+  // Run its script against a small stand-in for the page.
+  const run = (estimate, server) => {
+    const elements = {};
+    const element = (id) => (elements[id] = elements[id] || { id, textContent: '', disabled: false, listeners: {},
+      classList: { toggle() {} }, addEventListener(type, fn) { this.listeners[type] = fn; } });
+    element('app-config').textContent = JSON.stringify({ token: 'token-12345', estimate });
+    const calls = [];
+    const runner = {
+      withSuccessHandler(fn) { this.ok = fn; return this; },
+      withFailureHandler(fn) { this.fail = fn; return this; },
+      confirmSlidesInsert(token) { calls.push(['confirm', token]); server === 'fails' ? this.fail(new Error('This insert is no longer waiting.')) : this.ok(); },
+      cancelSlidesInsert(token) { calls.push(['cancel', token]); this.ok(true); },
+    };
+    const context = require('node:vm').createContext({
+      document: { getElementById: element },
+      google: { script: { host: { close() { calls.push(['close']); } }, run: runner } },
+    });
+    const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    require('node:vm').runInContext(scripts[scripts.length - 1], context);
+    return { elements, calls };
+  };
+  const estimate = { chars: 1912, lines: 19, sharePercent: 86, fits: true, settingChars: 1000, settingPercent: 45 };
+  const shown = run(estimate);
+  assert.equal(shown.elements['ow-estimate'].textContent, 'About 1,912 characters: an estimated 19 lines, about 86% of the height of the place it is going.');
+  assert.equal(shown.elements['ow-setting'].textContent, 'Your warning is set at 1,000 characters, about 45% of a text box. Change it in Preferences.');
+  assert.deepEqual(shown.calls, [], 'opening the dialog inserts nothing');
+  shown.elements['ow-insert'].listeners.click();
+  assert.deepEqual(shown.calls, [['confirm', 'token-12345'], ['close']]);
+  const cancelled = run(estimate);
+  cancelled.elements['ow-cancel'].listeners.click();
+  assert.deepEqual(cancelled.calls, [['cancel', 'token-12345'], ['close']]);
+  // More than the place holds, and a place with no height reported.
+  assert.match(run({ ...estimate, sharePercent: 140, fits: false }).elements['ow-estimate'].textContent, /about 140% of the height of the place it is going\. It will not fit\.$/);
+  assert.equal(run({ ...estimate, lines: 1, sharePercent: null, fits: false }).elements['ow-estimate'].textContent, 'About 1,912 characters: an estimated 1 line.');
+  // A failed insert stays open and says why; it does not close as if it had worked.
+  const failed = run(estimate, 'fails');
+  failed.elements['ow-insert'].listeners.click();
+  assert.deepEqual(failed.calls, [['confirm', 'token-12345']]);
+  assert.equal(failed.elements['ow-status'].textContent, 'This insert is no longer waiting.');
+  assert.equal(failed.elements['ow-cancel'].textContent, 'Close');
+});
+
+test('the shared sidebar does not record a source as inserted while the warning is open', () => {
+  const footer = fs.readFileSync(path.join(__dirname, '../../apps-script/sidebar/js/footer-actions.html'), 'utf8');
+  const handler = footer.slice(footer.lastIndexOf('google.script.run.withSuccessHandler(function (result) {', footer.indexOf('.insertReference(data, {')), footer.indexOf('.insertReference(data, {'));
+  const pending = handler.indexOf("if (result && result.pending === true) { showInsertNotice(result); return; }");
+  assert.ok(pending > 0, 'the pending answer is not handled');
+  assert.ok(pending < handler.indexOf("upsertSessionEntry('inserted'"), 'it must return before the source is recorded');
+  // The Docs add-on never answers "pending".
+  const docsInsert = fs.readFileSync(path.join(__dirname, '../../apps-script/server/insertion.gs'), 'utf8');
+  assert.doesNotMatch(docsInsert, /pending:/);
 });
 
 test('a requested language with no words is refused before anything is made or asked', () => {
@@ -261,7 +404,7 @@ test('a requested language with no words is refused before anything is made or a
   const { ctx, presentation, ui } = loadSlidesAddon({ preferences: { slides_insert_target: 'new_slide' } });
   assert.throws(() => ctx.insertReference(data, { singleLanguage: 'en' }), /No translation text is available for this passage/);
   assert.deepEqual(presentation._log, []);
-  assert.equal(ui.alerts.length, 0);
+  assert.equal(ui.dialogs.length, 0);
   // Both falls back to the language that exists.
   ctx.insertReference(data, { pasukPreference: false });
   const added = presentation._slides[1]._elements[0];

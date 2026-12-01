@@ -147,15 +147,15 @@ NAMED_FUNC = re.compile(r'\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(')
 INCLUDE_RE = re.compile(r"""include\s*\(\s*['\"]([^'\"]+)['\"]\s*\)""")
 
 # Each of these is its own HtmlService output (sidebar / dialog / modal);
-# their <script> bodies never co-exist on a page. The last two are the Slides
+# their <script> bodies never co-exist on a page. The last three are the Slides
 # add-on's (apps-script-slides/): the shared sidebar, copied under core/, and
-# its own Preferences dialog.
+# its own Preferences dialog and length warning.
 ENTRY_TEMPLATES = [
     "sidebar.html", "preferences.html", "ai_lesson.html", "surprise-me.html",
     "help-modal.html", "feedback-modal.html", "release-notes.html",
     "gematriya-count.html", "session-library-modal.html", "linker-results.html",
     "first-run-setup.html", "startup-fallback.html",
-    "core/sidebar.html", "slides/preferences.html",
+    "core/sidebar.html", "slides/preferences.html", "slides/overflow-warning.html",
 ]
 
 # The Slides project keeps the shared partials under core/ and its include()
@@ -282,6 +282,7 @@ ENTRY_TEMPLATES = {
     "release-notes.html", "gematriya-count.html",
     "session-library-modal.html", "linker-results.html",
     "first-run-setup.html", "startup-fallback.html",
+    "overflow-warning.html",
 }
 
 INCLUDE_RE = re.compile(r"""include\s*\(\s*['\"]([^'\"]+)['\"]\s*\)""")

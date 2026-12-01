@@ -77,7 +77,7 @@ test('the Noto Hebrew fonts: the line heights the reference capacity assumes', (
   // Measured over Genesis 1:1-5 as Sefaria serves it, Noto Sans Hebrew comes to
   // 0.435 em, a little under the 0.45-0.49 first expected (0.482 over the
   // letters alone; the spaces, at 0.27 em, bring it down). The reference
-  // capacity keeps its own 0.47 (slides-capacity.gs): this is the measurement.
+  // capacity uses this measurement (slides-capacity.gs).
   const sans = table['Noto Sans Hebrew'].he;
   assert.ok(sans >= 0.42 && sans <= 0.49, 'Noto Sans Hebrew ' + sans);
 });

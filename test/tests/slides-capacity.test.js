@@ -8,10 +8,11 @@ const vm = require('node:vm');
 // enough to ask first. The numbers here are the owner's reference numbers:
 //
 //   Noto Sans Hebrew 14 pt, a full-slide 16:9 box with 0.1 in insets
-//   (705.6 x 390.6 pt of text): average advance 0.47 em, line height 1.36,
-//   wrap factor 0.95  ->  about 2,040 visible characters.
-//   The setting is a share of that: f = value / 2,040. 1,000 (the default) is
-//   about half a box.
+//   (705.6 x 390.6 pt of text): average advance 0.4354 em (measured from the
+//   font file; first assumed 0.47), line height 1.36, wrap factor 0.95
+//   ->  about 2,200 visible characters.
+//   The setting is a share of that: f = value / 2,200. 1,000 (the default) is
+//   45% of a box.
 //   Tables (Phase 3, arithmetic only): about 430 characters a column with 2
 //   columns, about 280 with 3.
 //
@@ -32,7 +33,7 @@ const near = (actual, expected, tolerance, message) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, (message || '') + ' expected about ' + expected + ', got ' + actual);
 
 // The reference box: the page (720 x 405 pt) less a 0.1 in inset on each side.
-const REF = { width: 705.6, height: 390.6, advance: 0.47, line: 1.36, size: 14 };
+const REF = { width: 705.6, height: 390.6, advance: 0.4354, line: 1.36, size: 14 };
 // A new box: the page less 0.1 in on each side, and the box's own insets.
 const NEW_BOX = { width: 691.2, height: 376.2 };
 const he = (n) => 'א'.repeat(n);
@@ -54,25 +55,41 @@ test('visible characters: marks (Mn, Me) and format characters (Cf) are not coun
   assert.equal(ctx.visibleCharCount_(null), 0);
 });
 
-test('the reference box holds about 2,040 visible characters', () => {
-  near(ctx.slidesReferenceCapacity_(), 2040, 5);
-  // The same number from its parts: about 102 characters a line, 20 lines.
-  near(ctx.slidesCharsPerLine_(REF.width, REF.advance, REF.size), 101.9, 0.1);
+test('the reference box holds about 2,200 visible characters', () => {
+  near(ctx.slidesReferenceCapacity_(), 2200, 5);
+  // The same number from its parts: about 110 characters a line, 20 lines.
+  near(ctx.slidesCharsPerLine_(REF.width, REF.advance, REF.size), 110.0, 0.1);
   assert.equal(ctx.slidesLinesThatFit_(REF.height, REF.line, REF.size), 20);
   near(ctx.slidesCapacity_(REF.width, REF.height, REF.advance, REF.line, REF.size), ctx.slidesReferenceCapacity_(), 1e-9);
 });
 
-test('the setting is a share of the reference box: 1,000 is about half', () => {
-  near(ctx.slidesFillFraction_('1000'), 0.49, 0.005);
-  near(ctx.slidesFillFraction_('200'), 0.098, 0.002);
-  near(ctx.slidesFillFraction_('4000'), 1.963, 0.005);
+test('the reference is the measured font: its numbers are the font metrics table\'s', () => {
+  const reference = vm.runInContext('SLIDES_REFERENCE_', ctx);
+  const measured = vm.runInContext('FONT_METRICS_', ctx)[reference.font];
+  assert.equal(reference.advance, measured.he,
+    'The table\'s advance for ' + reference.font + ' moved. Changing SLIDES_REFERENCE_ to match changes what every stored warning setting means: decide it, do not just copy it.');
+  assert.equal(reference.line, measured.line);
+  // So in the reference box, in the reference font, a value of N is N characters.
+  const usable = ctx.slidesUsableArea_(reference.pageWidth, reference.pageHeight);
+  const running = (chars) => ctx.slidesOverflowEstimate_([{ text: he(chars), font: reference.font, size: reference.size }], usable, '1000');
+  // 1,000 characters are 10 lines; the limit (45% of 20 lines) is 9.09 lines.
+  assert.equal(running(1000).exceeds, true);
+  assert.equal(running(980).exceeds, false, '9 lines');
+  // A font the table lacks is taken to be the reference.
+  assert.deepEqual({ ...ctx.slidesFontMetrics_('Some Theme Font', true) }, { advance: reference.advance, line: reference.line });
+});
+
+test('the setting is a share of the reference box: 1,000 is 45%', () => {
+  near(ctx.slidesFillFraction_('1000'), 0.455, 0.005);
+  near(ctx.slidesFillFraction_('200'), 0.091, 0.002);
+  near(ctx.slidesFillFraction_('4000'), 1.819, 0.005);
   // Anything the slider cannot hold is read as the default.
   for (const junk of ['', null, undefined, '150', '1025', 'lots']) {
     assert.equal(ctx.slidesFillFraction_(junk), ctx.slidesFillFraction_('1000'), String(junk));
   }
 });
 
-test('a single box: a 1,000-character passage fills about half a slide and is the point the default warns at', () => {
+test('a single box: a 1,000-character passage fills about half a new box and is the point the default warns at', () => {
   const at = (chars, warning) => ctx.slidesOverflowEstimate_(
     [{ text: he(chars), font: 'Noto Sans Hebrew', size: 14 }], NEW_BOX, warning);
   const thousand = at(1000, '1000');
@@ -84,7 +101,7 @@ test('a single box: a 1,000-character passage fills about half a slide and is th
   assert.equal(thousand.exceeds, true);
   // Comfortably shorter does not warn; the limit is a share of the height.
   assert.equal(at(800, '1000').exceeds, false);
-  near(at(800, '1000').limit, 0.49, 0.005);
+  near(at(800, '1000').limit, 0.455, 0.005);
   // The slider moves it: 2,000 lets the same passage through, 500 stops a shorter one.
   assert.equal(at(1000, '2000').exceeds, false);
   assert.equal(at(600, '500').exceeds, true);
@@ -119,10 +136,10 @@ test('a single box: the estimate uses the font and size in use', () => {
   // Fonts does not serve; the defaults for a font it does not have.
   assert.deepEqual({ ...ctx.slidesFontMetrics_('noto sans hebrew', true) }, { advance: 0.4354, line: 1.36 });
   assert.deepEqual({ ...ctx.slidesFontMetrics_('Arial', false) }, { ...ctx.slidesFontMetrics_('Arimo', false) });
-  assert.deepEqual({ ...ctx.slidesFontMetrics_('Verdana', true) }, { advance: 0.47, line: 1.36 });
+  assert.deepEqual({ ...ctx.slidesFontMetrics_('Verdana', true) }, { advance: 0.4354, line: 1.36 });
   assert.deepEqual({ ...ctx.slidesFontMetrics_('', false) }, { advance: 0.45, line: 1.36 });
   // A Latin-only font asked about Hebrew: the default advance, its own line height.
-  assert.deepEqual({ ...ctx.slidesFontMetrics_('Roboto', true) }, { advance: 0.47, line: 1.172 });
+  assert.deepEqual({ ...ctx.slidesFontMetrics_('Roboto', true) }, { advance: 0.4354, line: 1.172 });
 });
 
 test('a single box: each paragraph and each line inside it rounds up to whole lines; marks add nothing', () => {
@@ -170,26 +187,27 @@ test('three columns: about 280 characters a column at the reference', () => {
 
 test('Line by line: a row is as tall as its tallest cell, and the rows are summed against the share', () => {
   // The reference font is not in the table under this name, so the defaults
-  // (0.47 em, 1.36) apply: 48.6 characters a line in a 2-column table.
+  // (the reference's 0.4354 em and 1.36) apply: 52.5 characters a line in a
+  // 2-column table.
   const font = 'Reference';
   const cell = (chars) => ({ text: he(chars), font, size: 14 });
   const options = { tableWidth: REF.width, tableHeight: REF.height, columns: 2, titleLine: REF.line, titleSize: REF.size, warningChars: '1000' };
-  near(ctx.slidesCharsPerLine_(ctx.slidesTableColumnTextWidth_(REF.width, 2), 0.47, 14), 48.6, 0.1);
+  near(ctx.slidesCharsPerLine_(ctx.slidesTableColumnTextWidth_(REF.width, 2), 0.4354, 14), 52.5, 0.1);
 
-  // One row: 40 characters beside 100. The tallest cell (3 lines) decides:
+  // One row: 40 characters beside 120. The tallest cell (3 lines) decides:
   // 3 * 19.04 + 14.4 of padding.
-  const one = ctx.slidesLineByLineEstimate_([[cell(40), cell(100)]], options);
+  const one = ctx.slidesLineByLineEstimate_([[cell(40), cell(120)]], options);
   near(one.rowHeights[0], 3 * 19.04 + 14.4, 1e-9);
   // The rows share the table's height less the title row.
   near(one.usableHeight, 390.6 - 33.44, 1e-9);
-  near(one.limit, 0.49, 0.005);
+  near(one.limit, 0.455, 0.005);
   assert.equal(one.exceeds, false);
 
-  // Two such rows fit under the share (143 pt of 175); three do not.
-  const two = ctx.slidesLineByLineEstimate_([[cell(40), cell(100)], [cell(100), cell(40)]], options);
+  // Two such rows fit under the share (143 pt of 162); three do not.
+  const two = ctx.slidesLineByLineEstimate_([[cell(40), cell(120)], [cell(120), cell(40)]], options);
   near(two.height, 2 * (3 * 19.04 + 14.4), 1e-9);
   assert.equal(two.exceeds, false);
-  const three = ctx.slidesLineByLineEstimate_([[cell(40), cell(100)], [cell(100), cell(40)], [cell(90), cell(90)]], options);
+  const three = ctx.slidesLineByLineEstimate_([[cell(40), cell(120)], [cell(120), cell(40)], [cell(110), cell(110)]], options);
   assert.equal(three.exceeds, true);
 
   // Many short verses cost their padding: ten one-line rows are 334 pt.
@@ -197,7 +215,7 @@ test('Line by line: a row is as tall as its tallest cell, and the rows are summe
   near(short.height, 10 * (19.04 + 14.4), 1e-9);
   assert.equal(short.exceeds, true);
   // Three columns: narrower cells, more lines for the same verse.
-  const narrow = ctx.slidesLineByLineEstimate_([[cell(100), cell(100), cell(100)]], { ...options, columns: 3 });
+  const narrow = ctx.slidesLineByLineEstimate_([[cell(120), cell(120), cell(120)]], { ...options, columns: 3 });
   assert.ok(narrow.rowHeights[0] > one.rowHeights[0]);
 });
 
