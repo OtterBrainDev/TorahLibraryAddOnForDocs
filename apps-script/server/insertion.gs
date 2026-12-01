@@ -665,23 +665,7 @@ function insertReference(data, opts) {
   // Brackets are interpreted independently in each original verse. A bad
   // bracket in one verse cannot consume a neighbouring verse after joining.
   data = prepareSourceCommentaryData_(data, typography.sourceEmphasisMode);
-  const hasHebrew = hasSourceTextForInsertion_(data.he, sourceTextOptions_(data, typography, 'hebrew'));
-  const hasTranslation = hasSourceTextForInsertion_(data.text, sourceTextOptions_(data, typography, 'translation'));
-  if (singleLanguage === 'he' && !hasHebrew) {
-    throw new Error('No original text is available for this passage with these options. Choose Translation or Both in Display, or choose another source.');
-  }
-  if (singleLanguage === 'en' && !hasTranslation) {
-    throw new Error('No translation text is available for this passage with these options. Choose Original or Both in Display, or choose another translation.');
-  }
-  if (!hasHebrew && !hasTranslation) {
-    throw new Error('No text is available for this passage with these options. Choose another passage or change the insertion options.');
-  }
-  // Both uses the language that exists; an explicitly requested language
-  // must never become an empty block or silently switch languages instead.
-  if (!singleLanguage) {
-    if (hasHebrew && !hasTranslation) singleLanguage = 'he';
-    else if (hasTranslation && !hasHebrew) singleLanguage = 'en';
-  }
+  singleLanguage = resolveInsertLanguage_(data, singleLanguage, typography);
 
   let title = (preferredTitle) ? preferredTitle : data.ref;
   const includeLineMarkers = pasukPreference === true || pasukPreference === 'true';

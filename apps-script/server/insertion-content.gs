@@ -340,6 +340,36 @@ function hasSourceTextForInsertion_(value, sourceOptions) {
 }
 
 /**
+ * The language an insert writes, checked against the words the processor will
+ * actually insert, before anything in the document is touched: "he" or "en"
+ * as asked, or for Both (no language asked) the one language that exists, or
+ * undefined when both do. An explicitly requested language must never become
+ * an empty block or silently switch languages instead: that throws, with the
+ * message the reader sees.
+ * @param {Object} data  the payload after prepareSourceCommentaryData_
+ * @param {string} [singleLanguage]  "he" | "en" | undefined (Both)
+ */
+function resolveInsertLanguage_(data, singleLanguage, typography) {
+  const hasHebrew = hasSourceTextForInsertion_(data.he, sourceTextOptions_(data, typography, 'hebrew'));
+  const hasTranslation = hasSourceTextForInsertion_(data.text, sourceTextOptions_(data, typography, 'translation'));
+  if (singleLanguage === 'he' && !hasHebrew) {
+    throw new Error('No original text is available for this passage with these options. Choose Translation or Both in Display, or choose another source.');
+  }
+  if (singleLanguage === 'en' && !hasTranslation) {
+    throw new Error('No translation text is available for this passage with these options. Choose Original or Both in Display, or choose another translation.');
+  }
+  if (!hasHebrew && !hasTranslation) {
+    throw new Error('No text is available for this passage with these options. Choose another passage or change the insertion options.');
+  }
+  // Both uses the language that exists.
+  if (!singleLanguage) {
+    if (hasHebrew && !hasTranslation) return 'he';
+    if (hasTranslation && !hasHebrew) return 'en';
+  }
+  return singleLanguage;
+}
+
+/**
  * True when a Sefaria text field (string, or nested array of segments) has
  * something to show once markup and whitespace entities are removed.
  */
