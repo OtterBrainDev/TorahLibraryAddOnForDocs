@@ -12,6 +12,10 @@ should happen.
 | 4 | [Coming from version 1.0](4-returning-user.md) | People who use version 1.0 of *Sefaria for Google Docs* | 15 min | Where its three commands went, what's new, and what behaves differently. |
 | 5 | [First five minutes](5-new-user.md) | Someone who has never used it | 5 min | Get one source into a document. |
 
+The end-user guide, [*Using Sefaria for Google Docs*](google-docs-walkthrough.md),
+is the reference behind all five: every feature, in the order a user meets
+it. The same material is the add-on's in-app Help.
+
 The version under demo is **2.0.0, preference schema 35** (`docs/VERSION.json`
 and the v2.0.0 entry in `docs/CHANGELOG.md`).
 *Help → About* should read **Current line: 2.0**.
@@ -62,4 +66,5 @@ Some ordinary prose with no citation in it, so we can see what is and isn't sent
 
 These documents describe UI labels and behaviour. When a change renames a
 button, moves a preference or changes a default, update the walkthroughs in
-the same commit, the same way you would `docs/google-docs-walkthrough.md`.
+the same commit, together with the end-user guide
+(`google-docs-walkthrough.md`, in this folder).

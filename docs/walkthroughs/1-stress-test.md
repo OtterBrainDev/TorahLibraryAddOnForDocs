@@ -216,6 +216,7 @@ preview, then insert.
 | 5.12 | Save a sidebar session choice as defaults while Preferences is open. Save a different field with **💾 Save** in Preferences. | Both changes persist in their selected scope. The saved account setting continues to flow through to documents that inherit it. | A save overwriting untouched fields or another document’s settings. |
 | 5.13 | Preferences → Insertion → Layout → **Citation style**: a font, 10 pt, bold, a colour; save. Insert with **Citation** on. Then *Same as the text above* and a blank size | The credit line in that style; then the font and size of the passage above it, italic 8 pt as before for an untouched account. | The citation ignoring its style; an upgrader's citation looking different before they touch it. |
 | 5.14 | Sidebar **Fonts and appearance → Hebrew text** → David Libre; Cantillation **Tanakh**; insert `Genesis 1:1` | Letters and vowels in David Libre; only the cantillation marks in Noto Serif Hebrew. The sample in the card looks the same. No font UI mentions borrowing. | Empty boxes; the whole verse in Noto. |
+| 5.15 | Doc's Normal text in **Alef 12**; Hebrew font and size left on *Match the document*; Preferences → Insertion → Layout → **Auto-Scale Hebrew** on; insert `Genesis 1:1` (Both). Then set a Hebrew font; then try a Georgia document; then insert with the cursor in a Hebrew paragraph | Hebrew text about 14 pt ([measured factor](../hebrew-auto-scale.md) 1.163), translation and titles still 12 pt. With a Hebrew font or size set, the switch is hidden and nothing scales. Georgia (unmeasured) and an insert into Hebrew context keep 12 pt. Off (the default) changes nothing. | Titles or translation enlarged; an explicit size changed; a guessed factor for an unmeasured font. |
 
 ---
 
@@ -260,7 +261,7 @@ Use a **fresh copy** of the stress document for every row that says so.
 | 7.14 | Same, with **Insert text after linking** on | Each linked source inserted; the alert counts insertions. | Insertions in the wrong place (see 7.4). |
 | 7.15 | Close the dialog while **Applying…** is in progress | Whatever was applied stays applied; no half-link on a word. | A link covering part of a word. |
 | 7.16 | Start the linker in two tabs on the same Doc | Both finish; no duplicate links. | Doubled links. |
-| 7.17 | **Unlink Sources** | Every sefaria.org link removed; the example.com link on Psalms 23 kept. | Non-Sefaria links removed. |
+| 7.17 | Add a sefaria.org link in a header and in a second tab; run **Unlink Sources**, decline once, then confirm | Declining changes nothing. The confirmation names every tab, header, footer and footnote; confirming removes every sefaria.org link in them and reports the count; the example.com link on Psalms 23 kept. | Non-Sefaria links removed; the header or second tab missed. |
 
 ### Customize this insertion
 
@@ -283,15 +284,20 @@ Insertion settings and the sidebar's 📰 Insertion Options panel.
 
 ## 8. Insert Source from Selection
 
+Insert Source from Selection always opens the Link Texts review dialog (after
+the one-time upload confirmation), even with Linking set to *Just link and
+report a count*. Each row below means: run it, check **Insert** on the
+citation in review, and apply.
+
 | # | Do | Expect | Watch for |
 | --- | --- | --- | --- |
-| 8.1 | Select `Genesis 1:1` exactly in paragraph 2; run | The selection is replaced by the source, titled `Genesis 1:1`. | The remainder `A clean citation: .` Note what the sentence looks like afterwards and whether that's acceptable. |
-| 8.2 | Turn off *replaces the selection*; repeat | Selection kept; source below the paragraph. | Source inserted mid-sentence. |
-| 8.3 | Select across paragraphs 2 and 3 | A clear "no match" message, or the first reference. | Script error; both paragraphs deleted. |
-| 8.4 | Select `Isaiah 40:1` in the table; then select across two cells | One cell: the citation is replaced, and the source goes in the cell (one language or Stacked) or below the table with a message (Hebrew right). Two cells: nothing deleted; the source goes below the table, with a message saying the selection was kept. | Text deleted from several cells. |
-| 8.5 | Select ordinary prose | *No Sefaria source matched "…"* | A random match inserted. |
-| 8.6 | Select `בראשית א:א` | Resolves; Hebrew title. | No match. |
-| 8.7 | Select `Hil. Shabbat 1:1` | Resolves via the abbreviation expansion. | No match. |
+| 8.1 | Select `Genesis 1:1` exactly in paragraph 2; run | Review lists `Genesis 1:1`. With *replaces the selection* on, a citation on its own line is replaced by the source titled with it; this one is inside a sentence, so it is kept and the source goes below the paragraph. | The citation replaced mid-sentence, leaving `A clean citation: .` |
+| 8.2 | Turn off *replaces the selection*; repeat | Selection kept; source below the paragraph, titled with Sefaria's reference. | Source inserted mid-sentence. |
+| 8.3 | Select across paragraphs 2 and 3 | Review lists both citations, each with its own Insert / Link choice. | Script error; both paragraphs deleted; only the first citation listed. |
+| 8.4 | Select `Isaiah 40:1` in the table; then select across two cells | One cell: the source goes in the cell (one language or Stacked) or below the table with a message (Hebrew right). Two cells: nothing deleted; the source goes below the table, with a message. | Text deleted from several cells. |
+| 8.5 | Select ordinary prose | Review finds no citation and offers **Search selected text in Texts**, which opens the sidebar with that text in the search box. | A random match inserted. |
+| 8.6 | Select `בראשית א:א` | Listed in review and resolved; Hebrew title. | No match. |
+| 8.7 | Select `Hil. Shabbat 1:1` | Listed in review, resolved as `Mishneh Torah, Sabbath 1:1`. | No match. |
 | 8.8 | Run it, then undo | Count the undos needed. Record it; Help could mention it. | Undo restoring only part of the change. |
 
 ---
@@ -407,6 +413,6 @@ fixed. K1–K5 and K8 already have rows and tests.
 | Action | Expected |
 | --- | --- |
 | Disable Voices and Lexicon in Sidebar, Save, switch Simple → Everything → Simple | Both stay off, Add Sources with Sefaria stays the Texts menu label; other saved values and unsaved edits stay intact. |
-| Click 🖉 above Profiles; rename current profile | Only its name changes; the button is not a profile row. |
+| Click 🖉 in the Details tab; rename current profile | Only its name changes; the button is not a profile row. |
 | Open ⇅ in Simple, export then preview an import | No profile selector; active preferences are the target; interface stays Simple. |
 | Open ⇅ in Everything, choose an inactive profile, export, preview and import Text and layout | Selected snapshot exported/updated without switching; active edits untouched. Shared groups excluded unless explicitly enabled and checked. |

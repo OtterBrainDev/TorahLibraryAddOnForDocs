@@ -1,12 +1,12 @@
 # Using Sefaria for Google Docs
 
 A walkthrough of the add-on as it is today (v2.0; see the
-[changelog](./CHANGELOG.md)). The same material is inside
+[changelog](../CHANGELOG.md)). The same material is inside
 the add-on under **Extensions → Sefaria for Google Docs → Help**, or the
 **Help** button at the bottom of the sidebar.
 
 This copy describes the current source. Release and live-test status are
-recorded in the [project handoff](sefaria-api-migration.md); these instructions
+recorded in the [project handoff](../sefaria-api-migration.md); these instructions
 do not establish that a Marketplace release or a recorded tutorial exists.
 
 ## Quick start
@@ -125,7 +125,7 @@ Insertion Options controls; hiding one keeps its current value, including a
 session override. Disabling Voices or Lexicon also hides its menu item and
 its row in the Menu Bar editor. Switching interfaces does not re-enable it.
 
-Everything also has **profiles** (see *Profiles* below).
+Both interfaces have **profiles** (see *Profiles* below).
 
 Existing users keep Everything and never see the setup.
 
@@ -322,6 +322,11 @@ Insertion** (each opens its font's settings in place), and default to
 Titles can be set to Heading 1–6 (Layout → **Title style**) so they appear in
 the outline and table of contents. Sefaria's own bold and italics are kept;
 change how they look under **Commentary → Advanced** in Insertion Defaults.
+**Auto-Scale Hebrew** (Preferences → Insertion → Layout, shown while the
+Hebrew font and size are both left to match the document) enlarges Hebrew
+letters where needed to balance nearby Latin text, in fonts whose letter
+heights have been measured. It is off by default; explicit fonts and sizes,
+unmeasured fonts and text inserted into Hebrew are never changed.
 
 ### Commentary and Notes
 
@@ -493,11 +498,12 @@ footers, footnotes, and other tabs stay unchanged.
 ## Preferences
 
 Open with **⚙︎** or **Extensions → Sefaria for Google Docs → Preferences**. Preferences
-are saved defaults and follow your Google account into every document. At the
-top, **Interface** (Simple / Everything) switches at once, without Save, and
-keeps any changes you haven't saved yet. Simple hides the Search, Linking,
-Experimental tabs; Everything shows them, and the Profiles column
-beside the tabs.
+are saved defaults. Changes save to **This Document** unless you select
+**User Profile** or a named profile in the Profiles column; those follow your
+Google account into every document. At the top, **Interface** (Simple /
+Everything) switches at once, without Save, and keeps any changes you haven't
+saved yet. Simple hides the Search, Linking and Experimental tabs; Everything
+shows them. The Profiles column beside the tabs is shown in both.
 
 ### Starting choices
 
@@ -526,7 +532,7 @@ not saved named profile snapshots.
 | Tab | Contents |
 | --- | --- |
 | **Insertion** | Default Layout (the sidebar's pickers, plus the titles' **Title style** — e.g. Heading 2 — and **Citation style**, 8 pt italic in the font of the text above unless changed); Insertion Defaults for Texts (the card, plus the translation **Language**), Voices and Lexicon; Transliteration Mapping; Divine Name Mappings; Insert from Selection (also used by Link Texts' Insert). Every font button (each title, the Hebrew, transliteration and translation text, the citation) opens that font's full settings in place: font, size, style, colour, highlight and a preview, and for a title its **Hyperlink formatting override**. Under each **Link title to Sefaria**, while it is on, **Name the edition in the title** (Source) and **Name the translation in the title** (Translation) say whether a linked title names its edition. |
-| **Profiles** | Switch, rename or create profiles. Save account defaults and restore presets. |
+| **Details** | The profile in use: rename (🖉), delete (🗑), **⇅ Import/Export**, and the reset options (Clone Account Settings, Reset active profile, 🏭 Restore Factory preset). Switch or create profiles in the Profiles column. |
 | **Search** | Text Search Results (group order and hidden groups); **Voices Topics** (the order of the topic groups, and the topics to leave out); **Lexicon Dictionaries** (the order a word's entries are listed in, and the dictionaries to leave out); Translation Languages; Advanced (Show unavailable translations). A chip in the sidebar brings a hidden topic or dictionary back for one search. |
 | **Linking** | After linking; Insert text after linking; Document scanning. |
 | **Sidebar** | What the sidebar shows (see below). |
@@ -606,7 +612,7 @@ shorter menu (see *Simple or Everything*).
 
 - Troubleshooting and a bug-report checklist: **Help → Support**.
 - [Sefaria's Help Center](https://help.sefaria.org/hc/en-us/sections/20235182393244)
-- [Privacy policy](https://www.sefaria.org/privacy-policy) · [Terms](https://www.sefaria.org/terms) · [Changelog](./CHANGELOG.md)
+- [Privacy policy](https://www.sefaria.org/privacy-policy) · [Terms](https://www.sefaria.org/terms) · [Changelog](../CHANGELOG.md)
 
 ## Current limitations
 
@@ -623,7 +629,7 @@ The Help menu has How to..., Support, About and Re-run Setup Wizard. The same re
 
 ### Profile transfer and interface controls (launch follow-up)
 
-Use **🖉** above the Profiles list to rename the profile in use. Import/Export is no longer an Advanced tab: **⇅** beside Interface opens it in Simple and Everything. Switching interfaces does not turn explicitly disabled Voices or Lexicon back on. In Everything, select the profile to import or export. An inactive-profile-only import does not replace unsaved edits in the active form. Active imports and shared changes can replace unsaved form edits; review the preview before Apply. Import preserves the current Simple/Everything mode.
+Use **🖉** in the Details tab to rename the profile in use. Import/Export is no longer an Advanced tab: **⇅** in the Details tab opens it in Simple and Everything. Switching interfaces does not turn explicitly disabled Voices or Lexicon back on. In Everything, select the profile to import or export. An inactive-profile-only import does not replace unsaved edits in the active form. Active imports and shared changes can replace unsaved form edits; review the preview before Apply. Import preserves the current Simple/Everything mode.
 
 ### Repeated citations
 

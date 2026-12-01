@@ -42,7 +42,7 @@ test('About → New in 2.0 lists the search results by passage, and the citation
 });
 
 test('no current document describes the search as it used to work', () => {
-  const current = ['README.md', 'docs/google-docs-walkthrough.md', 'docs/live-test-checklist-2.0.0.md',
+  const current = ['README.md', 'docs/walkthroughs/google-docs-walkthrough.md', 'docs/live-test-checklist-2.0.0.md',
     'docs/walkthroughs/1-stress-test.md', 'docs/walkthroughs/2-developer.md', 'docs/walkthroughs/3-advanced-user.md',
     'docs/walkthroughs/4-returning-user.md', 'docs/walkthroughs/5-new-user.md'];
   current.forEach((file) => {
@@ -53,7 +53,7 @@ test('no current document describes the search as it used to work', () => {
     assert.doesNotMatch(text, /Genesis`?[^|\n]{0,40}opens at (its first chapter|chapter 1)\b/i, file + ': a root title offers its table of contents');
   });
   assert.doesNotMatch(help, /Mishneh Torah, Hilchot/);
-  for (const file of ['README.md', 'docs/google-docs-walkthrough.md', 'docs/walkthroughs/3-advanced-user.md', 'docs/live-test-checklist-2.0.0.md']) {
+  for (const file of ['README.md', 'docs/walkthroughs/google-docs-walkthrough.md', 'docs/walkthroughs/3-advanced-user.md', 'docs/live-test-checklist-2.0.0.md']) {
     assert.match(doc(file), /Show more results/, file + ' does not mention Show more results');
   }
 });
