@@ -732,8 +732,10 @@ different repo.
 
 - `README.md` — user-facing project overview.
 - `docs/CHANGELOG.md` — user-facing changes by release.
-- `docs/PRIVACY.md`, `docs/TERMS.md` — the policies the Marketplace listing
-  links to. `PRIVACY.md` §2.2 lists every host the add-on's pages load from.
+- `docs/PRIVACY.md` — the technical privacy policy; §2.2 lists every host the
+  add-on's pages load from. The add-on and the listing link to Sefaria's own
+  privacy policy and terms.
+- `docs/archive/` — planning documents from earlier stages; historical only.
 - `docs/marketplace-listing.md` — the store console package: every console
   field, the listing copy, and the release procedure.
 - `docs/for-sefaria-review.md` — what is left for Sefaria to decide, change
