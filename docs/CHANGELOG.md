@@ -153,6 +153,14 @@ its permissions are as they were.
   add-on estimates a text box's capacity from it.
 - **`pre_clasp_qc.sh`** runs on either project. The deploy workflow has a
   Slides job, skipped until a repository sets `CLASP_SCRIPT_ID_SLIDES`.
+- **Help, a user guide and installation steps for the Slides add-on.** Its
+  menu has **Help**, and the sidebar's Help link opens it: Slides' own page
+  (`slides/help-modal.html`), not the Docs add-on's, on inserting a source,
+  where it goes, long sources, Insertion Options, what is not in Slides yet
+  and privacy. [`docs/slides-user-guide.md`](slides-user-guide.md) says the
+  same at length. The README's *Try the Slides add-on* installs it as a test
+  deployment, and [`docs/slides-addon.md`](slides-addon.md) proposes a path
+  to 1.0 for the owner to decide on.
 
 ### Preference schema 36: two settings for the Slides add-on
 

@@ -8,6 +8,12 @@ A Google Docs add-on that brings Sefaria-powered source finding, previewing, ins
 > review are in [`docs/for-sefaria/`](./docs/for-sefaria/README.md); start with
 > [`for-sefaria-review.md`](./docs/for-sefaria/for-sefaria-review.md).
 
+> This repository also holds an early add-on for **Google Slides**, under
+> `apps-script-slides/`. It inserts one source at a time and has not yet been
+> run in real Google Slides. To try it, see
+> [Try the Slides add-on](#try-the-slides-add-on); to use it,
+> [*Using Sefaria for Google Slides*](./docs/slides-user-guide.md).
+
 ## Try it before it is published
 
 This build is not on the Marketplace. To run it, push it to an Apps Script
@@ -121,6 +127,90 @@ five-minute first run, the
 [live test checklist](./docs/live-test-checklist-2.0.0.md) is the full
 pre-release pass, and [`tools/clasp/README.md`](./tools/clasp/README.md)
 covers the pinned clasp and the optional deploy workflow.
+
+## Try the Slides add-on
+
+*Sefaria for Google Slides* is a separate add-on in the same repository, under
+`apps-script-slides/`: its own Apps Script project, manifest and permissions
+(this presentation only; no access to your documents). It is not on the
+Marketplace and **has never been run in Google Slides**: whoever installs it
+first is the first to see it there. [*Live checks still
+pending*](./docs/slides-addon.md#live-checks-still-pending) lists what to look
+at, and [*Using Sefaria for Google Slides*](./docs/slides-user-guide.md) what
+it does.
+
+It installs the way the Docs add-on does, into a project of its own. First do
+steps 1 to 4 of [Try it before it is published](#try-it-before-it-is-published)
+and the first two commands of its step 7 (install the pinned clasp, and
+`clasp login`), if you haven't already. You don't need to install the Docs
+add-on.
+
+1. **Create a second, empty Apps Script project** at <https://script.new>.
+   Name it (for example *Sefaria for Google Slides (test)*) and copy its ID
+   from ⚙ **Project Settings → IDs → Script ID**. It must not be the Docs
+   add-on's project: pushing one add-on replaces the other.
+
+2. **Point the Slides add-on at it.** In `apps-script-slides/.clasp.json`,
+   replace the placeholder `scriptId` with yours and leave `rootDir` as `.`.
+   Keep this change out of your commits (a test fails if the file holds a real
+   ID). To have git ignore it in this checkout:
+
+   ```bash
+   git update-index --skip-worktree apps-script-slides/.clasp.json
+   ```
+
+3. **Check the code.** The first command confirms that `apps-script-slides/core/`,
+   the files the Slides add-on shares with the Docs add-on, matches
+   `apps-script/`; the second must end with no failures (the *clasp not found*
+   warning is expected).
+
+   ```bash
+   node tools/sync-core.js --check
+   ```
+
+   ```bash
+   bash pre_clasp_qc.sh apps-script-slides
+   ```
+
+4. **Push it,** from inside `apps-script-slides/`, where its `.clasp.json` is.
+   `-f` lets its manifest (four OAuth scopes, `presentations.currentonly`
+   among them) replace the new project's empty one.
+
+   ```bash
+   cd apps-script-slides
+   ```
+
+   ```bash
+   npx --prefix ../tools/clasp clasp push -f
+   ```
+
+   ```bash
+   cd ..
+   ```
+
+5. **Open it in a presentation.** Reload the Apps Script editor, then **Deploy
+   → Test deployments**. Choose the **Editor Add-on** type and **Create new
+   test**: version *Latest Code*, config *Installed and enabled*, and a Google
+   Slides presentation you don't mind testing in. Save it, select it and click
+   **Execute**.
+
+6. **Use it.** In the presentation that opens, go to **Extensions → Sefaria
+   for Google Slides → Texts**. Google asks you to authorize the first time
+   (on a personal account, **Advanced → Go to …** past the unverified-app
+   notice). **Help** in the same menu says what it does.
+
+Things to know:
+
+- To update, run `git pull`, then steps 3 and 4 again, and reload the
+  presentation.
+- The Slides add-on keeps its own settings. Nothing you set in the Docs add-on
+  carries over.
+- To have GitHub push it for you on every push to `master`, set the repository
+  variable `CLASP_SCRIPT_ID_SLIDES`; see
+  [`tools/clasp/README.md`](./tools/clasp/README.md).
+- When something looks wrong, note the reference, the font and what you saw,
+  and add it to the live checks in
+  [`docs/slides-addon.md`](./docs/slides-addon.md#live-checks-still-pending).
 
 ## Development tools
 
@@ -504,7 +594,10 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 
 - `apps-script-slides/server/` and `slides/` — its own code: placement, the insert, the overflow warning, the menu, Preferences.
 - `apps-script-slides/core/` — the Docs add-on's Docs-free files, **generated** by `node tools/sync-core.js` from `tools/core-manifest.json`. Edit the file under `apps-script/` and run the tool; never edit `core/`.
-- [`docs/slides-addon.md`](./docs/slides-addon.md) — what is built, the design, and the live checks still to be made.
+- `apps-script-slides/slides/` — its own pages: the sidebar overlay (what Slides hides), Preferences, the length warning, and Help.
+- [`docs/slides-user-guide.md`](./docs/slides-user-guide.md) — how to use it.
+- [`docs/slides-addon.md`](./docs/slides-addon.md) — what is built, the design, the path to 1.0, and the live checks still to be made.
+- [Try the Slides add-on](#try-the-slides-add-on) — how to install it as a test deployment.
 
 ### Documentation
 
@@ -515,7 +608,8 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - [`docs/for-sefaria/`](./docs/for-sefaria/README.md) - For Sefaria: the review notes and what is left to publish it under Sefaria's name, the Marketplace console package and release procedure, the draft upgrade notice, the pre-upstream review and the store assets.
 - [`docs/sefaria-api-migration.md`](./docs/sefaria-api-migration.md) - The Sefaria Texts v3 migration handoff.
 - [`docs/architecture.md`](./docs/architecture.md), [`docs/regression-log.md`](./docs/regression-log.md), [`docs/versioning.md`](./docs/versioning.md) - For contributors.
-- [`docs/slides-addon.md`](./docs/slides-addon.md) - The Slides add-on: design, state and pending live checks.
+- [`docs/slides-user-guide.md`](./docs/slides-user-guide.md) - Using the Slides add-on: the end-user guide behind its Help.
+- [`docs/slides-addon.md`](./docs/slides-addon.md) - The Slides add-on: design, state, the path to 1.0 and pending live checks.
 - [`docs/archive/`](./docs/archive/README.md) - Earlier planning documents, historical only.
 
 ### Tooling

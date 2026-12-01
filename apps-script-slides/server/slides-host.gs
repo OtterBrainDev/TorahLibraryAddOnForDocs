@@ -99,6 +99,7 @@ function installSlidesMenu_() {
     .addItem('Texts', 'textsHTML')
     .addSeparator()
     .addItem('Preferences', 'preferencesPopup')
+    .addItem('Help', 'openHelpModal')
     .addToUi();
 }
 
@@ -220,6 +221,23 @@ function saveSlidesPreferences(values) {
   return slidesPreferenceValues_(getPreferences());
 }
 
+// ── Help ───────────────────────────────────────────────────────────────────
+
+/**
+ * The Slides add-on's own Help (slides/help-modal): what it does, where a
+ * source goes, the length warning, and what is not built yet. The Docs
+ * add-on's Help describes Docs and is not shared. Opened from the menu and
+ * from the sidebar's Help button.
+ */
+function openHelpModal() {
+  var template = HtmlService.createTemplateFromFile('slides/help-modal');
+  template.appConfigJson = toEmbeddedJson_(getUiAppConfig_('slides-help', 'dialog', {
+    version: SLIDES_ADDON_VERSION_,
+    slider: SLIDES_WARNING_CHARS_
+  }));
+  SlidesApp.getUi().showModalDialog(template.evaluate().setWidth(520).setHeight(560), 'Help');
+}
+
 // ── Not in Slides yet ──────────────────────────────────────────────────────
 // The shared sidebar can call these (docs/rpc-surface-slides.json). Their
 // buttons and tabs are hidden in Slides (slides/sidebar-overlay); each still
@@ -241,5 +259,4 @@ function surpriseMeHTML() { slidesNotYet_('Surprise Me'); }
 function insertSurpriseMe(options) { slidesNotYet_('Surprise Me'); }
 function sessionLibraryPopup(sessionDataJson) { slidesNotYet_('The Session Library window'); }
 function checkSessionLibraryAction() { slidesNotYet_('The Session Library window'); }
-function openHelpModal() { slidesNotYet_('Help'); }
 function openFeedbackModal() { slidesNotYet_('Feedback'); }

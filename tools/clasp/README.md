@@ -19,6 +19,19 @@ bash pre_clasp_qc.sh apps-script
 npx --prefix tools/clasp clasp push            # from the repo root; uses .clasp.json
 ```
 
+The Slides add-on (`apps-script-slides/`) is a separate script project with
+its own `.clasp.json` (a placeholder until you put your project's ID in it,
+locally). Push it from its own folder:
+
+```bash
+node tools/sync-core.js --check
+bash pre_clasp_qc.sh apps-script-slides
+cd apps-script-slides && npx --prefix ../tools/clasp clasp push -f
+```
+
+The README's [*Try the Slides add-on*](../../README.md#try-the-slides-add-on)
+has every step.
+
 Use the pinned `clasp` 3.4.1 for deployment checks. `clasp push` replaces the
 script project's HEAD, which is what you see
 through **Deploy → Test deployments** in your development document. It never
@@ -57,6 +70,11 @@ this. To turn it on in a repository:
    variable**. Name: `CLASP_SCRIPT_ID`. Value: the script ID of the project to
    push to — from `.clasp.json`, or the Apps Script editor → ⚙ **Project
    Settings** → **IDs** → **Script ID**.
+
+   For the Slides add-on, add a second variable, `CLASP_SCRIPT_ID_SLIDES`,
+   with the ID of its own script project (never the Docs one). Its jobs are
+   skipped while it is unset. The same `CLASP_TOKEN` is used, so the account
+   must be able to edit both projects.
 
 5. **Check it.** **Actions** tab → **Deploy to Apps Script** → **Run
    workflow** (or push to `master`). The *Select the target script project*

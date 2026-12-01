@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1256 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1260 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -749,7 +749,10 @@ and in `test/ui/`:
   only, the overlay last on the page); every overlay selector still matches
   the shared markup, and what it hides and leaves (linkedom); features not in
   Slides yet answer with a sentence; the Preferences dialog's two settings,
-  its arithmetic equal to the server's, and what Save may write.
+  its arithmetic equal to the server's, and what Save may write. Help (menu
+  and the sidebar's Help link) is Slides' own page: what it says of the menu,
+  the targets, the warning's buttons and range and the missing features
+  matches the code.
 - `server-completeness.test.js`, `sidebar-bootstrap-shape.test.js`.
 
 ## How to deploy
@@ -835,8 +838,10 @@ text box (linked title, text, transliteration, credits; Hebrew right to left;
 borrowed cantillation marks); placement by the selection, else
 `slides_insert_target`; a warning before an insert estimated to fill more of
 its place than `slides_insert_warning_chars` allows (a dialog with Insert
-anyway and Cancel; the insert is in two steps, see `docs/slides-addon.md`).
-Not built: tables
+anyway and Cancel; the insert is in two steps, see `docs/slides-addon.md`);
+its own Help (`slides/help-modal.html`). A feature that arrives in Slides
+updates Help's *Not in Slides yet* and `docs/slides-user-guide.md` in the same
+commit. Not built: tables
 (side-by-side, Line by line; the arithmetic is there), splitting across
 slides, several translations at once, Voices, Lexicon, Link Texts, Transform
 Divine Names.
@@ -908,7 +913,10 @@ different repo.
 - `docs/rpc-surface.json` — frozen server-function surface.
 - `docs/slides-addon.md` — the Slides add-on: what is built, how it shares
   code, placement, the overflow warning's arithmetic, the Phase 3 table
-  design, and the live checks still pending.
+  design, the proposed path to 1.0, and the live checks still pending.
+- `docs/slides-user-guide.md` — the Slides add-on's end-user guide; its Help
+  says the same, more briefly. README *Try the Slides add-on* installs it as
+  a test deployment.
 - `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
 - `docs/VERSION-slides.json` — the Slides add-on's version (0.1).
 - `apps-script-slides/` — the Slides add-on's project. `core/` is generated.
