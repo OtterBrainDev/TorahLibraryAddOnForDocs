@@ -141,8 +141,20 @@ The add-on centers on a unified sidebar that combines direct lookup and search i
 
 The sidebar groups results into:
 
-- **Library matches** first
-- **Search results** second
+- **Library matches** first: what the search text names, that is the
+  reference itself and titles that match.
+- **Search results** second: passages that contain the words, one row per
+  passage however many editions matched, grouped by corpus. Each row shows
+  the passage, its place in the library and the languages that matched.
+
+Every passage found is listed and a line under the list says how many. When
+Sefaria has more, **Show more results** fetches the next page. With a
+translation language selected in **A א**, results stay listed while their
+translations are checked and are removed only when Sefaria answers that the
+passage has none in that language.
+
+A traditional citation of the Mishneh Torah (`Hil. Shabbat 1:1`) is looked up
+under the title Sefaria files the section by (`Mishneh Torah, Sabbath 1:1`).
 
 ### Display and layout controls
 

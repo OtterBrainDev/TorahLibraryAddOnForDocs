@@ -10,31 +10,54 @@ heading until the next build consolidates it under its own `## v2.0.X` heading.
 
 ## Unreleased
 
-- **Search results are passages.** Sefaria's search answers once per edition,
-  so a well-known verse could fill the list by itself: "let there be light"
-  listed one row, Genesis 1:3. Results are now merged by passage, and every
-  passage Sefaria sent is listed: 24 for that search, where the list used to
-  stop at ten without saying so. A line under the list says how many passages
-  are shown, and **Show more results** fetches the next page. Passages found
-  by their words are under **Search results**, grouped by corpus and sorted
-  as the sort menu says; **Library matches** holds the reference or titles
-  the search text names. Each row is titled with its passage ("Genesis 1:3",
-  where it said "Genesis"), with the path above the book and the languages
-  that matched beneath it. The label "Single version", which every result
-  carried, is gone.
-- **The language filter no longer empties the list.** With a translation
-  language selected (English is by default), results were hidden until every
-  one had been checked with Sefaria. A result found in a translation already
-  shows that language, so most need no check. The rest stay listed while
-  they are checked, twelve at a time, and a result is hidden only once Sefaria has
-  answered that the passage has no such translation. If the check cannot be
-  completed, the unchecked results stay.
-- **"Hil. Shabbat 1:1" finds the Mishneh Torah.** Sefaria accepts only the
-  spellings it has registered for each section, and "Hilchot Shabbat" is not
-  one. The section's name is now looked up in a list built from Sefaria's own
-  title variants and the citation sent as "Mishneh Torah, Sabbath 1:1". A
-  name that fits no section, or more than one, is left as written. This also
-  applies to Link Texts.
+### Search enhancements
+
+These change how the Texts tab's search works. They are improvements to the
+search, not repairs.
+
+- **Enhanced: search results are passages, and all of them are listed.**
+  Sefaria's search answers once for every edition that matches, so one verse
+  can come back a dozen times. The results are now merged into one row per
+  passage, and every passage found is listed: 24 for "let there be light",
+  where the list stopped at ten. A line under the list says how many passages
+  are shown.
+- **New: Show more results.** When Sefaria has more matches than the first
+  page, **Show more results** under the list fetches the next page and adds
+  its passages. The rows already listed stay where they are.
+- **Enhanced: Library matches and Search results are two lists.** *Library
+  matches* holds what the search text names: the reference itself, and titles
+  that match. *Search results* holds passages found by their words, grouped by
+  corpus in your saved order and sorted as the sort menu says. Passages found
+  by their words used to be listed under Library matches. A passage that
+  belongs in both is listed once, under Library matches.
+- **Enhanced: what a result row shows.** The row is titled with its passage
+  ("Genesis 1:3"). Beneath it are the path above the book ("Tanakh › Torah")
+  and the languages of the editions that matched ("EN", "HE, EN").
+- **Enhanced: the language filter (A א) shows results while it checks.** A
+  result found in a translation already shows its language and needs no
+  check. The others stay listed while they are checked with Sefaria, twelve
+  at a time, and more when you ask for more results. A result is hidden only
+  when Sefaria answers that the passage has no translation in the language.
+  If a check cannot be completed, the unchecked results stay listed.
+- **Enhanced: traditional citations.** "Hil. Shabbat 1:1" is looked up under
+  the title Sefaria files the section by, "Mishneh Torah, Sabbath 1:1", from
+  a list of all 88 sections built from Sefaria's own title variants
+  (`tools/mishneh-torah-sections/`). Common spellings are recognised
+  ("Hilchos Shabbos", "Hil. Tzitzit", "Hil. Berachos"). A name that fits no
+  section, or more than one, is left as written. This applies to Link Texts
+  as well.
+
+### Fixes
+
+- **One verse could fill the result list.** The first 24 hits were cut to ten
+  before they were merged by passage, so "let there be light" listed a single
+  row, Genesis 1:3.
+- **Every result said "Single version"**, and was titled with its book
+  ("Genesis") without its chapter and verse.
+- **The language filter emptied the list** until every result had been
+  checked, with English selected by default.
+- **"Hil. Shabbat 1:1" found nothing.** Sefaria accepts none of the spellings
+  the add-on tried.
 - **Arrow keys after a new search.** Enter in the search box searches again
   instead of opening the row the arrow keys had reached in the old results.
 - **Title list cached.** The list of Sefaria titles (3.3 MB) is kept for six
@@ -48,6 +71,8 @@ heading until the next build consolidates it under its own `## v2.0.X` heading.
   documents; settings saved or exported earlier are read as before.
 - **Notes default documented as Separate.** Help, the README and the
   walkthroughs said Omit; the default has been Separate since 2026-11-25.
+
+### Earlier unreleased changes
 
 - **Transform Divine Names** uses selected text when highlighted and the current tab’s body otherwise. The confirmation and replacement count name the scope.
 

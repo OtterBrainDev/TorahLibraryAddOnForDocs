@@ -211,18 +211,31 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
      order: the normalised form, the original, the form with Hebrew numeral
      marks stripped, then **citation-abbreviation expansions**
      (`server/citation-abbreviations.gs`: `Hil. Shabbat` → `Mishneh Torah, Sabbath`).
-     An expansion may only **add** words. Dropping one could quietly point the
-     query at a different work that really exists. Ref metadata from
+     The section name is looked up in the generated
+     `server/mishneh-torah-sections.gs` and rewritten only to a Mishneh Torah
+     section, only when it names exactly one. An expansion never leaves the
+     work the reader named: dropping "Hilchot" could quietly point the query
+     at a different work that really exists. Ref metadata from
      `GET /api/ref/{ref}` first validates and bounds a candidate; content
      comes from `GET /api/v3/texts/{ref}`. A bare book is resolved to a
      bounded first section before text is requested. Display requests use
      repeated `version` selectors, `fill_in_missing_segments=0` and
      `return_format=default`.
    - `findSearchAdvanced(q, …)`: full text,
-     `POST /api/search-wrapper/es8` (`server/search.gs`).
-3. Results are grouped: library matches, then search results, then **Close
-   matches** (a token-overlap and edit-distance pass over the title list).
-   Close matches are never opened automatically.
+     `POST /api/search-wrapper/es8` (`server/search.gs`), 50 hits a page.
+     Sefaria answers once per edition, so the client merges the hits into
+     one row per passage (`mergeSearchHitsByPassage`, pure, in
+     `sidebar/js/results-render.html`). **Show more results** asks again with
+     `start` and merges the page into the rows already listed.
+3. Results are grouped: library matches (the direct match and title matches),
+   then search results (every passage found, by corpus, with a line saying
+   how many are shown), then **Close matches** (a token-overlap and
+   edit-distance pass over the title list). Close matches are never opened
+   automatically.
+   With a language selected in **A א**, a hit in a translation proves its
+   language; rows of unknown language stay listed while
+   `getSearchTranslationMatches` checks them, twelve a request, and only a
+   row the server answered for (`checked`) with no match is hidden.
 4. Texts preview uses the shared source processor (`server/source-text.gs`,
    generated into `shared/source-text.html`). It escapes all text and emits
    only its own inline formatting tags. Other rich-content surfaces use

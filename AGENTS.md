@@ -196,7 +196,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1134 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1138 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -596,6 +596,11 @@ and in `test/ui/`:
   `<script>` goes through `toEmbeddedJson_`.
 - `csp-coverage.test.js` — every entry page carries the same
   Content-Security-Policy.
+- `search-help.test.js` — Help's Texts topic explains the two result lists,
+  what a row shows, the count line and "Show more results", and About lists
+  it; no current document describes the search as it used to work; the
+  changelog files the search work under *Search enhancements*, apart from
+  *Fixes*.
 - `help-links.test.js` — every link inside Help lands on a topic
   that exists (a renamed topic's links did nothing), and About → New in 2.0
   tags each item New or Improved and says where to find it.

@@ -218,7 +218,12 @@ result is found again. The shared part:
 
 - A search is a **run** (`createSearchRun`) with its own results
   (`queryState`), corpus filter state (`resultPostProcessState`), hint and
-  loading flag. A tab has one current run; an answer for a run its tab has
+  loading flag. A Texts run also has `more`, the paging of its search
+  results: Sefaria answers 50 hits a page, one per edition, which
+  `mergeSearchHitsByPassage` (pure, `results-render`) turns into one row per
+  passage; "Show more results" (`loadMoreTextResults`) asks for the next page
+  with `start` and merges it into the rows listed. Library matches are the
+  direct match and title matches; hits are the search results. A tab has one current run; an answer for a run its tab has
   replaced is dropped (`isCurrentSearchRun`, BUG-005).
 - Only the **shown** tab's run is drawn: its two objects *are* the globals
   `queryState` and `resultPostProcessState`. A run in a hidden tab is processed

@@ -141,8 +141,8 @@ against the screenshot taken before the push.
 | E1 | `A Woman's Commentary` | Results, or suggestions offering *The Torah: A Women's Commentary* — **not** a blank panel |
 | E2 | `Jacob's Ladder`, `don't` | Not mangled; no zero-result dead end from the apostrophe |
 | E3 | `Psalms 23` | Resolves. **Not** "Pesalms" |
-| E4 | `Hil. Shabbat 1:1` | Resolves to *Mishneh Torah, Hilchot Shabbat 1:1* |
-| E5 | `Hil. Avodah Zarah 12:11` | Suggests *Mishneh Torah, Hilchot Avodah Kochavim* **first**; the Talmud tractate also offered, lower |
+| E4 | `Hil. Shabbat 1:1`, then `Hilchos Shabbos 1:1` and `Rambam, Hil. Teshuva 3:4` | Resolve to *Mishneh Torah, Sabbath 1:1* (twice) and *Mishneh Torah, Repentance 3:4* |
+| E5 | `Hil. Avodah Zarah 12:11`, then `Hil. Shevitat 1:1` | The first resolves to *Mishneh Torah, Foreign Worship and Customs of the Nations 12:11*, never the Talmud tractate as the direct match. The second (two sections begin *Shevitat*) is not guessed at: no direct match |
 | E6 | `רמב״ם` (with gershayim) | Resolves or suggests — **not** silently nothing |
 | E7 | `בראשית א׳:א׳` | Resolves |
 | E8 | `qqqq zzzz` | An explicit "no results" message naming what to try — not a blank panel |
@@ -151,6 +151,12 @@ against the screenshot taken before the push.
 | E11 | `Mishneh Torah` | Not listed as a direct match; a note under the search box says what to add |
 | E12 | A footnoted text's **preview** — JPS2023 `Genesis 1:1` with **Notes: Inline**, and a William Davidson English Talmud page with **Commentary: Default** | Bold, italics and the included note render without visible tags. **This checks the sanitizer**, which keeps only a fixed set of formatting tags; Notes: Omit deliberately hides semantic notes and their markers |
 | E13 | A phrase search, e.g. `in the beginning` | Results appear (Sefaria's `/api/search-wrapper/es8` route) |
+| E13a | `let there be light`, **A א** on English | Under **Search results**: *Genesis 1:3* once, not once per edition; each row titled with its passage, with its path (*Tanakh › Torah*) and *EN*; no row says *Single version*; groups by corpus; a line under the list such as *24 passages shown. Sefaria has more.* |
+| E13b | In E13a, **Show more results** | The button reads *Loading more…*, then further passages appear below; the rows already listed keep their places; the line's count rises. Repeat until *All N passages shown.* and the button is gone |
+| E13c | `יהי אור`, **A א** on English | The Hebrew results are listed at once and stay while *Checking translation availability…* shows; afterwards rows read *HE, EN*, and only passages with no English translation have left. The list is never empty during the check |
+| E13d | `Genesis 1:3` | Listed once, under **Library matches**, not again under Search results |
+| E13e | `Genesis`, pick the *Table of contents* row | A list of the 50 chapters; **Open section** previews the chosen chapter and Add Source inserts it |
+| E13f | Arrow down to the third result, type a different search, press <kbd>Enter</kbd> | The new search runs; no row of the new results opens |
 | E14 | Preferences → Search: move Talmud above Tanakh, hide Midrash; search `shabbat` | Groups in that order, no Midrash; ⤦ Restore Corpus shows it marked *(Preferences)* |
 | E15 | Texts: type `shalom`, press Enter; switch to Voices, then Lexicon, then back | Each tab's badge counts its results; switching never searches again, the box keeps its text, and Texts comes back with its selection and preview |
 | E16 | Texts: `Genesis 1:1`, Enter; switch to Lexicon | Not looked up in the Lexicon, and no stale *No lexicon entries found for 'Genesis 1:1'* message |
