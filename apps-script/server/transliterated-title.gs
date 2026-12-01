@@ -199,7 +199,7 @@ function pointedTitleParts_(data) {
 /**
  * The transliteration column's title (see above). `read` transliterates
  * Hebrew with the text's scheme and settings, `scheme` names that scheme
- * (transliteratorFor_ in insertion.gs).
+ * (transliteratorFor_ in insertion-content.gs).
  */
 function transliteratedTitle_(data, read, scheme) {
   const address = titleAddress_(data);

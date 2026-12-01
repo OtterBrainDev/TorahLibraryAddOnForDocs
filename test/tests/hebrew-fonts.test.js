@@ -12,6 +12,7 @@ const vm = require('node:vm');
 const COVERAGE = 'apps-script/server/hebrew-font-coverage.gs';
 const FONTS = 'apps-script/server/hebrew-fonts.gs';
 const INSERTION = 'apps-script/server/insertion.gs';
+const INSERTION_CONTENT = 'apps-script/server/insertion-content.gs';
 const PREFS = 'apps-script/server/preferences.gs';
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
@@ -113,7 +114,7 @@ function paragraphStub(text) {
 }
 
 function insertionContext(documentFont) {
-  return load([COVERAGE, FONTS, PREFS, INSERTION], {
+  return load([COVERAGE, FONTS, 'apps-script/server/hebrew-fonts-docs.gs', PREFS, INSERTION_CONTENT, INSERTION], {
     DocumentApp: {
       Attribute: new Proxy({}, { get: (_, k) => String(k) }),
       ParagraphHeading: { NORMAL: 'NORMAL' },

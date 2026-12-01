@@ -143,7 +143,7 @@ test('the sidebar batch preserves empty rows and reads transliteration settings 
 });
 
 test('the insert reads the setting in every text, not only the Tanakh', () => {
-  const insertion = fs.readFileSync('apps-script/server/insertion.gs', 'utf8');
+  const insertion = fs.readFileSync('apps-script/server/insertion-content.gs', 'utf8');
   const line = insertion.match(/dageshMode: [^\n]*/)[0];
   assert.match(line, /transliteration_biblical_dagesh_mode/);
   assert.doesNotMatch(line, /isBiblicalHebrewText/);
@@ -267,7 +267,7 @@ test('the stored spelling is read when the caller passes none, and the insert pa
   assert.equal(stored.previewTransliterationWithOverrides('בָּרוּךְ אַתָּה יְהוָה', 'simple_english'), 'Barukh atah Adonai');
   assert.equal(stored.transliterateHebrewHtmlPreservingBasicBreaks('יְהוָה<br>לַיהוָה', 'modern_israeli', { overrideMap: {} }), 'Adonai\nLaAdonai');
   assert.equal(load().previewTransliterationWithOverrides('יְהוָה', 'simple_english'), 'HaShem');
-  const insertion = fs.readFileSync('apps-script/server/insertion.gs', 'utf8');
+  const insertion = fs.readFileSync('apps-script/server/insertion-content.gs', 'utf8');
   assert.match(insertion, /divineName: settings\.transliteration_divine_name \|\| ""/);
 });
 

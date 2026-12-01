@@ -30,8 +30,9 @@ function load(files, props = {}, extra = {}) {
 const PREFS = 'apps-script/server/preferences.gs';
 const MENU = 'apps-script/server/menu-layout.gs';
 const INSERTION = 'apps-script/server/insertion.gs';
+const INSERTION_CONTENT = 'apps-script/server/insertion-content.gs';
 // Every role paragraph borrows missing Hebrew marks (always on).
-const FONTS = ['apps-script/server/hebrew-font-coverage.gs', 'apps-script/server/hebrew-fonts.gs'];
+const FONTS = ['apps-script/server/hebrew-font-coverage.gs', 'apps-script/server/hebrew-fonts.gs', 'apps-script/server/hebrew-fonts-docs.gs'];
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 test('every role defaults to "match the document"; titles are normal text', () => {
@@ -99,7 +100,7 @@ test('unknown heading values fall back to normal text', () => {
 });
 
 test('applyTitleTypography sets the chosen heading, and only then', () => {
-  const ctx = load([PREFS, ...FONTS, INSERTION]);
+  const ctx = load([PREFS, ...FONTS, INSERTION_CONTENT, INSERTION]);
   const make = () => {
     const calls = [];
     const text = {
@@ -128,7 +129,7 @@ test('readSurroundingTextStyle_ skips headings and empty paragraphs back to body
   const body = para('Body text', 'NORMAL', 'Lora', 12, null);
   const heading = para('A heading', 'H2', 'Arial', 20, body);
   const empty = para('', 'NORMAL', null, null, heading);
-  const ctx = load([INSERTION]);
+  const ctx = load([INSERTION_CONTENT, INSERTION]);
   ctx.DocumentApp.ElementType = T;
   ctx.DocumentApp.getActiveDocument = () => ({ getCursor: () => ({ getElement: () => empty, getOffset: () => 0 }) });
   assert.deepEqual(plain(ctx.readSurroundingTextStyle_()), { font: 'Lora', size: 12 });

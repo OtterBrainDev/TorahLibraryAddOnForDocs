@@ -275,7 +275,7 @@ function getDefaultPreferences() {
     // the Hebrew, in its column (what it has always done), or a column of
     // its own "left" or "right" of the Hebrew's. Stacked and Hebrew-only
     // inserts always put it below the Hebrew. normalizeTransliterationPosition_
-    // in insertion.gs reads anything else as "below".
+    // in insertion-content.gs reads anything else as "below".
     transliteration_position: "below",
     transliteration_overrides: "{}",
     transliteration_is_biblical_hebrew: true,
@@ -747,7 +747,7 @@ function getTypographySettings(properties) {
     he: userProperties.getProperty("hebrew_link_format_override") !== "false"
   };
   // Whether a linked title names its edition (unset is on: linked titles
-  // always did). See linkedTitleText_ in insertion.gs.
+  // always did). See linkedTitleText_ in insertion-content.gs.
   const linkEditionLabel = {
     en: userProperties.getProperty("sefaria_link_edition_label") !== "false",
     he: userProperties.getProperty("hebrew_link_edition_label") !== "false"

@@ -123,7 +123,7 @@ test('the card and the server read a stored position the same way', () => {
   const card = vm.createContext({});
   vm.runInContext(CARD_JS.replace(/<\/?script>/g, ''), card);
   const server = vm.createContext({});
-  vm.runInContext(readAppScriptFile('server/insertion.gs').match(/function normalizeTransliterationPosition_[\s\S]*?\n}\n/)[0], server);
+  vm.runInContext(readAppScriptFile('server/insertion-content.gs').match(/function normalizeTransliterationPosition_[\s\S]*?\n}\n/)[0], server);
   for (const value of ['below', 'left', 'right', 'LEFT', ' right ', '', null, undefined, 'sideways', 'true']) {
     assert.equal(card.ccNormalizeTranslitPosition(value), server.normalizeTransliterationPosition_(value), String(value));
   }

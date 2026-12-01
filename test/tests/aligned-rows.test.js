@@ -180,7 +180,7 @@ function loadInsert(storedPrefs) {
   vm.createContext(context);
   ['apps-script/gematriya.gs', 'apps-script/server/source-text.gs', 'apps-script/server/text-processing.gs', 'apps-script/server/utils.gs',
     'apps-script/server/insertion-target.gs', 'apps-script/server/transliterated-title.gs',
-    'apps-script/server/insertion.gs'].forEach((file) => {
+    'apps-script/server/insertion-content.gs', 'apps-script/server/insertion.gs'].forEach((file) => {
     vm.runInContext(read(file), context, { filename: file });
   });
   return { context, tables, paragraphs };

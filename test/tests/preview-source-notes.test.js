@@ -175,7 +175,7 @@ test('the transliteration preview sends only the pointed main Hebrew, regardless
 test('whole and per-line insertion transliteration exclude note markers and bodies before the engine', () => {
   const calls = [];
   const ctx = vm.createContext({ transliterateHebrewHtmlPreservingBasicBreaks: (html) => { calls.push(html); return html; } });
-  for (const name of ['apps-script/server/source-text.gs', 'apps-script/server/insertion.gs', 'apps-script/server/text-processing.gs']) vm.runInContext(read(name), ctx, { filename: name });
+  for (const name of ['apps-script/server/source-text.gs', 'apps-script/server/insertion-content.gs', 'apps-script/server/insertion.gs', 'apps-script/server/text-processing.gs']) vm.runInContext(read(name), ctx, { filename: name });
   const html = 'שָׁלוֹם<sup class=footnote-marker>א</sup><i class=footnote><b>הֶעָרָה</b></i> עוֹלָם';
   const reader = ctx.transliteratorFor_('traditional', { source_notes_mode: 'inline' }, { type: 'Tanakh' });
   assert.equal(reader.read(html), 'שָׁלוֹם עוֹלָם');

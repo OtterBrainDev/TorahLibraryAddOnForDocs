@@ -5,7 +5,11 @@
 //   unescape the HTML entities that Sefaria returns inside text payloads.
 
 function include(filename) {
-  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+  // A project that keeps these shared partials in a subfolder (the Slides
+  // add-on's core/, written by tools/sync-core.js) says where each one is.
+  // The Docs add-on defines no resolver: the name is the path.
+  const path = typeof resolveIncludePath_ === 'function' ? resolveIncludePath_(filename) : filename;
+  return HtmlService.createHtmlOutputFromFile(path).getContent();
 }
 
 // Named entities Sefaria is known to emit. Hebrew texts in particular use the

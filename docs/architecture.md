@@ -116,6 +116,11 @@ controls inline.
     to Sefaria's API (texts, search, dictionary, source sheets).
   - `insertion.gs` — writing sources into the document, including
     typography, attribution and multi-translation inserts.
+    `insertion-content.gs` holds what an insert says (title text, credits,
+    citation, transliteration, source-text options) with no `DocumentApp`
+    call; likewise `hebrew-fonts.gs` plans the borrowed Hebrew marks and
+    `hebrew-fonts-docs.gs` sets them. The pure halves are shared with the
+    Slides add-on (`tools/core-manifest.json`).
   - `transliterated-title.gs` — the title of the transliteration's own
     column: Sefaria's Latin title for the Hebrew one (picked from its
     unmarked list by matching the Hebrew consonants), else the Hebrew title

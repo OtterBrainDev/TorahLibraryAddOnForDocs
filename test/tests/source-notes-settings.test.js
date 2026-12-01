@@ -31,7 +31,7 @@ function server(initial = {}) {
   vm.createContext(ctx);
   ['server/menu-layout.gs', 'server/preferences.gs', 'migrations.gs', 'server/first-run.gs',
     'server/settings-file.gs', 'server/settings-profiles.gs', 'server/source-text.gs', 'server/sefaria-fetch.gs',
-    'server/insertion.gs', 'server/document-actions.gs']
+    'server/insertion-content.gs', 'server/insertion.gs', 'server/document-actions.gs']
     .forEach((file) => vm.runInContext(read(file), ctx, { filename: file }));
   return { ctx, store, cache, writes };
 }
