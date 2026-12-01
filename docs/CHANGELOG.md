@@ -60,6 +60,12 @@ search, not repairs.
   the add-on tried.
 - **Arrow keys after a new search.** Enter in the search box searches again
   instead of opening the row the arrow keys had reached in the old results.
+- **"No library matches" while still searching.** A search answers in parts,
+  and an empty first part (the Texts tab's own title matches, often none)
+  ended *Searching Sefaria…* and said nothing was found while Sefaria was
+  still being asked. The search now shows *Searching Sefaria…* until it has
+  something to list or every part has answered; results that arrive early are
+  listed at once.
 - **Title list cached.** The list of Sefaria titles (3.3 MB) is kept for six
   hours, in parts, instead of being downloaded on every sidebar open and
   every Link Texts run; Link Texts keeps only the 13 KB it reads.
