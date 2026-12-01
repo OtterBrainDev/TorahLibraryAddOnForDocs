@@ -78,6 +78,22 @@ test('"God" and "GOD" are replaced (keyed on the capital G); "god" and "gods" ar
   assert.equal(run('gods and GODS'), 'gods and GODS');
 });
 
+test('JPS\'s small-caps G<small>OD</small> is replaced like GOD (Psalms 23); LORD and lowercase are not', () => {
+  const { context, userProperties } = load({
+    apply_sheimot_on_insertion: 'true', god_replace: 'true', god_replacement: 'G-d',
+  });
+  const run = (text) => context.applyDivineNameReplacements({ text }, userProperties).text;
+  // Sefaria's own text of THE JPS TANAKH: Gender-Sensitive Edition, Psalms 23:1 and 23:6.
+  assert.equal(run('<span class="poetry indentAll"> G<small>OD</small> is my shepherd;</span>'),
+    '<span class="poetry indentAll"> G-D is my shepherd;</span>');
+  assert.equal(run('and I shall dwell in G<small>OD</small>’s house'), 'and I shall dwell in G-D’s house');
+  assert.equal(run('the L<small>ORD</small> G<small class="x">OD</small>'), 'the L<small>ORD</small> G-D');
+  assert.equal(run('g<small>od</small> G<small>ODS</small>'), 'g<small>od</small> G<small>ODS</small>');
+  const off = load({ apply_sheimot_on_insertion: 'true', god_replace: 'false' });
+  assert.equal(off.context.applyDivineNameReplacements({ text: 'G<small>OD</small>' }, off.userProperties).text,
+    'G<small>OD</small>');
+});
+
 test('the four-letter names still match with a prefix', () => {
   assert.equal(
     replaceHebrew('לַיהוָה', { meforash_replace: 'true', meforash_replacement: 'יי' }),

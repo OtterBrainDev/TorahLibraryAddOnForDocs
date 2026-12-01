@@ -77,6 +77,18 @@ search, not repairs.
   documents; settings saved or exported earlier are read as before.
 - **Notes default documented as Separate.** Help, the README and the
   walkthroughs said Omit; the default has been Separate since 2026-11-25.
+- **Right-to-left translations.** Every translation was written left to
+  right, so a Yiddish, Arabic or Persian translation was set the wrong way
+  round. A translation's text now runs in the direction Sefaria gives its
+  edition: Sefaria's Yiddish, Persian and Judeo-Italian editions are
+  right-to-left, its Latin-script Ladino edition left-to-right. This applies
+  in every arrangement (alone, stacked, side by side, line by line, several
+  translations) and in the sidebar preview. Its title, the Latin reference,
+  stays left to right.
+- **"God" in small capitals.** With the English *God* rule on (Preferences →
+  Insertion → Divine Name Mappings), JPS's small-capital G<small>OD</small>
+  (Psalms 23: "GOD is my shepherd") was left as it was. It is now replaced as
+  *GOD* is (G-D, or your replacement in capitals).
 
 ### Documentation updates and improvements
 

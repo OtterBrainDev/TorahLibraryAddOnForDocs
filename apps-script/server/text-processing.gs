@@ -277,7 +277,11 @@ function applyDivineNameReplacements(data, userProperties, options) {
   }
   if (includeEnglish) {
     // "God" and "GOD" (keyed on the capital G): lowercase "god"/"gods" are
-    // left alone. An all-caps match gets an all-caps substitute.
+    // left alone. An all-caps match gets an all-caps substitute. JPS sets the
+    // Name in small capitals, G<small>OD</small> (Psalms 23:1, and GOD's
+    // house in 23:6), which reads as GOD once inserted; the plain patterns
+    // never saw it through the tag.
+    allRules.push({ enabledBy: "god_replace", pattern: /\bG<small\b[^>]*>OD<\/small>(?![A-Za-z0-9_])/g, replacementKey: "god_replacement", defaultReplacement: "G-d", upperCase: true, requireReplacement: false, fields: ["text"] });
     allRules.push({ enabledBy: "god_replace", pattern: /\bGOD\b/g, replacementKey: "god_replacement", defaultReplacement: "G-d", upperCase: true, requireReplacement: false, fields: ["text"] });
     allRules.push({ enabledBy: "god_replace", pattern: /\bGod\b/g, replacementKey: "god_replacement", defaultReplacement: "G-d", requireReplacement: false, fields: ["text"] });
   }
