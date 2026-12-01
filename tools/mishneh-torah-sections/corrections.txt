@@ -1,0 +1,30 @@
+# Section names -> the Mishneh Torah section they belong to, applied on top of
+# what Sefaria lists (see README.md). One per line:  name => index title
+# A name here is removed from every other section first.
+#
+# Sefaria's title variants for these three sections are rotated one place
+# (checked 2026-12-01 against each index's own Hebrew title):
+#   "Hilchot Nehalot" is listed under Plaintiff and Defendant (הלכות טוען ונטען),
+#   "Hilchot To`en veNit`an" under Creditor and Debtor (הלכות מלווה ולווה),
+#   "Hilchot Malveh veLoveh" under Inheritances (הלכות נחלות).
+Nehalot => Mishneh Torah, Inheritances
+Nachalot => Mishneh Torah, Inheritances
+Malveh veLoveh => Mishneh Torah, Creditor and Debtor
+To`en veNit`an => Mishneh Torah, Plaintiff and Defendant
+To'en ve-Nit'an => Mishneh Torah, Plaintiff and Defendant
+
+# Names in common use that Sefaria lists under no spelling the comparison
+# reaches (it keeps vowels: "Chometz" is not "Chametz").
+Chametz uMatzah => Mishneh Torah, Leavened and Unleavened Bread
+Chanukah => Mishneh Torah, Scroll of Esther and Hanukkah
+Megillah => Mishneh Torah, Scroll of Esther and Hanukkah
+Sukkah => Mishneh Torah, Shofar, Sukkah and Lulav
+Lulav => Mishneh Torah, Shofar, Sukkah and Lulav
+Shevuot => Mishneh Torah, Oaths
+Shemitah veYovel => Mishneh Torah, Sabbatical Year and the Jubilee
+Tzitzit => Mishneh Torah, Fringes
+Rotzeach => Mishneh Torah, Murderer and the Preservation of Life
+Melachim => Mishneh Torah, Kings and Wars
+Nizkei Mamon => Mishneh Torah, Damages to Property
+Beit HaBechirah => Mishneh Torah, The Chosen Temple
+Kriat Shema => Mishneh Torah, Reading the Shema
