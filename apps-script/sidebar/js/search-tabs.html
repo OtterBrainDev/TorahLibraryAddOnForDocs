@@ -130,6 +130,8 @@ function createSearchRun(mode, query, options) {
     count: 0,
     background: !!options.background,
     afterSearch: null,
+    // Texts: the paging of its search results (search-controller).
+    more: null,
     hooksPending: false,
     openEntry: options.openEntry || null
   };

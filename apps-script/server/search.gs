@@ -24,6 +24,9 @@ function buildSearchWrapperPayload_(input, searchConfig) {
     'type': 'text',
     'source_proj': true
   };
+  // A later page: Sefaria's search takes `start`, the number of hits to skip.
+  const start = Math.floor(Number(normalizedConfig.start));
+  if (start > 0 && start <= 5000) searchOptions.start = start;
 
   if (usePageRank) {
     searchOptions.sort_fields = ['pagesheetrank'];
@@ -183,6 +186,13 @@ function getSearchTranslationMatches(references, selectedLanguages) {
   return result;
 }
 
+/**
+ * Sefaria's text search. `filters` may be the configuration object
+ * ({ filters, relevanceSort, translationOnly, translationLanguages, start,
+ * withTotal }). Returns the hits; with `withTotal`, { hits: { hits, total,
+ * received } } instead, the shape of Elasticsearch's own reply, which every
+ * caller already accepts.
+ */
 function findSearchAdvanced(input, filters, relevanceSort, translationOnly) {
   let searchConfig = (filters && typeof filters === 'object' && !Array.isArray(filters))
     ? filters
@@ -199,7 +209,7 @@ function findSearchAdvanced(input, filters, relevanceSort, translationOnly) {
     attempts.push(buildSearchWrapperPayload_(input, Object.assign({}, searchConfig, { relevanceSort: false })));
   }
 
-  attempts.push({
+  const plain = {
     aggs: [],
     field: 'naive_lemmatizer',
     query: String(input || '').trim(),
@@ -207,19 +217,26 @@ function findSearchAdvanced(input, filters, relevanceSort, translationOnly) {
     slop: 10,
     type: 'text',
     source_proj: true
-  });
+  };
+  if (attempts[0].start) plain.start = attempts[0].start;
+  attempts.push(plain);
 
   let lastError = null;
   for (let i = 0; i < attempts.length; i++) {
     try {
       let responseJSON = searchWrapperRequest_(attempts[i]);
       let hits = (((responseJSON || {}).hits || {}).hits || []);
+      const received = hits.length;
       if (searchConfig.translationOnly) {
         hits = hits.filter(function(hit) {
           return searchHitHasTranslation_(hit, searchConfig.translationLanguages);
         });
       }
-      return hits;
+      if (searchConfig.withTotal !== true) return hits;
+      // For "Show more results": how many hits Sefaria has in all (one per
+      // edition, so more than the passages), and how many this page held.
+      const total = ((responseJSON || {}).hits || {}).total;
+      return { hits: { hits: hits, total: Number(total && typeof total === 'object' ? total.value : total) || 0, received: received } };
     } catch (error) {
       lastError = error;
       Logger.log('Search attempt ' + (i + 1) + ' failed: ' + error.message);

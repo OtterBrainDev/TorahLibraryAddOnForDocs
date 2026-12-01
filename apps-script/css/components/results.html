@@ -384,6 +384,37 @@
   overflow-wrap: anywhere;
 }
 
+/* Under the Texts search results: how many passages are listed, and "Show
+   more results". */
+.result-more-row {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px 4px;
+  color: #566273;
+  font-size: 12px;
+  text-align: center;
+}
+
+.result-more-button {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #c9d1dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #18305a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.result-more-button:hover:not(:disabled),
+.result-more-button:focus-visible { background: #eef2f8; }
+
+.result-more-button:disabled { cursor: default; opacity: 0.65; }
+
 .result-snippet,
 .result-subtitle {
   color: #566273;

@@ -196,7 +196,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1129 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1134 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -239,18 +239,24 @@ and fix it before touching the feature you came to change.
   Zarah" is never the tractate.
 - `search-result-merge.test.js` — Texts results are passages, not editions:
   hits are merged by passage (`mergeSearchHitsByPassage`, pure, in
-  `results-render`) across everything the server sent, then capped; a row is
-  titled with its passage, the path above the book its secondary text; its
-  languages are those of the editions that matched (never "Single version");
-  the arrow-key target is dropped with the results it pointed into. Fixture:
-  `fixtures/search-hits.json`, Sefaria's own answers.
+  `results-render`) and every passage is listed under Search results, by
+  corpus, never cut to a fixed length (Library matches holds the direct match
+  and title matches; a passage in both is listed once); a line says how many
+  passages are shown and "Show more results" fetches Sefaria's next page
+  (`start`) and merges it in, rows keeping their places and what was learned
+  about them; a row is titled with its passage, the path above the book its
+  secondary text; its languages are those of the editions that matched (never
+  "Single version"); the arrow-key target is dropped with the results it
+  pointed into. Fixture: `fixtures/search-hits.json`, Sefaria's own answers.
 - `search-translation-filter.test.js` — the server's translation check:
   `family|all` selectors and `text_only`, `checked` lists every ref that got
   an answer (a ref left out is unknown, not absent), and a batch Sefaria
   refuses with 429 is resent once after a pause (`makeRetryingFetchAll_`).
   The sidebar side is in `search-tabs.test.js`: a hit in a translation needs
-  no request, only rows of unknown language are checked (twelve at most),
-  and they stay listed meanwhile.
+  no request, only rows of unknown language are checked (twelve a request,
+  each row once, more with "Show more results"), and they stay listed
+  meanwhile. `findSearchAdvanced` takes `start` and, with `withTotal`,
+  answers with the total as well.
 - `titles-cache.test.js` — the title catalogue (3.3 MB) is cached in parts
   under CacheService's 100 KB value limit and read back whole or not at all;
   Link Texts reads only the titles' first words, cached on their own.

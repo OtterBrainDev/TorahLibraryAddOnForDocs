@@ -205,15 +205,13 @@ function searchTextsRun(run) {
 
   google.script.run.withSuccessHandler(function (response) {
     if (!isCurrentSearchRun(run)) return;
-    // One hit per edition: merge by passage across everything the server
-    // sent, then cap, so the caps count passages. Capping first once left
-    // "let there be light" with a single row (twelve editions of Genesis 1:3).
-    var hits = Array.isArray(response) ? response : (((response || {}).hits || {}).hits || []);
-    var rows = mergeSearchHitsByPassage(hits);
-    var libraryPathHits = rows.filter(function (row) { return row.typeLabel === 'Library path'; });
-    var contentHits = rows.filter(function (row) { return row.typeLabel !== 'Library path'; });
-    setLibraryMatches(qs.rawLibraryMatches.concat(libraryPathHits.slice(0, SEARCH_PATH_ROW_LIMIT)));
-    qs.rawSearchResults = contentHits.slice(0, SEARCH_CONTENT_ROW_LIMIT);
+    // One hit per edition: merged by passage, and every passage listed, in
+    // the search results (the library matches above are the titles and
+    // references the text itself names). Nothing is cut to a fixed length:
+    // "Show more results" fetches the next page.
+    var page = readSearchHitsPage_(response);
+    qs.rawSearchResults = mergeSearchHitsByPassage(page.hits);
+    run.more = { input: inputExpanded, parameters: searchParameters, nextStart: page.received, hasMore: page.hasMore, loading: false };
     searchRunChanged(run);
     finishResultGroup();
   }).withFailureHandler(function (error) {
@@ -222,7 +220,7 @@ function searchTextsRun(run) {
     if (error && error.message) setSearchRunHint(run, error.message);
     searchRunChanged(run);
     finishResultGroup();
-  }).findSearchAdvanced(inputExpanded, Object.assign({}, searchParameters, { translationOnly: false }));
+  }).findSearchAdvanced(inputExpanded, Object.assign({}, searchParameters, { translationOnly: false, withTotal: true }));
 
   if (useNameApi) {
     requestNameCandidates(inputForNameApi, function (candidates) {
@@ -275,38 +273,85 @@ function resultHasText_(value) {
   return typeof value === 'string' && value.replace(/<[^>]*>/g, '').trim().length > 0;
 }
 
-// How many passages a search lists: rows filed under a library path (every
-// hit Sefaria sends today) and rows that are not.
-var SEARCH_PATH_ROW_LIMIT = 10;
-var SEARCH_CONTENT_ROW_LIMIT = 12;
-
 // The most rows one translation check asks the server about. Each costs two
 // requests to Sefaria, sent in two bursts, and Sefaria refuses bursts of
-// about 18 (HTTP 429). Rows past the limit stay unknown, and listed.
+// about 18 (HTTP 429). Rows past the limit stay unknown, and listed; they are
+// checked when more results are asked for.
 var SEARCH_TRANSLATION_CHECK_LIMIT = 12;
+
+// One answer of findSearchAdvanced: its hits, how many Sefaria sent before
+// any filtering (the next page starts after them), and whether there are more.
+// A bare list of hits (an older server, a test) has more if it is a full page.
+function readSearchHitsPage_(response, start) {
+  var body = (response && !Array.isArray(response) && response.hits) || {};
+  var hits = Array.isArray(response) ? response : (Array.isArray(body.hits) ? body.hits : []);
+  var received = Number(body.received) || hits.length;
+  var total = Number(body.total) || 0;
+  var end = (Number(start) || 0) + received;
+  return { hits: hits, received: end, hasMore: received > 0 && (total ? end < total : received >= 50) };
+}
+
+// "Show more results": the next page of the shown Texts search, merged into
+// the passages already listed.
+function loadMoreTextResults() {
+  var run = shownSearchRun();
+  var more = run && run.mode === 'texts' ? run.more : null;
+  if (!more || !more.hasMore || more.loading) return;
+  var qs = run.queryState;
+  more.loading = true;
+  renderResults();
+  google.script.run.withSuccessHandler(function (response) {
+    if (!isCurrentSearchRun(run)) return;
+    var page = readSearchHitsPage_(response, more.nextStart);
+    qs.rawSearchResults = mergeSearchHitsByPassage(page.hits, qs.rawSearchResults, more.nextStart);
+    more.nextStart = page.received;
+    more.hasMore = page.hasMore;
+    more.loading = false;
+    searchRunChanged(run);
+    checkTextsTranslationLanguages_(run, more.parameters, function () { searchRunChanged(run); });
+  }).withFailureHandler(function (error) {
+    if (!isCurrentSearchRun(run)) return;
+    more.loading = false;
+    setSearchRunHint(run, (error && error.message) || 'Couldn’t load more results. Try again.');
+    searchRunChanged(run);
+  }).findSearchAdvanced(more.input, Object.assign({}, more.parameters, { translationOnly: false, withTotal: true, start: more.nextStart }));
+}
+
+function finishTextsSearchWithLanguages_(run, searchParameters) {
+  checkTextsTranslationLanguages_(run, searchParameters, function (failed) { finishSearchRun(run, failed); });
+}
 
 // The language filter (English is on by default). A search hit in a
 // translation already proves that language has text there, so most rows need
 // no request. Only rows the hits say nothing about — the direct match, title
-// matches, a hit in another language — are checked, and they stay listed
-// meanwhile: unverified is unknown, not absent. A row is hidden only once the
-// server has answered that the passage has no such translation.
-function finishTextsSearchWithLanguages_(run, searchParameters) {
+// matches, a hit in another language — are checked, each once, and they stay
+// listed meanwhile: unverified is unknown, not absent. A row is hidden only
+// once the server has answered that the passage has no such translation.
+// `done(failed)` is called when there is nothing (more) to wait for.
+function checkTextsTranslationLanguages_(run, searchParameters, done) {
   var qs = run.queryState;
   var languages = searchParameters.translationLanguages;
   var candidates = qs.rawLibraryMatches.concat(qs.rawSearchResults);
   if (!searchParameters.translationOnly || !candidates.length) {
-    finishSearchRun(run);
+    done(false);
     return;
   }
-  var unknown = candidates.filter(function (item) {
-    return item && item.ref && resultTranslationLanguageState(item, languages) === 'unknown';
+  var unknown = [];
+  var refs = [];
+  candidates.forEach(function (item) {
+    if (!item || !item.ref || item.translationCheckRequested) return;
+    if (resultTranslationLanguageState(item, languages) !== 'unknown') return;
+    if (refs.indexOf(item.ref) < 0) {
+      if (refs.length >= SEARCH_TRANSLATION_CHECK_LIMIT) return;
+      refs.push(item.ref);
+    }
+    unknown.push(item);
   });
-  var refs = Array.from(new Set(unknown.map(function (item) { return item.ref; }))).slice(0, SEARCH_TRANSLATION_CHECK_LIMIT);
   if (!refs.length) {
-    finishSearchRun(run);
+    done(false);
     return;
   }
+  unknown.forEach(function (item) { item.translationCheckRequested = true; });
   var hintBeforeCheck = isShownSearchRun(run) ? $.trim($('.results-hint').text()) : (run.hint ? run.hint.message : '');
   // A hint already up (a dead end, an unreachable Sefaria) is worth more than
   // a progress note: it is replaced only by an outcome worth saying.
@@ -324,20 +369,22 @@ function finishTextsSearchWithLanguages_(run, searchParameters) {
     // reply) is still unknown, and its row stays.
     var checked = Object.create(null);
     (result.checked || []).forEach(function (ref) { checked[ref] = true; });
-    unknown.forEach(function (item) {
+    // The rows as they are now: "Show more results" may have copied one.
+    qs.rawLibraryMatches.concat(qs.rawSearchResults).forEach(function (item) {
+      if (!item || refs.indexOf(item.ref) < 0) return;
       if (verified[item.ref]) item.verifiedTranslationLanguages = verified[item.ref];
       if (verified[item.ref] || checked[item.ref]) item.translationLanguagesChecked = true;
     });
-    var anyShown = candidates.some(function (item) { return itemMatchesTranslationLanguages(item, languages); });
+    var anyShown = qs.rawLibraryMatches.concat(qs.rawSearchResults).some(function (item) { return itemMatchesTranslationLanguages(item, languages); });
     settleHint(result.incomplete ? 'Some results could not be checked for translations.'
       : anyShown ? '' : 'No results have a confirmed translation in the selected languages.');
     searchRunChanged(run);
-    finishSearchRun(run);
+    done(false);
   }).withFailureHandler(function () {
     if (!isCurrentSearchRun(run)) return;
     // Nothing was learned: every unchecked row stays listed.
     settleHint('Couldn’t verify translation availability. Unchecked results are still listed.');
-    finishSearchRun(run, true);
+    done(true);
   }).getSearchTranslationMatches(refs, languages);
 }
 

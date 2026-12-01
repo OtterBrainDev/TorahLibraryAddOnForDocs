@@ -12,16 +12,21 @@ heading until the next build consolidates it under its own `## v2.0.X` heading.
 
 - **Search results are passages.** Sefaria's search answers once per edition,
   so a well-known verse could fill the list by itself: "let there be light"
-  listed one row, Genesis 1:3. Results are now merged by passage before the
-  list is cut to length, so it holds up to ten different passages. Each row is
-  titled with its passage ("Genesis 1:3", where it said "Genesis"), with the
-  path above the book and the languages that matched beneath it. The label
-  "Single version", which every result carried, is gone.
+  listed one row, Genesis 1:3. Results are now merged by passage, and every
+  passage Sefaria sent is listed: 24 for that search, where the list used to
+  stop at ten without saying so. A line under the list says how many passages
+  are shown, and **Show more results** fetches the next page. Passages found
+  by their words are under **Search results**, grouped by corpus and sorted
+  as the sort menu says; **Library matches** holds the reference or titles
+  the search text names. Each row is titled with its passage ("Genesis 1:3",
+  where it said "Genesis"), with the path above the book and the languages
+  that matched beneath it. The label "Single version", which every result
+  carried, is gone.
 - **The language filter no longer empties the list.** With a translation
   language selected (English is by default), results were hidden until every
   one had been checked with Sefaria. A result found in a translation already
-  shows that language, so most need no check. The rest stay listed while up
-  to twelve are checked, and a result is hidden only once Sefaria has
+  shows that language, so most need no check. The rest stay listed while
+  they are checked, twelve at a time, and a result is hidden only once Sefaria has
   answered that the passage has no such translation. If the check cannot be
   completed, the unchecked results stay.
 - **"Hil. Shabbat 1:1" finds the Mishneh Torah.** Sefaria accepts only the

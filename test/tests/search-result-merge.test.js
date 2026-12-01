@@ -2,9 +2,10 @@
 //
 // Sefaria's search answers with one hit per edition: "let there be light"
 // begins with twelve hits for Genesis 1:3, one per English edition. Pinned:
-// hits are merged by passage across everything the server sent and only then
-// capped, so the list holds up to the cap in distinct passages; a row is
-// titled with its passage ("Genesis 1:3", not the book), with the path above
+// hits are merged by passage and every passage is listed, under Search
+// results; nothing is cut to a fixed length, a line says how many passages
+// are shown, and "Show more results" fetches Sefaria's next page and merges
+// it in; a row is titled with its passage ("Genesis 1:3", not the book), with the path above
 // the book as secondary text; its languages are those of the editions that
 // matched (a hit carries `lang`, `languageFamilyName`, `version`, `isPrimary`,
 // never availableLangs or versions), so no row says "Single version"; and the
@@ -107,18 +108,104 @@ function searchTexts(env, query, answer) {
   return run;
 }
 
-test('the list holds up to the cap in distinct passages, not one verse', () => {
+test('every passage the server sent is listed, under Search results, grouped for sorting by corpus', () => {
   const env = loadSidebarSearch({ mode: 'texts' });
   const run = searchTexts(env, 'let there be light', hits.english);
-  const shown = Array.from(run.queryState.libraryMatches, (item) => item.ref);
-  assert.equal(shown.length, 10);
-  assert.equal(new Set(shown).size, 10);
+  const shown = Array.from(run.queryState.searchResults, (item) => item.ref);
+  assert.equal(shown.length, 24, 'all 24 passages in the 50 hits: nothing is cut to ten');
+  assert.equal(new Set(shown).size, 24);
   assert.deepEqual(shown.slice(0, 3), ['Genesis 1:3', 'Rashi on Genesis 1:1:2', 'Ramban on Genesis 1:1:3']);
-  assert.equal(shown[9], 'Zohar, Toldot 19:182', 'a passage first seen at hit 27 is listed: nothing is cut at 24');
+  // A phrase names no title or reference: the library matches stay for those.
+  assert.equal(run.queryState.libraryMatches.length, 0);
+  assert.equal(env.ctx.getResultCorpusLabel(run.queryState.searchResults[0], 'Search results'), 'Tanakh');
   assert.equal(run.done, true);
   // The whole Elasticsearch reply is accepted as well as its hits.
   const wrapped = searchTexts(loadSidebarSearch({ mode: 'texts' }), 'let there be light', { hits: { hits: hits.english } });
-  assert.equal(wrapped.queryState.libraryMatches.length, 10);
+  assert.equal(wrapped.queryState.searchResults.length, 24);
+});
+
+test('a passage listed as the direct match is not listed again below', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  env.ctx.getSearchParameters = () => ({ sortMode: 'relevance', translationOnly: false, translationLanguages: [] });
+  env.type('Genesis 1:3');
+  const run = env.ctx.startSearchRun('texts', 'Genesis 1:3');
+  env.last('findReferenceForSidebar').ok({ ref: 'Genesis 1:3', text: ['x'], he: ['x'], sections: [1, 3], indexTitle: 'Genesis' });
+  env.last('findSearchAdvanced').ok(hits.english.slice(0, 14));
+  (env.last('getNameCandidates') || { ok() {} }).ok([]);
+  assert.deepEqual(Array.from(run.queryState.libraryMatches, (item) => item.ref), ['Genesis 1:3']);
+  assert.deepEqual(Array.from(run.queryState.searchResults, (item) => item.ref), ['Rashi on Genesis 1:1:2']);
+});
+
+test('"Show more results" fetches the next page and merges it into the passages listed', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  const first = hits.english.slice(0, 30);
+  const second = hits.english.slice(30);
+  const run = searchTexts(env, 'let there be light', { hits: { hits: first, total: 284, received: 30 } });
+  assert.equal(env.last('findSearchAdvanced').args[1].withTotal, true);
+  assert.equal(env.last('findSearchAdvanced').args[1].start, undefined);
+  const before = Array.from(run.queryState.searchResults, (item) => item.ref);
+  assert.equal(run.more.hasMore, true);
+  assert.equal(env.ctx.describeSearchResultsExtent(before.length, run.more), before.length + ' passages shown. Sefaria has more.');
+
+  // A row carries what was learned about it across the merge.
+  const kept = run.queryState.rawSearchResults.find((row) => row.ref === second[0]._source.ref) || run.queryState.rawSearchResults[0];
+  kept.verifiedTranslationLanguages = ['fr'];
+  const keptEditions = kept.editions.length;
+
+  env.ctx.loadMoreTextResults();
+  assert.equal(run.more.loading, true);
+  env.ctx.loadMoreTextResults();
+  assert.equal(env.pending('findSearchAdvanced').length, 2, 'a second click while loading asks for nothing');
+  const request = env.last('findSearchAdvanced');
+  assert.equal(request.args[0], 'let there be light');
+  assert.equal(request.args[1].start, 30);
+  request.ok({ hits: { hits: second, total: 50, received: 20 } });
+
+  const after = Array.from(run.queryState.searchResults, (item) => item.ref);
+  assert.deepEqual(after.slice(0, before.length), before, 'the rows already listed keep their places');
+  assert.equal(after.length, 24, 'as many passages as the 50 hits hold, however they were paged');
+  assert.equal(new Set(after).size, 24);
+  assert.deepEqual(after, Array.from(env.ctx.mergeSearchHitsByPassage(hits.english), (row) => row.ref));
+  const again = run.queryState.rawSearchResults.find((row) => row.ref === kept.ref);
+  assert.deepEqual(Array.from(again.verifiedTranslationLanguages), ['fr']);
+  assert.ok(again.editions.length >= keptEditions);
+  assert.equal(new Set(Array.from(run.queryState.rawSearchResults, (row) => row.key)).size, 24, 'row keys stay distinct across pages');
+  assert.equal(run.more.hasMore, false);
+  assert.equal(run.more.loading, false);
+  assert.equal(env.ctx.describeSearchResultsExtent(after.length, run.more), 'All 24 passages shown.');
+  env.ctx.loadMoreTextResults();
+  assert.equal(env.pending('findSearchAdvanced').length, 2, 'nothing more to ask for');
+});
+
+test('a page that fails to load says so and can be asked for again', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  const run = searchTexts(env, 'let there be light', hits.english);
+  assert.equal(run.more.hasMore, true, 'a full page from a server that sends no total: assume more');
+  const listed = run.queryState.searchResults.length;
+  env.ctx.loadMoreTextResults();
+  env.last('findSearchAdvanced').fail(new Error('Search request failed with status 503.'));
+  assert.equal(env.hint(), 'Search request failed with status 503.');
+  assert.equal(run.queryState.searchResults.length, listed);
+  assert.equal(run.more.loading, false);
+  env.ctx.loadMoreTextResults();
+  assert.equal(env.last('findSearchAdvanced').args[1].start, 50);
+  // An empty page ends it.
+  env.last('findSearchAdvanced').ok([]);
+  assert.equal(run.more.hasMore, false);
+});
+
+test('the reader is told how much of the results is listed', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  const say = env.ctx.describeSearchResultsExtent;
+  assert.equal(say(24, { hasMore: true }), '24 passages shown. Sefaria has more.');
+  assert.equal(say(1, { hasMore: true }), '1 passage shown. Sefaria has more.');
+  assert.equal(say(7, { hasMore: false }), 'All 7 passages shown.');
+  assert.equal(say(0, { hasMore: true }), 'None of the results so far can be shown.');
+  assert.equal(say(0, { hasMore: false }), '');
+  assert.equal(say(3, null), '');
+  const footer = String(env.ctx.renderSearchResultsFooter);
+  assert.match(footer, /result-more-button/);
+  assert.match(footer, /escapeHTML\(text\)/);
 });
 
 test('the arrow-key target does not outlive the results it pointed into', () => {

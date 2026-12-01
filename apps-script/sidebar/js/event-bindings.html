@@ -71,6 +71,11 @@ $('.results-panel').on('click keydown', '.result-item', function (event) {
   selectResultItem(item);
 });
 
+$('.results-panel').on('click', '.result-more-button', function (event) {
+  event.preventDefault();
+  loadMoreTextResults();
+});
+
 $('.results-panel').on('click', '.result-group-remove', function (event) {
   event.preventDefault();
   event.stopPropagation();

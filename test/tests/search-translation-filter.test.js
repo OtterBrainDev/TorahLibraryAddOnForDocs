@@ -65,6 +65,33 @@ test('search verifies translation text in the requested language and passage', (
   assert.equal(url.searchParams.get('return_format'), 'text_only');
 });
 
+test('a later page of search hits is asked for with start, and the total comes back with it', () => {
+  const sent = [];
+  const context = vm.createContext({
+    Logger: { log() {} },
+    UrlFetchApp: {
+      fetch(url, options) {
+        sent.push(JSON.parse(options.payload));
+        return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ hits: { total: { value: 284, relation: 'eq' }, hits: [{ _source: { ref: 'Genesis 1:3' } }, { _source: { ref: 'Genesis 1:4' } }] } }) };
+      }
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../../apps-script/server/search.gs'), 'utf8'), context);
+  // As before: a list of hits, and no start in the request.
+  const plain = context.findSearchAdvanced('light', { relevanceSort: true });
+  assert.equal(Array.isArray(plain), true);
+  assert.equal('start' in sent[0], false);
+  const page = JSON.parse(JSON.stringify(context.findSearchAdvanced('light', { relevanceSort: true, start: 50, withTotal: true })));
+  assert.equal(sent[1].start, 50);
+  assert.equal(sent[1].size, 50);
+  assert.deepEqual(page, { hits: { hits: [{ _source: { ref: 'Genesis 1:3' } }, { _source: { ref: 'Genesis 1:4' } }], total: 284, received: 2 } });
+  // Junk is not sent on.
+  context.findSearchAdvanced('light', { start: -5 });
+  context.findSearchAdvanced('light', { start: 'x' });
+  assert.equal('start' in sent[2], false);
+  assert.equal('start' in sent[3], false);
+});
+
 test('requests Sefaria refuses (429) are sent once more after a pause; still refused is unknown', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../../apps-script/server/sefaria-fetch.gs'), 'utf8'), context);

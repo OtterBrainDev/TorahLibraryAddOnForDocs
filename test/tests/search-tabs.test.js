@@ -286,7 +286,7 @@ test('the language filter never blanks the list: unverified rows stay while they
   assert.deepEqual(listed(), ['Genesis 1:2', 'Genesis 1:4'], 'only what is known to be absent is hidden');
   assert.equal(env.hint(), 'Some results could not be checked for translations.');
   assert.equal(run.done, true);
-  const row = run.queryState.libraryMatches.find((item) => item.ref === 'Genesis 1:2');
+  const row = run.queryState.searchResults.find((item) => item.ref === 'Genesis 1:2');
   assert.equal(env.ctx.describeResultLanguages(row), 'EN, FR', 'the confirmed language shows on the row');
 
   env.languages = [];
@@ -321,6 +321,7 @@ test('a check that fails or finds nothing says so and hides nothing it did not c
   // A burst Sefaria would refuse is never sent: twelve rows a check, the rest unknown.
   const many = filteredTextsSearch(['en'], 'יהי אור', Array.from({ length: 30 }, (_, i) => hebrewHit('Genesis 2:' + (i + 1))));
   const sent = Array.from(many.env.last('getSearchTranslationMatches').args[0]);
-  assert.equal(sent.length, 10, 'the ten rows listed');
-  assert.ok(sent.length <= many.env.get('SEARCH_TRANSLATION_CHECK_LIMIT'));
+  assert.equal(sent.length, 12);
+  assert.equal(sent.length, many.env.get('SEARCH_TRANSLATION_CHECK_LIMIT'));
+  assert.equal(many.listed().length, 30, 'the other eighteen are listed all the same');
 });
