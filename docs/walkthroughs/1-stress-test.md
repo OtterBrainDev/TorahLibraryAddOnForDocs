@@ -262,6 +262,12 @@ Use a **fresh copy** of the stress document for every row that says so.
 | 7.15 | Close the dialog while **Applying…** is in progress | Whatever was applied stays applied; no half-link on a word. | A link covering part of a word. |
 | 7.16 | Start the linker in two tabs on the same Doc | Both finish; no duplicate links. | Doubled links. |
 | 7.17 | Add a sefaria.org link in a header and in a second tab; run **Unlink Sources**, decline once, then confirm | Declining changes nothing. The confirmation names every tab, header, footer and footnote; confirming removes every sefaria.org link in them and reports the count; the example.com link on Psalms 23 kept. | Non-Sefaria links removed; the header or second tab missed. |
+| 7.17a | **Fresh copy.** Select paragraphs 2 and 3 only; run **Link Texts** in Candidate mode | Review lists only Genesis 1:1, Exodus 20:1 and Deuteronomy 5:6; Apply links only those. (On an account's first run, the confirmation says only the selected text will be sent.) | A citation outside the selection offered or linked; other paragraphs in the payload (check Executions). |
+| 7.17b | Same selection with Preferences → Linking → **Whole document** | Still only the selected paragraphs are sent and listed: the scan mode applies inside the selection. | The whole document scanned because the mode says so. |
+| 7.17c | Select only `Exodus 20:1` in paragraph 3; run | Only that citation is offered; `Deuteronomy 5:6` on the same line is left alone. | The whole paragraph's citations offered. |
+| 7.17d | **Fresh copy.** Select paragraphs 2 and 3; run; while review is open, type a word at the start of paragraph 2; Apply | Citations whose preceding text changed are not linked, and the done message says so. Select again and rerun to link them. | A link landing on shifted words, or anywhere outside the original selection. |
+| 7.17e | Select paragraphs 2 and 3; run; while review is open, switch to another document tab; Apply | Nothing is linked in the other tab. | Links written into the tab you switched to. |
+| 7.17f | **Gematriya Count** with paragraph 6 selected; then with no selection | Selected: the dialog says *Selected text* and counts only the Hebrew letters in the selection: four words (שמות, כא, ברכות, ב), total 1,397. No selection: *Entire document*. | The whole document counted while text is selected; Latin letters counted. |
 
 ### Customize this insertion
 

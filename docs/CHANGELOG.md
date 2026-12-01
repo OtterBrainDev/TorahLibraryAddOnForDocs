@@ -74,8 +74,8 @@ search, not repairs.
 
 ### Documentation updates and improvements
 
-Nothing in the add-on changes; these are updates to the repository's
-documents.
+These update the repository's documents and the add-on's Help text; nothing
+else in the add-on changes.
 
 - **README: setting up.** *Try it before it is published* starts with the
   commands to download the code (`git clone`, or the ZIP). A new
@@ -97,8 +97,15 @@ documents.
   Unlink Sources asks first and covers every tab, header, footer and
   footnote. A book title shows its table of contents. Link Texts scans the
   selection or the open tab, with both linker models on mixed text. Auto-Scale
-  Hebrew is described, with a stress-test row. The live test checklist and
-  the review notes named preference schema 34 as current; it is 35.
+  Hebrew is described, with a stress-test row. New stress-test rows cover
+  Link Texts and Gematriya Count on a selection.
+- **Help: Auto-Scale Hebrew.** Help → Insertion Options explains why it exists
+  (many fonts draw Hebrew smaller than Latin at the same size), how to turn it
+  on or off (Preferences → Insertion → Layout, then Save), when the switch
+  shows and what it never resizes. Troubleshooting has *The Hebrew looks
+  smaller (or larger) than the English*, and About → New in 2.0 lists it.
+- **Schema number.** The live test checklist and the review notes named
+  preference schema 34 as current; it is 35.
 
 ### Earlier unreleased changes
 
