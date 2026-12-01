@@ -179,9 +179,11 @@ Both load the real `.gs` into a `vm` context with fake `PropertiesService` and
 6. The client checks the bootstrap object against
    `test/ui/contracts/sidebar-bootstrap.schema.json` at load time and logs a
    structured `console.warn` if it doesn't match.
-7. `returnTitles()` fetches `/api/index/titles` for autocomplete and the
-   linker pre-filter, cached by `getSefariaTitlesCached_()` in chunks under
-   CacheService's 100 KB value limit.
+7. `returnTitles()` fetches `/api/index/titles` for the sidebar's title
+   matching and caches it for six hours in parts (`putChunkedCache_`), since
+   the list is 3.3 MB and a CacheService value holds 100 KB. The linker
+   pre-filter reads only each title's first word, cached on its own
+   (`getLinkerTitleTokensCached_()`, 13 KB).
 
 **Show:** the browser console on sidebar open (no warnings) and the
 Executions page (`getSidebarBootstrapData`, `returnTitles`).
@@ -208,7 +210,7 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
      `resolveReferenceWithFallbacks` (`server/sefaria-fetch.gs`) tries, in
      order: the normalised form, the original, the form with Hebrew numeral
      marks stripped, then **citation-abbreviation expansions**
-     (`server/citation-abbreviations.gs`: `Hil.` → `Mishneh Torah, Hilchot`).
+     (`server/citation-abbreviations.gs`: `Hil. Shabbat` → `Mishneh Torah, Sabbath`).
      An expansion may only **add** words. Dropping one could quietly point the
      query at a different work that really exists. Ref metadata from
      `GET /api/ref/{ref}` first validates and bounds a candidate; content
@@ -348,7 +350,7 @@ got inserted. While it runs the sidebar shows its busy overlay
    editions keep their words. Source/Hebrew text is never commentary-filtered.
    Semantic `sup.footnote-marker` / `i.footnote` notes are extracted before
    filtering and rendered afterwards according to `source_notes_mode`
-   (Omit / Inline / Separate, default Omit; added in schema 32). Bold inside a
+   (Separate / Inline / Omit, default Separate; added in schema 32). Bold inside a
    note cannot become the surviving main text. Typography preserves the
    processed runs and does not apply Drop a second time. Transliteration
    reads the main Hebrew without marked notes. Regenerate the client copy

@@ -112,6 +112,15 @@ const SEARCH_TRANSLATION_FAMILIES_ = {
   itk: ['italian', 'judeo-italian'], jrb: ['arabic', 'judeo-arabic'], lad: ['spanish', 'ladino']
 };
 
+/**
+ * Which of `references` have translation text in one of `selectedLanguages`.
+ *
+ * Returns { matches: [{ ref, languages }], checked: [ref], incomplete }.
+ * `checked` lists every ref that got an answer, present or not; a ref left
+ * out of it (Sefaria unreachable or refusing, an unexpected reply, past the
+ * 36-ref limit) is unknown, never "no translation" (hard rule 9). Requests
+ * Sefaria refused with 429 are sent once more after a pause.
+ */
 function getSearchTranslationMatches(references, selectedLanguages) {
   const languages = normalizeSearchTranslationLanguages_(selectedLanguages).filter(function (code) {
     return Object.prototype.hasOwnProperty.call(SEARCH_TRANSLATION_FAMILIES_, code);
@@ -122,19 +131,21 @@ function getSearchTranslationMatches(references, selectedLanguages) {
   const refs = Array.from(new Set((Array.isArray(references) ? references : []).slice(0, 36).map(function (ref) {
     return typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
   }).filter(Boolean)));
-  const result = { matches: [], incomplete: false };
+  const result = { matches: [], checked: [], incomplete: false };
   if (!refs.length || !selectors.length) return result;
-  const plans = resolveSefariaRefPlansBatch_(refs, function (requests) { return UrlFetchApp.fetchAll(requests); });
+  const fetchAll = makeRetryingFetchAll_();
+  const plans = resolveSefariaRefPlansBatch_(refs, fetchAll);
   const targets = [];
   plans.forEach(function (plan, i) {
     if (plan.unavailable) result.incomplete = true;
+    else if (!plan.textRef) result.checked.push(refs[i]);
     if (plan.textRef) targets.push({ ref: refs[i], plan: plan });
   });
   if (!targets.length) return result;
 
   let responses;
   try {
-    responses = UrlFetchApp.fetchAll(targets.map(function (target) {
+    responses = fetchAll(targets.map(function (target) {
       return { url: sefariaV3TextsUrl_(target.plan.textRef, selectors, 'text_only'), muteHttpExceptions: true };
     }));
   } catch (error) {
@@ -146,16 +157,21 @@ function getSearchTranslationMatches(references, selectedLanguages) {
     const response = responses[i];
     const status = response ? response.getResponseCode() : 0;
     if (status < 200 || status >= 300) {
-      if (status !== 404) result.incomplete = true;
+      if (status === 404) result.checked.push(target.ref);
+      else result.incomplete = true;
       return;
     }
     const payload = parseJsonOrNull_(response.getContentText());
-    if (payload && payload.error) return;
+    if (payload && payload.error) {
+      result.checked.push(target.ref);
+      return;
+    }
     if (!payload || payload.ref !== target.plan.textRef || payload.indexTitle !== target.plan.indexTitle ||
         !Array.isArray(payload.versions)) {
       result.incomplete = true;
       return;
     }
+    result.checked.push(target.ref);
     const present = languages.filter(function (code) {
       return payload.versions.some(function (version) {
         if (!version || version.isSource !== false || !versionHasText_(version.text)) return false;

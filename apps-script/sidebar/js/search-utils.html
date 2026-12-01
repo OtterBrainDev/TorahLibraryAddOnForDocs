@@ -957,20 +957,20 @@ function maybeShowZeroResultsSuggestions(input) {
   );
 }
 
+// The languages a row is known to have, as its meta line shows them: those of
+// the editions the search matched (mergeSearchHitsByPassage), a resolved
+// reference's, and any the translation check confirmed. '' when nothing is
+// known — a title match, say — never a made-up label ("Single version" was
+// shown on every hit). Pure.
 function describeResultLanguages(item) {
-  var available = Array.isArray(item && item.availableLangs) ? item.availableLangs : [];
+  var available = (Array.isArray(item && item.availableLangs) ? item.availableLangs : [])
+    .concat(Array.isArray(item && item.verifiedTranslationLanguages) ? item.verifiedTranslationLanguages : []);
   var unique = [];
   available.forEach(function (lang) {
     var normalized = String(lang || '').toLowerCase().trim();
     if (normalized && unique.indexOf(normalized) < 0) unique.push(normalized);
   });
-  if (unique.length === 1) {
-    var singleMap = { en: 'EN', he: 'HE', es: 'ES', fr: 'FR', de: 'DE', ru: 'RU', ar: 'AR', pt: 'PT', it: 'IT' };
-    return singleMap[unique[0]] || unique[0].toUpperCase();
-  }
-  if (!unique.length) return 'Single version';
-  var labelMap = { en: 'EN', he: 'HE', es: 'ES', fr: 'FR', de: 'DE', ru: 'RU', ar: 'AR', pt: 'PT', it: 'IT' };
-  return unique.map(function (lang) { return labelMap[lang] || lang.toUpperCase(); }).join(', ');
+  return unique.map(function (lang) { return lang.toUpperCase(); }).join(', ');
 }
 
 // A Voices topic category borrows its corpus colour (VOICES_TOPIC_CATALOG).

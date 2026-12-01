@@ -244,26 +244,83 @@ test('a Texts selection whose preview had loaded comes back without a fetch', ()
   assert.equal(env.get('data.ref'), 'Genesis 1:1', 'Add Source inserts what was previewed');
 });
 
-test('the language filter holds title and content results until verified and rechecks when changed', () => {
+// The language filter (English is on by default). See search-controller's
+// finishTextsSearchWithLanguages_.
+function filteredTextsSearch(languages, query, hits, direct) {
   const env = loadSidebarSearch({ mode: 'texts' });
-  let languages = ['fr'];
-  env.ctx.getSearchParameters = () => ({ sortMode: 'relevance', translationOnly: !!languages.length, translationLanguages: languages });
-  env.type('Genesis 1:1');
-  const run = env.ctx.startSearchRun('texts', 'Genesis 1:1');
-  env.last('findReferenceForSidebar').ok({ ref: 'Genesis 1:1', text: ['English'], he: ['א'], sections: [1], indexTitle: 'Genesis' });
-  env.last('findSearchAdvanced').ok([
-    { _source: { ref: 'Genesis 1:2', hasEn: true } }, { _source: { ref: 'Genesis 1:3' } }
-  ]);
+  env.languages = languages;
+  env.ctx.getSearchParameters = () => ({ sortMode: 'relevance', translationOnly: !!env.languages.length, translationLanguages: env.languages });
+  env.type(query);
+  const run = env.ctx.startSearchRun('texts', query);
+  env.last('findReferenceForSidebar').ok(direct);
+  env.last('findSearchAdvanced').ok(hits);
   const titles = env.last('getNameCandidates');
   if (titles) titles.ok([]);
-  assert.equal(run.queryState.libraryMatches.length + run.queryState.searchResults.length, 0);
+  const listed = () => Array.from(run.queryState.libraryMatches.concat(run.queryState.searchResults), (item) => item.ref);
+  return { env, run, listed };
+}
+const englishHit = (ref) => ({ _source: { ref, lang: 'en', languageFamilyName: 'english', isPrimary: false, path: 'Tanakh/Torah/Genesis' } });
+const hebrewHit = (ref) => ({ _source: { ref, lang: 'he', languageFamilyName: 'hebrew', isPrimary: true, path: 'Tanakh/Torah/Genesis' } });
+
+test('a hit in a translation proves its language: the filter needs no request', () => {
+  const { env, run, listed } = filteredTextsSearch(['en'], 'let there be light', [englishHit('Genesis 1:3'), englishHit('Genesis 1:4')]);
+  assert.deepEqual(listed(), ['Genesis 1:3', 'Genesis 1:4']);
+  assert.equal(env.pending('getSearchTranslationMatches').length, 0);
+  assert.equal(run.done, true);
+  assert.equal(env.hint(), '');
+});
+
+test('the language filter never blanks the list: unverified rows stay while they are checked', () => {
+  const { env, run, listed } = filteredTextsSearch(['fr'], 'Genesis 1:1',
+    [englishHit('Genesis 1:2'), hebrewHit('Genesis 1:3'), englishHit('Genesis 1:4')],
+    { ref: 'Genesis 1:1', text: ['English'], he: ['א'], sections: [1], indexTitle: 'Genesis', actualLanguage: 'en' });
+  // Nothing says whether these have French: unknown, so listed.
+  assert.deepEqual(listed(), ['Genesis 1:1', 'Genesis 1:2', 'Genesis 1:3', 'Genesis 1:4']);
+  assert.equal(run.done, false);
+  assert.equal(env.hint(), 'Checking translation availability…');
   const check = env.last('getSearchTranslationMatches');
-  assert.ok(check.args[0].includes('Genesis 1:1'));
-  assert.ok(check.args[0].includes('Genesis 1:2'));
-  check.ok({ matches: [{ ref: 'Genesis 1:2', languages: ['fr'] }, { ref: 'Genesis 1:3', languages: ['fr'] }], incomplete: false });
-  assert.deepEqual(Array.from(run.queryState.searchResults, (item) => item.ref), ['Genesis 1:2', 'Genesis 1:3']);
-  assert.equal(run.queryState.libraryMatches.length, 0);
-  languages = [];
+  assert.deepEqual(Array.from(check.args[0]), ['Genesis 1:1', 'Genesis 1:2', 'Genesis 1:3', 'Genesis 1:4']);
+  assert.deepEqual(Array.from(check.args[1]), ['fr']);
+  // 1:2 has French; 1:3 was checked and has none; 1:4 could not be answered.
+  check.ok({ matches: [{ ref: 'Genesis 1:2', languages: ['fr'] }], checked: ['Genesis 1:1', 'Genesis 1:2', 'Genesis 1:3'], incomplete: true });
+  assert.deepEqual(listed(), ['Genesis 1:2', 'Genesis 1:4'], 'only what is known to be absent is hidden');
+  assert.equal(env.hint(), 'Some results could not be checked for translations.');
+  assert.equal(run.done, true);
+  const row = run.queryState.libraryMatches.find((item) => item.ref === 'Genesis 1:2');
+  assert.equal(env.ctx.describeResultLanguages(row), 'EN, FR', 'the confirmed language shows on the row');
+
+  env.languages = [];
   env.ctx.refreshTextSearchForLanguageFilter_();
-  assert.equal(env.pending('findSearchAdvanced').length, 2);
+  assert.equal(env.pending('findSearchAdvanced').length, 2, 'changing the filter searches again');
+});
+
+test('only rows whose languages are unknown are checked', () => {
+  const { env, listed } = filteredTextsSearch(['en'], 'Genesis 1:1',
+    [englishHit('Genesis 1:2'), hebrewHit('Genesis 1:3')],
+    { ref: 'Genesis 1:1', text: ['In the beginning'], he: ['א'], sections: [1], indexTitle: 'Genesis', actualLanguage: 'en' });
+  // The direct match came back with English text, and 1:2 was hit in English.
+  const check = env.last('getSearchTranslationMatches');
+  assert.deepEqual(Array.from(check.args[0]), ['Genesis 1:3']);
+  check.ok({ matches: [], checked: ['Genesis 1:3'], incomplete: false });
+  assert.deepEqual(listed(), ['Genesis 1:1', 'Genesis 1:2']);
+  assert.equal(env.hint(), '');
+});
+
+test('a check that fails or finds nothing says so and hides nothing it did not check', () => {
+  const failed = filteredTextsSearch(['en'], 'יהי אור', [hebrewHit('Genesis 1:3'), hebrewHit('Genesis 1:4')]);
+  failed.env.last('getSearchTranslationMatches').fail(new Error('down'));
+  assert.deepEqual(failed.listed(), ['Genesis 1:3', 'Genesis 1:4']);
+  assert.match(failed.env.hint(), /Couldn’t verify translation availability/);
+  assert.equal(failed.run.done, true);
+
+  const none = filteredTextsSearch(['en'], 'יהי אור', [hebrewHit('Genesis 1:3')]);
+  none.env.last('getSearchTranslationMatches').ok({ matches: [], checked: ['Genesis 1:3'], incomplete: false });
+  assert.deepEqual(none.listed(), []);
+  assert.equal(none.env.hint(), 'No results have a confirmed translation in the selected languages.');
+
+  // A burst Sefaria would refuse is never sent: twelve rows a check, the rest unknown.
+  const many = filteredTextsSearch(['en'], 'יהי אור', Array.from({ length: 30 }, (_, i) => hebrewHit('Genesis 2:' + (i + 1))));
+  const sent = Array.from(many.env.last('getSearchTranslationMatches').args[0]);
+  assert.equal(sent.length, 10, 'the ten rows listed');
+  assert.ok(sent.length <= many.env.get('SEARCH_TRANSLATION_CHECK_LIMIT'));
 });

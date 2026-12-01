@@ -10,6 +10,40 @@ heading until the next build consolidates it under its own `## v2.0.X` heading.
 
 ## Unreleased
 
+- **Search results are passages.** Sefaria's search answers once per edition,
+  so a well-known verse could fill the list by itself: "let there be light"
+  listed one row, Genesis 1:3. Results are now merged by passage before the
+  list is cut to length, so it holds up to ten different passages. Each row is
+  titled with its passage ("Genesis 1:3", where it said "Genesis"), with the
+  path above the book and the languages that matched beneath it. The label
+  "Single version", which every result carried, is gone.
+- **The language filter no longer empties the list.** With a translation
+  language selected (English is by default), results were hidden until every
+  one had been checked with Sefaria. A result found in a translation already
+  shows that language, so most need no check. The rest stay listed while up
+  to twelve are checked, and a result is hidden only once Sefaria has
+  answered that the passage has no such translation. If the check cannot be
+  completed, the unchecked results stay.
+- **"Hil. Shabbat 1:1" finds the Mishneh Torah.** Sefaria accepts only the
+  spellings it has registered for each section, and "Hilchot Shabbat" is not
+  one. The section's name is now looked up in a list built from Sefaria's own
+  title variants and the citation sent as "Mishneh Torah, Sabbath 1:1". A
+  name that fits no section, or more than one, is left as written. This also
+  applies to Link Texts.
+- **Arrow keys after a new search.** Enter in the search box searches again
+  instead of opening the row the arrow keys had reached in the old results.
+- **Title list cached.** The list of Sefaria titles (3.3 MB) is kept for six
+  hours, in parts, instead of being downloaded on every sidebar open and
+  every Link Texts run; Link Texts keeps only the 13 KB it reads.
+- **Refused requests retried.** A batch of lookups Sefaria refuses for
+  arriving too fast (HTTP 429) is sent once more after two seconds, in Link
+  Texts and in the search's translation check.
+- **Vowels and Cantillation Off** store the filter as `never`, a value the
+  server names, where they stored the string `false`. Nothing changes in
+  documents; settings saved or exported earlier are read as before.
+- **Notes default documented as Separate.** Help, the README and the
+  walkthroughs said Omit; the default has been Separate since 2026-11-25.
+
 - **Transform Divine Names** uses selected text when highlighted and the current tab’s body otherwise. The confirmation and replacement count name the scope.
 
 - **Unlink Sources (schema 35).** Quick Actions in Simple mode shows the action again. It asks before removing Sefaria links across tabs, including headers, footers, and footnotes.
@@ -133,7 +167,7 @@ below include fixes found during development of the candidate.
   profiles and settings files could disagree. The migration fills missing
   values and repairs the literal `undefined` saved by affected older profile
   snapshots; valid choices stay. Settings imports reject that invalid value.
-  Commentary remains Default and Notes remains Omit; other output defaults
+  Commentary remains Default and Notes remains Separate; other output defaults
   are unchanged.
 - **Help and tutorials reconciled.** Help, Support, About, release notes,
   the user guide and all five walkthroughs explain edition persistence,
@@ -176,9 +210,9 @@ below include fixes found during development of the candidate.
   A shared processor handles semantic markers and nested note formatting for
   both preview and insertion. A bold quotation inside a note no longer
   decides which translation words survive.
-- **Migration — schema 32.** `source_notes_mode` is seeded to `omit` when
-  absent, preserving the old insertion behavior while making the preview
-  agree. Existing values stay. Notes participates in saved defaults, session
+- **Migration — schema 32.** `source_notes_mode` is seeded to `separate` when
+  absent (it first seeded `omit`; see *Text and notes* above for the change
+  of default). Existing values stay. Notes participates in saved defaults, session
   overrides, profiles, settings files and Link Texts' insertion options.
   Release 2.0.0 is unchanged; live Google Docs verification remains pending
   in checklist N and O.

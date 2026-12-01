@@ -231,10 +231,10 @@ function buildReferenceVariants_(reference) {
     candidates.push(stripped);
   }
 
-  // Try traditional abbreviations last, after the literal forms. "Hil. Shabbat
-  // 1:1" is indexed by Sefaria as "Mishneh Torah, Hilchot Shabbat 1:1"; these
-  // expansions only ever ADD words, so they cannot silently retarget the query
-  // at a different work. See citation-abbreviations.gs.
+  // Try traditional abbreviations last, after the literal forms. Sefaria files
+  // "Hil. Shabbat 1:1" as "Mishneh Torah, Sabbath 1:1"; an expansion never
+  // leaves the work the reader named, so it cannot silently retarget the
+  // query at a different one. See citation-abbreviations.gs.
   const expansions = expandCitationAbbreviations_(normalized || original);
   for (let e = 0; e < expansions.length; e++) {
     if (candidates.indexOf(expansions[e]) < 0) {
@@ -570,6 +570,48 @@ function resolveSefariaRefPlansBatch_(refs, fetchAll) {
   return outcomes;
 }
 
+var SEFARIA_REFUSAL_RETRY_DELAY_MS_ = 2000;
+
+/**
+ * A fetchAll that sends the requests Sefaria refused (HTTP 429) once more
+ * after a pause. Sefaria refuses bursts — about 18 requests in a few seconds
+ * from one address were refused, one a second was not — and a batch here
+ * (Link Texts' recovery, the search's translation check) can be that large.
+ * Only the refused requests are resent, and at most `maxRetries` batches in
+ * the returned function's lifetime, so a Sefaria that keeps refusing costs a
+ * bounded wait. A request still refused keeps its 429, which every caller
+ * already reads as "unavailable", never as "no such reference".
+ *
+ * @param {number} [maxRetries]  default 2
+ * @param {function(Array): Array} [fetchAll]  UrlFetchApp.fetchAll, injected for tests
+ * @param {function(number)} [sleep]  Utilities.sleep, injected for tests
+ */
+function makeRetryingFetchAll_(maxRetries, fetchAll, sleep) {
+  let retriesLeft = maxRetries === undefined ? 2 : maxRetries;
+  fetchAll = fetchAll || function (requests) { return UrlFetchApp.fetchAll(requests); };
+  sleep = sleep || function (ms) { Utilities.sleep(ms); };
+  return function (requests) {
+    const responses = fetchAll(requests);
+    if (!Array.isArray(responses) || retriesLeft <= 0) return responses;
+    const refused = [];
+    responses.forEach(function (response, i) {
+      if (response && response.getResponseCode && response.getResponseCode() === 429) refused.push(i);
+    });
+    if (!refused.length) return responses;
+    retriesLeft--;
+    try {
+      sleep(SEFARIA_REFUSAL_RETRY_DELAY_MS_);
+      const again = fetchAll(refused.map(function (i) { return requests[i]; }));
+      if (Array.isArray(again)) {
+        refused.forEach(function (i, j) { if (again[j]) responses[i] = again[j]; });
+      }
+    } catch (error) {
+      // The first answers stand: refused, so unavailable.
+    }
+    return responses;
+  };
+}
+
 /** Cache only the catalog fields needed to select exact editions. */
 function rememberSefariaVersionCatalog_(reference, list) {
   if (!Array.isArray(list)) return;
@@ -876,64 +918,129 @@ function sefariaUnavailableError_(status) {
   return error;
 }
 
-/**
- * Cached title list for the linker pre-filter.
- *
- * /api/index/titles is a large, near-static payload. The linker needs it on
- * every run, so cache it per user for 6 hours rather than re-downloading it.
- * CacheService values are capped at 100KB, so the list is chunked; if it does
- * not fit or anything goes wrong we simply fetch fresh — the cache is an
- * optimization, never a correctness dependency.
- */
-function getSefariaTitlesCached_() {
-  var CACHE_KEY = 'sefaria_titles_v1';
-  var CACHE_TTL_SECONDS = 21600;
-  var cache = null;
+// CacheService refuses a value over 100 KB, so a larger one is stored in parts.
+var SEFARIA_CACHE_CHUNK_BYTES_ = 90000;
 
+/** `text` in parts of at most SEFARIA_CACHE_CHUNK_BYTES_ bytes of UTF-8. Pure. */
+function splitForCache_(text) {
+  const chunks = [];
+  let start = 0;
+  let bytes = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    const size = code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
+    // Never between the two halves of a surrogate pair.
+    const pairTail = code >= 0xDC00 && code <= 0xDFFF;
+    if (bytes + size > SEFARIA_CACHE_CHUNK_BYTES_ && !pairTail) {
+      chunks.push(text.slice(start, i));
+      start = i;
+      bytes = 0;
+    }
+    bytes += size;
+  }
+  if (start < text.length) chunks.push(text.slice(start));
+  return chunks;
+}
+
+/**
+ * Stores `text` under `key` in as many parts as it needs, with a manifest
+ * (the part count and the length) so a read can tell a whole value from one
+ * with a part evicted. Throws what CacheService throws; callers treat the
+ * cache as an optimization.
+ */
+function putChunkedCache_(cache, key, text, ttlSeconds) {
+  const chunks = splitForCache_(text);
+  const values = {};
+  chunks.forEach(function (chunk, i) { values[key + ':' + i] = chunk; });
+  values[key] = JSON.stringify({ chunks: chunks.length, length: text.length });
+  cache.putAll(values, ttlSeconds);
+}
+
+/** The text putChunkedCache_ stored, or null unless every part is there. */
+function getChunkedCache_(cache, key) {
+  const manifest = parseJsonOrNull_(cache.get(key));
+  const count = manifest && Number(manifest.chunks);
+  if (!(count >= 1) || count > 200) return null;
+  const keys = [];
+  for (let i = 0; i < count; i++) keys.push(key + ':' + i);
+  const parts = cache.getAll(keys) || {};
+  let text = '';
+  for (let i = 0; i < count; i++) {
+    if (typeof parts[keys[i]] !== 'string') return null;
+    text += parts[keys[i]];
+  }
+  return text.length === manifest.length ? text : null;
+}
+
+var SEFARIA_TITLES_CACHE_KEY_ = 'sefaria_titles_v2';
+var SEFARIA_TITLE_TOKENS_CACHE_KEY_ = 'sefaria_title_tokens_v1';
+var SEFARIA_TITLES_CACHE_TTL_SECONDS_ = 21600;
+
+/**
+ * Sefaria's title catalogue (/api/index/titles), for the sidebar's title
+ * matching. It is large and near-static: 67,472 titles and 3.3 MB on
+ * 2026-11-30. So it is cached per user for 6 hours, in parts
+ * (putChunkedCache_): one CacheService value holds 100 KB, and the list used
+ * to be cached only if it fit in one, which it never did, so every sidebar
+ * open and every Link Texts run downloaded it again. The cache is an
+ * optimization, never a correctness dependency: unreadable, incomplete or
+ * unwritable, the list is fetched. Throws only when that fetch fails.
+ */
+function returnTitles() {
+  let cache = null;
   try {
     cache = CacheService.getUserCache();
-    var cached = cache.get(CACHE_KEY);
-    if (cached) {
-      var parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length) {
-        return parsed;
-      }
-    }
+    const cached = parseJsonOrNull_(getChunkedCache_(cache, SEFARIA_TITLES_CACHE_KEY_));
+    if (Array.isArray(cached) && cached.length) return cached;
   } catch (error) {
     // Fall through to a fresh fetch.
   }
 
-  var titles;
+  const response = UrlFetchApp.fetch('https://www.sefaria.org/api/index/titles/');
+  const titles = JSON.parse(response.getContentText())['books'];
+
+  if (cache && Array.isArray(titles) && titles.length) {
+    try {
+      putChunkedCache_(cache, SEFARIA_TITLES_CACHE_KEY_, JSON.stringify(titles), SEFARIA_TITLES_CACHE_TTL_SECONDS_);
+    } catch (error) {
+      // A cache write failure is not worth surfacing.
+    }
+  }
+  return titles;
+}
+
+/**
+ * What the Link Texts pre-filter needs of the title catalogue: the first word
+ * of each title (linkerTitleTokens_), 1,436 words and 13 KB where the
+ * catalogue is 3.3 MB. Cached on its own, so a scan reads one small value and
+ * downloads nothing. On a miss it is derived from returnTitles(). Never
+ * throws: with no titles the pre-filter still finds numeric and Hebrew
+ * citations, so an unreachable Sefaria yields [].
+ */
+function getLinkerTitleTokensCached_() {
+  let cache = null;
   try {
-    titles = returnTitles();
+    cache = CacheService.getUserCache();
+    const cached = parseJsonOrNull_(getChunkedCache_(cache, SEFARIA_TITLE_TOKENS_CACHE_KEY_));
+    if (Array.isArray(cached) && cached.length) return cached;
+  } catch (error) {
+    // Fall through to the catalogue.
+  }
+
+  let tokens;
+  try {
+    tokens = linkerTitleTokens_(returnTitles());
   } catch (error) {
     Logger.log('Could not load Sefaria titles for the linker pre-filter: ' + error.message);
     return [];
   }
 
-  if (!Array.isArray(titles)) {
-    return [];
-  }
-
-  if (cache) {
+  if (cache && tokens.length) {
     try {
-      var serialized = JSON.stringify(titles);
-      if (serialized.length < 95000) {
-        cache.put(CACHE_KEY, serialized, CACHE_TTL_SECONDS);
-      }
+      putChunkedCache_(cache, SEFARIA_TITLE_TOKENS_CACHE_KEY_, JSON.stringify(tokens), SEFARIA_TITLES_CACHE_TTL_SECONDS_);
     } catch (error) {
       // A cache write failure is not worth surfacing.
     }
   }
-
-  return titles;
-}
-
-function returnTitles() {
-    let url = 'https://www.sefaria.org/api/index/titles/';
-    let response = UrlFetchApp.fetch(url);
-    let json = response.getContentText();
-    let data = JSON.parse(json);
-    let titleArray = data["books"];
-    return titleArray;
+  return tokens;
 }

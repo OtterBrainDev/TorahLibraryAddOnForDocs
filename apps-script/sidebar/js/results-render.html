@@ -390,7 +390,7 @@ function renderResultGroup(selector, items, groupName) {
       // topics (every sheet is in English and Hebrew alike).
       var metaParts = appMode === 'voices'
         ? [item.owner ? 'By ' + item.owner : '', (Array.isArray(item.topics) ? item.topics : []).filter(function (t) { return typeof t === 'string'; }).slice(0, 3).join(', ')]
-        : [cluster, describeResultLanguages(item)];
+        : [item.pathLabel || cluster, describeResultLanguages(item)];
       var metaLine = "<div class='result-meta'>" + metaParts.filter(Boolean).map(function (part) {
         return "<span>" + escapeHTML(part) + "</span>";
       }).join("<span> • </span>") + "</div>";
@@ -399,7 +399,6 @@ function renderResultGroup(selector, items, groupName) {
       // so they are rendered rather than escaped — after the same strip the
       // preview uses.
       var snippet = item.snippet ? "<div class='result-snippet'>" + sanitizeSourceHtml(item.snippet) + "</div>" : subtitle;
-      var titleText = (appMode === 'voices') ? (item.label || item.ref) : (groupName === 'Search results' && item.ref ? item.ref : (item.label || item.ref));
       var sefariaBtn = appMode !== 'voices' ? "<button type='button' class='result-sefaria-btn' data-ref='" + escapeHTML(item.ref) + "' aria-label='Open on Sefaria' title='Open on Sefaria'><span class='open-sefaria-icon' aria-hidden='true'></span></button>" : '';
       $list.append("<li class='result-item result-row " + accentClass + " " + selectedClass + "' data-key='" + escapeHTML(item.key) + "' data-ref='" + escapeHTML(item.ref) + "' role='button' tabindex='0' aria-pressed='" + (item.key === selectedResultKey ? 'true' : 'false') + "'><div class='result-row-main'><button type='button' class='result-pin-button" + (isPinnedRef(item.ref) ? " is-pinned" : "") + "' data-ref='" + escapeHTML(item.ref) + "' data-label='" + escapeHTML(item.label || item.ref) + "' aria-label='" + (isPinnedRef(item.ref) ? "Unpin result" : "Pin result") + "' title='" + (isPinnedRef(item.ref) ? "Unpin result" : "Pin result") + "'>📌</button><div class='result-title'>" + escapeHTML(item.label || item.ref) + "</div>" + sefariaBtn + "</div>" + metaLine + snippet + "</li>");
     });
@@ -494,6 +493,9 @@ function syncRestoreCorpusButton() {
 
 
 function renderResults() {
+  // Redrawing the rows drops the arrow-key highlight (is-nav-target), so the
+  // target goes with it: Enter must never open a row that isn't marked.
+  keyboardResultIndex = -1;
   renderResultGroup('.library-results', queryState.libraryMatches, 'Library matches');
   renderResultGroup('.search-results', queryState.searchResults, 'Search results');
 
@@ -630,12 +632,32 @@ function sortSearchItems(items, sortMode) {
   return out;
 }
 
+// What is known about a row and the translation-language filter:
+//   'match'   — a translation in one of `languages` is known to have text
+//               there: a search hit in that edition (translationLanguages,
+//               from mergeSearchHitsByPassage) or the server's check
+//               (verifiedTranslationLanguages);
+//   'absent'  — the server checked and found none (translationLanguagesChecked);
+//   'unknown' — nobody has looked, or the check could not be answered.
+// With no language selected every row matches unless it says it has no
+// translation at all. Pure: reads only its arguments.
+function resultTranslationLanguageState(item, languages) {
+  if (!item) return 'absent';
+  var selected = (Array.isArray(languages) ? languages : []).map(function (lang) {
+    return String(lang || '').toLowerCase();
+  }).filter(Boolean);
+  if (!selected.length) return item.hasTranslation !== false ? 'match' : 'absent';
+  var known = (Array.isArray(item.translationLanguages) ? item.translationLanguages : [])
+    .concat(Array.isArray(item.verifiedTranslationLanguages) ? item.verifiedTranslationLanguages : []);
+  if (selected.some(function (lang) { return known.indexOf(lang) >= 0; })) return 'match';
+  return item.translationLanguagesChecked === true ? 'absent' : 'unknown';
+}
+
+// The filter hides only what is known to be absent. An unverified row is
+// unknown, not absent — the rule the version list follows — so it stays
+// listed while (and if) its check is unanswered.
 function itemMatchesTranslationLanguages(item, languages) {
-  if (!item) return false;
-  var selected = Array.isArray(languages) ? languages.filter(Boolean) : [];
-  if (!selected.length) return item.hasTranslation !== false;
-  var available = Array.isArray(item.verifiedTranslationLanguages) ? item.verifiedTranslationLanguages : [];
-  return selected.some(function (lang) { return available.indexOf(String(lang || '').toLowerCase()) >= 0; });
+  return resultTranslationLanguageState(item, languages) !== 'absent';
 }
 
 function dedupeResultItems(items) {
@@ -694,24 +716,100 @@ function formatRefForResult(ref) {
   return { label: chunks[0], subtitle: chunks.slice(1).join(' › ') };
 }
 
+// The language of the one edition a search hit matched, as a
+// TRANSLATION_LANGUAGE_CATALOG code ('en', 'fr', ...), or '' when the hit
+// doesn't say. Sefaria's `lang` has only two values ('he', and 'en' for every
+// other language: a French edition is lang "en"), so the edition's
+// `[xx]` title suffix and its languageFamilyName are read first. Pure.
+function searchHitLanguageCode(source) {
+  source = source || {};
+  var suffix = String(source.version || '').match(/\[([a-z]{2,3})\]\s*$/i);
+  if (suffix) return suffix[1].toLowerCase();
+  var family = String(source.languageFamilyName || '').trim().toLowerCase();
+  if (family) {
+    var catalog = typeof TRANSLATION_LANGUAGE_CATALOG !== 'undefined' ? TRANSLATION_LANGUAGE_CATALOG : [];
+    for (var i = 0; i < catalog.length; i++) {
+      var names = String(catalog[i].label || '').toLowerCase().split(/[()]/).map(function (name) { return name.trim(); });
+      if (catalog[i].code === family || names.indexOf(family) >= 0) return catalog[i].code;
+    }
+    return family;
+  }
+  return String(source.lang || '').trim().toLowerCase() === 'he' ? 'he' : '';
+}
+
+// One search hit as a result row. The row is titled with the passage (its
+// ref: "Genesis 1:3"), and the path above the book ("Tanakh › Torah") is its
+// secondary text; the title used to be the path's last part, the book, so
+// the row never said which passage it was.
 function buildResultFromSource(source, fallbackRef, keyPrefix, index, snippet, typeLabel) {
+  source = source || {};
   var ref = source.ref || fallbackRef || '';
   var display = formatRefForResult(ref);
   var sourcePath = Array.isArray(source.path) ? source.path.filter(Boolean) : (typeof source.path === 'string' ? source.path.split('/').map(function (part) { return part.trim(); }).filter(Boolean) : []);
-  var breadcrumb = sourcePath.length > 1 ? sourcePath.slice(0, -1).join(' › ') : (display.subtitle || source.heRef || '');
-  var availableLangs = Array.isArray(source && source.availableLangs) ? source.availableLangs.map(function (lang) { return String(lang || '').toLowerCase(); }).filter(Boolean) : (Array.isArray(source && source.versions) ? source.versions.map(function (version) { return String((version && version.language) || '').toLowerCase(); }).filter(Boolean) : []);
+  var pathLabel = sourcePath.length > 1 ? sourcePath.slice(0, -1).join(' › ') : '';
+  var breadcrumb = pathLabel || display.subtitle || source.heRef || '';
+  var availableLangs = Array.isArray(source.availableLangs) ? source.availableLangs.map(function (lang) { return String(lang || '').toLowerCase(); }).filter(Boolean) : (Array.isArray(source.versions) ? source.versions.map(function (version) { return String((version && version.language) || '').toLowerCase(); }).filter(Boolean) : []);
+  // A real hit carries neither list: it is one edition, with its own language.
+  var hitLanguage = searchHitLanguageCode(source);
+  if (hitLanguage && availableLangs.indexOf(hitLanguage) < 0) availableLangs.push(hitLanguage);
   var clusterLabel = source.primary_category || (Array.isArray(source.categories) ? source.categories[0] : '') || typeLabel;
 
   return {
     key: keyPrefix + "-" + index + "-" + (ref || index),
     ref: ref,
-    label: sourcePath[sourcePath.length - 1] || display.label || ref || 'Result',
+    label: ref || sourcePath[sourcePath.length - 1] || 'Result',
     subtitle: breadcrumb,
+    pathLabel: pathLabel,
     snippet: snippet,
     typeLabel: typeLabel,
     clusterLabel: clusterLabel,
     availableLangs: availableLangs,
-    hasTranslation: source && (Array.isArray(source.availableLangs) ? source.availableLangs.length > 0 : (Array.isArray(source.versions) ? source.versions.some(function (version) { return version && String(version.language || '').trim(); }) : true))
+    // Languages a translation is known to have text in at this passage: this
+    // hit's, when its edition is not the source text.
+    translationLanguages: hitLanguage && source.isPrimary === false ? [hitLanguage] : [],
+    hasTranslation: Array.isArray(source.availableLangs) ? source.availableLangs.length > 0 : (Array.isArray(source.versions) ? source.versions.some(function (version) { return version && String(version.language || '').trim(); }) : true)
   };
+}
+
+// Sefaria's search answers with one hit per edition, not per passage: "let
+// there be light" begins with a dozen hits for Genesis 1:3, one for each
+// English edition. This merges every hit for a passage into one row, in the
+// order the passages first appear, so a cap applied afterwards counts
+// passages. A row is its first (best ranked) hit's, plus what the others add:
+//   availableLangs       every language an edition matched in;
+//   translationLanguages those of editions that are not the source text;
+//   editions             [{ versionTitle, language, isPrimary }], one per hit.
+// typeLabel is 'Library path' for a hit filed under a path of more than one
+// part (every hit Sefaria sends today) and 'Content hit' otherwise.
+// Pure: takes the hits (Elasticsearch's, each with _source and highlight) and
+// returns rows; no DOM, no page state.
+function mergeSearchHitsByPassage(hits) {
+  var rows = [];
+  var byRef = {};
+  (Array.isArray(hits) ? hits : []).forEach(function (hit, index) {
+    var source = (hit && hit._source) ? hit._source : {};
+    var refKey = String(source.ref || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    if (!refKey) return;
+    var highlight = hit && hit.highlight && hit.highlight.naive_lemmatizer;
+    var snippet = highlight && highlight[0] ? highlight[0] : '';
+    var language = searchHitLanguageCode(source);
+    var edition = { versionTitle: String(source.version || ''), language: language, isPrimary: source.isPrimary === true };
+    var row = byRef[refKey];
+    if (!row) {
+      var pathDepth = Array.isArray(source.path) ? source.path.filter(Boolean).length : (typeof source.path === 'string' ? source.path.split('/').filter(Boolean).length : 0);
+      row = pathDepth > 1
+        ? buildResultFromSource(source, source.ref, 'library-search', index, snippet, 'Library path')
+        : buildResultFromSource(source, source.ref, 'search', index, snippet, 'Content hit');
+      row.editions = [edition];
+      byRef[refKey] = row;
+      rows.push(row);
+      return;
+    }
+    row.editions.push(edition);
+    if (!row.snippet && snippet) row.snippet = snippet;
+    if (language && row.availableLangs.indexOf(language) < 0) row.availableLangs.push(language);
+    if (language && source.isPrimary === false && row.translationLanguages.indexOf(language) < 0) row.translationLanguages.push(language);
+  });
+  return rows;
 }
 </script>

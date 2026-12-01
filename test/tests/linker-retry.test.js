@@ -471,7 +471,7 @@ for (const scanMode of ['full', 'candidates']) {
       });
       ctx.selectionTextHash_ = (text) => text;
       ctx.getPreferences = () => ({ linker_scan_mode: scanMode });
-      ctx.getSefariaTitlesCached_ = () => ['Genesis', 'בראשית'];
+      ctx.getLinkerTitleTokensCached_ = () => ['genesis', 'בראשית'];
       const selectedStart = scopeKind === 'bilingual selection' ? linkedStart : docText.indexOf(english, linkedEnd);
       const scope = scopeKind === 'whole document' ? undefined : {
         selected: true, ranges: [{ start: selectedStart, end: docText.length }], bodyHash: docText,

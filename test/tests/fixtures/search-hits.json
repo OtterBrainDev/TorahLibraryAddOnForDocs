@@ -1,0 +1,1510 @@
+{
+ "_note": "Sefaria search-wrapper/es8 answers captured 2026-12-01 with the add-on's own payload (size 50, pagerank sort), shortened: each hit keeps the fields the sidebar reads and the start of its first highlight. english is the whole answer to \"let there be light\"; hebrew the first 12 hits for \"יהי אור\"; french the whole answer to \"que la lumière soit\".",
+ "english": [
+  {
+   "_id": "Genesis 1:3 (Metsudah Chumash, Metsudah Publications, 2009 [with Onkelos translation] [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Metsudah Chumash, Metsudah Publications, 2009 [with Onkelos translation]",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Elohim said, <b>Let</b> <b>there</b> <b>be</b> <b>light</b>. and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Jewish English Torah [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Jewish English Torah",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "God said, \"<b>Let</b> <b>there</b> <b>be</b> <b>light</b>,\" and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Tanakh: The Holy Scriptures, published by JPS [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Tanakh: The Holy Scriptures, published by JPS",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "God said, “<b>Let</b> <b>there</b> <b>be</b> <b>light</b>”; and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Metsudah Chumash, Metsudah Publications, 2009 [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Metsudah Chumash, Metsudah Publications, 2009",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Elohim said, <b>Let</b> <b>there</b> <b>be</b> <b>light</b>. and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (The Five Books of Moses, by Everett Fox. New York, Schocken Books, 1995 [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "The Five Books of Moses, by Everett Fox. New York, Schocken Books, 1995",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>! And <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (THE JPS TANAKH: Gender-Sensitive Edition [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "THE JPS TANAKH: Gender-Sensitive Edition",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "God said, “<b>Let</b> <b>there</b> <b>be</b> <b>light</b>”; and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (The Contemporary Torah, Jewish Publication Society, 2006 [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "The Contemporary Torah, Jewish Publication Society, 2006",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "God said, “<b>Let</b> <b>there</b> <b>be</b> <b>light</b>”; and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (The Holy Scriptures: A New Translation (JPS 1917) [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "The Holy Scriptures: A New Translation (JPS 1917)",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "And God said: ‘<b>Let</b> <b>there</b> <b>be</b> <b>light</b>.’ And <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (The Koren Jerusalem Bible [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "The Koren Jerusalem Bible",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "And God said, <b>Let</b> <b>there</b> <b>be</b> <b>light</b>: and <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Modernized Tanakh - Based on JPS 1917, Edited by Adam Cohn [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Modernized Tanakh - Based on JPS 1917, Edited by Adam Cohn",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "And God said: ‘<b>Let</b> <b>there</b> <b>be</b> <b>light</b>.’ And <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (The Rashi chumash by Rabbi Shraga Silverstein [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "The Rashi chumash by Rabbi Shraga Silverstein",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "And G-d said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>! And <b>there</b> was <b>light</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (The Kehot Chumash; Chabad House Publications, Los Angeles [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "The Kehot Chumash; Chabad House Publications, Los Angeles",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "God said, “<b>Let</b> <b>there</b> <b>be</b> <b>light</b>,” and <b>there</b> was <b>light</b>. This primeval <b>light</b> did not emanate from any specific heav"
+    ]
+   }
+  },
+  {
+   "_id": "Rashi on Genesis 1:1:2 (Rashi Chumash, Metsudah Publications, 2009 [en])",
+   "_source": {
+    "ref": "Rashi on Genesis 1:1:2",
+    "heRef": "רש\"י על בראשית א׳:א׳:ב׳",
+    "version": "Rashi Chumash, Metsudah Publications, 2009",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Rashi",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Rashi/Torah/Rashi on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "This verse insists that it <b>be</b> expounded as was done by our Rabbis."
+    ]
+   }
+  },
+  {
+   "_id": "Rashi on Genesis 1:1:2 (Pentateuch with Rashi's commentary by M. Rosenbaum and A.M. Silbermann, 1929-1934 [en])",
+   "_source": {
+    "ref": "Rashi on Genesis 1:1:2",
+    "heRef": "רש\"י על בראשית א׳:א׳:ב׳",
+    "version": "Pentateuch with Rashi's commentary by M. Rosenbaum and A.M. Silbermann, 1929-1934",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Rashi",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Rashi/Torah/Rashi on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "If, however, you wish to explain it in its plain sense, explain it thus: At the beginning of the Creation of heaven and earth when the earth was without form an"
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:1:3 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:1:3",
+    "heRef": "רמב\"ן על בראשית א׳:א׳:ג׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "you are coming to explain it according to its simple meaning, explain it thus: At the beginning of the creation of the heavens and the earth and the earth was c"
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:1:3 (Commentary on the Torah by Ramban (Nachmanides). Translated and annotated by Charles B. Chavel. New York, Shilo Pub. House, 1971-1976 [en])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:1:3",
+    "heRef": "רמב\"ן על בראשית א׳:א׳:ג׳",
+    "version": "Commentary on the Torah by Ramban (Nachmanides). Translated and annotated by Charles B. Chavel. New York, Shilo Pub. House, 1971-1976",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "was darkness, the Holy One, blessed <b>be</b> He, said, <b>Let</b> <b>there</b> <b>be</b> <b>light</b> .”"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 2:5 (Rabbi Mike Feuer, Jerusalem Anthology [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 2:5",
+    "heRef": "בראשית רבה ב׳:ה׳",
+    "version": "Rabbi Mike Feuer, Jerusalem Anthology",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "This is what is written “For the Lord knows the way of the righteous…” “Now the earth was astonishingly empty…” these are the actions of the wicked, “And God sa"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 2:5 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 2:5",
+    "heRef": "בראשית רבה ב׳:ה׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "“God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>” – these are the actions of the righteous. But I do not know which He desires, whether it is the actio"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:5 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:5",
+    "heRef": "בראשית רבה ג׳:ה׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Said Rabbi Simon: <b>Light</b> is written five times here, this corresponds to the five books of Torah."
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:5 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:5",
+    "heRef": "בראשית רבה ג׳:ה׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Rabbi Simon said: <b>Light</b> is mentioned five times here, corresponding to the five books of the Torah."
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 1:6 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 1:6",
+    "heRef": "בראשית רבה א׳:ו׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "“He reveals the deep” – this is Gehenna, as it is stated: “He does not know that the ghosts are <b>there</b>; [her guests are in the depths of the netherworld]”"
+    ]
+   }
+  },
+  {
+   "_id": "Chagigah 12a:6 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Chagigah 12a:6",
+    "heRef": "חגיגה י״ב א:ו׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Talmud",
+     "Bavli",
+     "Seder Moed"
+    ],
+    "path": "Talmud/Bavli/Seder Moed/Chagigah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "<b>Light</b> and darkness, darkness as it is written, \"and darkness was upon the face of the deep,\" <b>light</b> as it is written, \"And God said, <b>Let</b> <b>"
+    ]
+   }
+  },
+  {
+   "_id": "Chagigah 12a:6 (William Davidson Edition - English [en])",
+   "_source": {
+    "ref": "Chagigah 12a:6",
+    "heRef": "חגיגה י״ב א:ו׳",
+    "version": "William Davidson Edition - English",
+    "lang": "en",
+    "categories": [
+     "Talmud",
+     "Bavli",
+     "Seder Moed"
+    ],
+    "path": "Talmud/Bavli/Seder Moed/Chagigah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "<b>Light</b> and darkness; darkness, as it is written: “And darkness was upon the face of the deep” ; <b>light</b>, as it is written: “And God said: <b>Let</b> "
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:1 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:1",
+    "heRef": "בראשית רבה ג׳:א׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "“God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>, and <b>there</b> was <b>light</b>” . “God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>” – Rab"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:1 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:1",
+    "heRef": "בראשית רבה ג׳:א׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "AND GOD SAID: <b>LET</b> <b>THERE</b> <b>BE</b> <b>LIGHT</b>. Rabbi Isaac opened with: The opening of Thy words giveth <b>light</b>; it giveth understanding unt"
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Introduction 1:2 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Zohar, Introduction 1:2",
+    "heRef": "ספר הזהר, הקדמה א׳:ב׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "From the second to the third mention of the name Elohim [in the Torah], <b>there</b> are five words."
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Toldot 19:182 (The Zohar; London, Soncino Press, 1933 [en])",
+   "_source": {
+    "ref": "Zohar, Toldot 19:182",
+    "heRef": "ספר הזהר, תולדות י״ט:קפ״ב",
+    "version": "The Zohar; London, Soncino Press, 1933",
+    "lang": "en",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "“And the law of kindness is on her tongue”, i.e. in her subsequent utterances, as it is written: “And God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>, "
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:4:1 (Commentary on the Torah by Ramban (Nachmanides). Translated and annotated by Charles B. Chavel. New York, Shilo Pub. House, 1971-1976 [en])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:4:1",
+    "heRef": "רמב\"ן על בראשית א׳:ד׳:א׳",
+    "version": "Commentary on the Torah by Ramban (Nachmanides). Translated and annotated by Charles B. Chavel. New York, Shilo Pub. House, 1971-1976",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "But the words of both Rashi and Ibn Ezra are incorrect for if they were, it would appear that <b>there</b> was on the part of G-d a change of mind and new couns"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:8 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:8",
+    "heRef": "בראשית רבה ג׳:ח׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "\"And God said, <b>let</b> <b>there</b> <b>be</b> <b>light</b>\", these are the deeds of the righteous. \"And God separated between the <b>light</b> and the dark\","
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:4:1 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:4:1",
+    "heRef": "רמב\"ן על בראשית א׳:ד׳:א׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "And the words of both of them are not correct - since; if so, it would appear to <b>be</b> a matter of new deliberation and counsel, that after God's having sai"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:8 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:8",
+    "heRef": "בראשית רבה ג׳:ח׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "“God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>” – these are the actions of the righteous. “God distinguished between the <b>light</b> and the darknes"
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Toldot 19:181 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Zohar, Toldot 19:181",
+    "heRef": "ספר הזהר, תולדות י״ט:קפ״א",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Of the verse, \"And on her tongue is a Torah of steadfast love ,\" the Torah later reads, \"And Elohim said, <b>Let</b> <b>there</b> <b>be</b> <b>light</b>, and <b"
+    ]
+   }
+  },
+  {
+   "_id": "Tamid 32a:4 (William Davidson Edition - English [en])",
+   "_source": {
+    "ref": "Tamid 32a:4",
+    "heRef": "תמיד ל״ב א:ד׳",
+    "version": "William Davidson Edition - English",
+    "lang": "en",
+    "categories": [
+     "Talmud",
+     "Bavli",
+     "Seder Kodashim"
+    ],
+    "path": "Talmud/Bavli/Seder Kodashim/Tamid",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "He said to them: Was the <b>light</b> created first, or was the darkness created first? They said to him: This matter has no solution, as the verses do not indi"
+    ]
+   }
+  },
+  {
+   "_id": "Pirkei DeRabbi Eliezer 3:12 (Pirke de Rabbi Eliezer, trans. and annotated by Rabbi Gerald Friedlander, London, 1916 [en])",
+   "_source": {
+    "ref": "Pirkei DeRabbi Eliezer 3:12",
+    "heRef": "פרקי דרבי אליעזר ג׳:י״ב",
+    "version": "Pirke de Rabbi Eliezer, trans. and annotated by Rabbi Gerald Friedlander, London, 1916",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah"
+    ],
+    "path": "Midrash/Aggadah/Pirkei DeRabbi Eliezer",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "<b>There</b> is the abode of the destroying spirits, earthquakes, winds, demons, lightnings and thunders; thence evil issues forth into the world, as it is said"
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:3:1 (Commentary on the Torah by Ramban (Nachmanides). Translated and annotated by Charles B. Chavel. New York, Shilo Pub. House, 1971-1976 [en])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:3:1",
+    "heRef": "רמב\"ן על בראשית א׳:ג׳:א׳",
+    "version": "Commentary on the Torah by Ramban (Nachmanides). Translated and annotated by Charles B. Chavel. New York, Shilo Pub. House, 1971-1976",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "AND G-D SAID, ‘<b>LET</b> <b>THERE</b> <b>BE</b> <b>LIGHT</b>.’ The word “saying” here indicates Will, as in the verse, What dost thy soul say, that I should do"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 2:3 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 2:3",
+    "heRef": "בראשית רבה ב׳:ג׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "The Holy One, blessed <b>be</b> He, said: \"how long shall the universe accustom itself to deep darkness? <b>Let</b> the <b>light</b> come!\": \"And Hashem said <b"
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:3:1 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:3:1",
+    "heRef": "רמב\"ן על בראשית א׳:ג׳:א׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "And God said, \"<b>let</b> <b>there</b> <b>be</b> <b>light</b>:\" The word, saying, here is to indicate will; in the same way as \"What does your soul say, and I w"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 17:1 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 17:1",
+    "heRef": "בראשית רבה י״ז:א׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "\"And the Lord God said, 'It is not good for man to <b>be</b> alone' ."
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 2:3 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 2:3",
+    "heRef": "בראשית רבה ב׳:ג׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "The Holy One blessed <b>be</b> He said: ‘Until when will the world conduct itself in darkness? <b>Let</b> some <b>light</b> come.’ “God said: <b>Let</b> <b>ther"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 17:1 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 17:1",
+    "heRef": "בראשית רבה י״ז:א׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "“The Lord God said: It is not good that the man should <b>be</b> alone; I will make a helper for him alongside him” ."
+    ]
+   }
+  },
+  {
+   "_id": "Shemot Rabbah 34:2 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Shemot Rabbah 34:2",
+    "heRef": "שמות רבה ל״ד:ב׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Shemot Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Just as <b>light</b> came before all the deeds of Creation, as it is written \"And E-lohim said '<b>let</b> <b>there</b> <b>be</b> <b>light</b>' so too regarding"
+    ]
+   }
+  },
+  {
+   "_id": "Shemot Rabbah 34:2 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Shemot Rabbah 34:2",
+    "heRef": "שמות רבה ל״ד:ב׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Shemot Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Just as <b>light</b> preceded all the acts of Creation, as it is written: “God said: <b>Let</b> <b>there</b> <b>be</b> <b>light</b>” , in the Tabernacle as well"
+    ]
+   }
+  },
+  {
+   "_id": "Midrash Tanchuma, Pekudei 2:3 (Midrash Tanhuma-Yelammedenu, trans. Samuel A. Berman [en])",
+   "_source": {
+    "ref": "Midrash Tanchuma, Pekudei 2:3",
+    "heRef": "מדרש תנחומא, פקודי ב׳:ג׳",
+    "version": "Midrash Tanhuma-Yelammedenu, trans. Samuel A. Berman",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Tanchuma",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "About the second day of creation it states: <b>Let</b> <b>there</b> <b>be</b> a firmament and divide between them, and <b>let</b> it divide the waters from the "
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:3 (The Sefaria Midrash Rabbah, 2022 [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:3",
+    "heRef": "בראשית רבה ג׳:ג׳",
+    "version": "The Sefaria Midrash Rabbah, 2022",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Rabbi Shimon bar Yoḥai began: “<b>There</b> is joy for a man in the pronouncement of his mouth, and how good is a word at its time” ."
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 3:3 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Bereshit Rabbah 3:3",
+    "heRef": "בראשית רבה ג׳:ג׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "\"A man has joy\", this is the Holy One, blessed <b>be</b> He, as it is said: \"Hashem is a man of war, Hashem is his name \"."
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Terumah 61:639 (The Zohar; London, Soncino Press, 1933 [en])",
+   "_source": {
+    "ref": "Zohar, Terumah 61:639",
+    "heRef": "ספר הזהר, תרומה ס״א:תרל״ט",
+    "version": "The Zohar; London, Soncino Press, 1933",
+    "lang": "en",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "In the Torah it is written: “<b>Let</b> <b>there</b> <b>be</b> <b>light</b>”; He looked at these words and created <b>light</b>; and in this manner was the whol"
+    ]
+   }
+  },
+  {
+   "_id": "Da'at Zekenim on Genesis 1:3:1 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Da'at Zekenim on Genesis 1:3:1",
+    "heRef": "דעת זקנים על בראשית א׳:ג׳:א׳",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Da'at Zekenim",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Da'at Zekenim/Torah/Da'at Zekenim on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "\"<b>let</b> <b>there</b> <b>be</b> <b>light</b>\" and <b>there</b> was <b>light</b>: And that which [the Torah] did not write, \"and it was so,\" as with the other"
+    ]
+   }
+  },
+  {
+   "_id": "Da'at Zekenim on Genesis 1:3:1 (Daat Zekenim translated by Rb. Eliyahu Munk [en])",
+   "_source": {
+    "ref": "Da'at Zekenim on Genesis 1:3:1",
+    "heRef": "דעת זקנים על בראשית א׳:ג׳:א׳",
+    "version": "Daat Zekenim translated by Rb. Eliyahu Munk",
+    "lang": "en",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Da'at Zekenim",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Da'at Zekenim/Torah/Da'at Zekenim on Genesis",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "יהי אור,ויהי אור, “<b>let</b> <b>there</b> <b>be</b> <b>light</b>, and <b>there</b> was <b>light</b>.”"
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Introduction 22:198 (The Zohar; London, Soncino Press, 1933 [en])",
+   "_source": {
+    "ref": "Zohar, Introduction 22:198",
+    "heRef": "ספר הזהר, הקדמה כ״ב:קצ״ח",
+    "version": "The Zohar; London, Soncino Press, 1933",
+    "lang": "en",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "This is implied in the command: “walk before me, and <b>be</b> thou wholehearted” , to wit, in love."
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Introduction 22:198 (Sefaria Community Translation [en])",
+   "_source": {
+    "ref": "Zohar, Introduction 22:198",
+    "heRef": "ספר הזהר, הקדמה כ״ב:קצ״ח",
+    "version": "Sefaria Community Translation",
+    "lang": "en",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "english",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "It is great love, as it is written, \"walk before Me and <b>be</b> perfect\" . Meaning, to <b>be</b> whole with love. Thus it is written, \"And Elohim said, <b>Let"
+    ]
+   }
+  }
+ ],
+ "hebrew": [
+  {
+   "_id": "Genesis 1:3 (Miqra according to the Masorah [he])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Miqra according to the Masorah",
+    "lang": "he",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "וַיֹּאמֶר אֱלֹהִים <b>יְהִי</b> <b>אוֹר</b> וַיְהִי־<b>אוֹר</b>׃"
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Tanach with Ta'amei Hamikra [he])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Tanach with Ta'amei Hamikra",
+    "lang": "he",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "וַיֹּאמֶר אֱלֹהִים <b>יְהִי</b> <b>אוֹר</b> וַיְהִי־<b>אוֹר</b>׃"
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Tanach with Nikkud [he])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Tanach with Nikkud",
+    "lang": "he",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "וַיֹּאמֶר אֱלֹהִים <b>יְהִי</b> <b>אוֹר</b> וַיְהִי־<b>אוֹר</b>׃"
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (Tanach with Text Only [he])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Tanach with Text Only",
+    "lang": "he",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "ויאמר אלהים <b>יהי</b> <b>אור</b> ויהי <b>אור</b>"
+    ]
+   }
+  },
+  {
+   "_id": "Rashi on Genesis 1:1:2 (Pentateuch with Rashi's commentary by M. Rosenbaum and A.M. Silbermann, 1929-1934 [he])",
+   "_source": {
+    "ref": "Rashi on Genesis 1:1:2",
+    "heRef": "רש\"י על בראשית א׳:א׳:ב׳",
+    "version": "Pentateuch with Rashi's commentary by M. Rosenbaum and A.M. Silbermann, 1929-1934",
+    "lang": "he",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Rashi",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Rashi/Torah/Rashi on Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "יִשְׂרָאֵל שֶׁנִקְרְאוּ רֵאשִׁית תְּבוּאָתוֹ ; וְאִם בָּאתָ לְפָרְשׁוֹ כִּפְשׁוּטוֹ, כָּךְ פָּרְשֵׁהוּ בְּרֵאשִׁית בְּרִיאַת שָׁמַיִם וָאָרֶץ, וְהָאָרֶץ הָיְתָה"
+    ]
+   }
+  },
+  {
+   "_id": "Rashi on Genesis 1:1:2 (On Your Way [he])",
+   "_source": {
+    "ref": "Rashi on Genesis 1:1:2",
+    "heRef": "רש\"י על בראשית א׳:א׳:ב׳",
+    "version": "On Your Way",
+    "lang": "he",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Rashi",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Rashi/Torah/Rashi on Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "אומר אלא דרשני, כמו שדרשוהו רבותינו זכרונם לברכה בשביל התורה שנקראת ראשית דרכו, ובשביל ישראל שנקראו ראשית תבואתו ואם באת לפרשו כפשוטו כך פרשהו בראשית בריאת שמים"
+    ]
+   }
+  },
+  {
+   "_id": "Rashi on Genesis 1:1:2 (Rashi Chumash, Metsudah Publications, 2009 [he])",
+   "_source": {
+    "ref": "Rashi on Genesis 1:1:2",
+    "heRef": "רש\"י על בראשית א׳:א׳:ב׳",
+    "version": "Rashi Chumash, Metsudah Publications, 2009",
+    "lang": "he",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Rashi",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Rashi/Torah/Rashi on Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "ואם באת לפרשו כפשוטו כך פרשהו, בראשית בריאת שמים וארץ, והארץ היתה תוהו ובהו וחושך וגו', ויאמר אלהים <b>יהי</b> <b>אור</b>."
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:1:3 (On Your Way [he])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:1:3",
+    "heRef": "רמב\"ן על בראשית א׳:א׳:ג׳",
+    "version": "On Your Way",
+    "lang": "he",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "בְּרֵאשִׁית כתב רש\"י : ואם באת לפרשו כפשוטו כך פרשהו: בְּרֵאשִׁית בריית שמים וארץ, והארץ היתה תהו ובהו וחושך, ויאמר הקב\"ה <b>יהי</b> <b>אור</b>. אם כן, הכל נמשך"
+    ]
+   }
+  },
+  {
+   "_id": "Ramban on Genesis 1:1:3 (Vocalized Edition [he])",
+   "_source": {
+    "ref": "Ramban on Genesis 1:1:3",
+    "heRef": "רמב\"ן על בראשית א׳:א׳:ג׳",
+    "version": "Vocalized Edition",
+    "lang": "he",
+    "categories": [
+     "Tanakh Commentary",
+     "Rishonim on Tanakh",
+     "Ramban",
+     "Torah"
+    ],
+    "path": "Tanakh Commentary/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "בְּרֵאשִׁית כָּתַב רַשִׁ\"י : וְאִם בָּאתָ לְפָרְשׁוֹ כִּפְשׁוּטוֹ כָּךְ פָּרְשֵׁהוּ: בְּרֵאשִׁית בְּרִיַּת שָׁמַיִם וָאָרֶץ, וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ וְח"
+    ]
+   }
+  },
+  {
+   "_id": "Bereshit Rabbah 2:5 (Wikisource Bereshit Rabbah [he])",
+   "_source": {
+    "ref": "Bereshit Rabbah 2:5",
+    "heRef": "בראשית רבה ב׳:ה׳",
+    "version": "Wikisource Bereshit Rabbah",
+    "lang": "he",
+    "categories": [
+     "Midrash",
+     "Aggadah",
+     "Midrash Rabbah"
+    ],
+    "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "\"וְהָאָרֶץ הָיְתָה תֹהוּ וָבֹהוּ\" אלו מעשיהן של רשעים \"וַיֹּאמֶר אֱלֹהִים <b>יְהִי</b> <b>אוֹר</b>\" אלו מעשיהן של צדיקים אבל איני יודע באיזה מהם חפץ אם במעשה אל"
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Mishpatim 3:183 (Hebrew Translation [he])",
+   "_source": {
+    "ref": "Zohar, Mishpatim 3:183",
+    "heRef": "ספר הזהר, משפטים ג׳:קפ״ג",
+    "version": "Hebrew Translation",
+    "lang": "he",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "hebrew",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "וַיֹּאמֶר אֱלֹהִים <b>יְהִי</b> <b>אוֹר</b>, יָמִין <b>אוֹר</b>. שִׁמְעוֹן שְׂמֹאל <b>אוֹר</b>, בְּאוֹתוֹ סִיג שֶׁהַזָּהָב עִמּוֹ - שָׁם עָון. לֵוִי - חִבּוּר ש"
+    ]
+   }
+  },
+  {
+   "_id": "Zohar, Mishpatim 3:183 (Vocalized Zohar, Israel 2013 [he])",
+   "_source": {
+    "ref": "Zohar, Mishpatim 3:183",
+    "heRef": "ספר הזהר, משפטים ג׳:קפ״ג",
+    "version": "Vocalized Zohar, Israel 2013",
+    "lang": "he",
+    "categories": [
+     "Kabbalah",
+     "Zohar"
+    ],
+    "path": "Kabbalah/Zohar/Zohar",
+    "languageFamilyName": "hebrew",
+    "isPrimary": true
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "וַיֹּאמֶר אֱלהִים <b>יְהִי</b> <b>אוֹר</b>, יְמִינָא <b>אוֹר</b>. שִׁמְעוֹן שְׂמָאלָא <b>אוֹר</b> בְּהַהוּא סִיגָא דְּדַהֲבָא בַּהֲדֵיהּ שֵׁם עָוֹן. לֵוִ\"י: חִב"
+    ]
+   }
+  }
+ ],
+ "french": [
+  {
+   "_id": "Genesis 1:3 (Bible du Rabbinat 1899 [fr] [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Bible du Rabbinat 1899 [fr]",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Dieu dit: \"<b>Que</b> <b>la</b> <b>lumière</b> <b>soit</b>!\" Et <b>la</b> <b>lumière</b> fut."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (6664 [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "Traduction française sous la direction du Grand-Rabbin Zadoc Kahn [fr]",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Dieu dit: \"<b>Que</b> <b>la</b> <b>lumière</b> <b>soit</b>!\" Et <b>la</b> <b>lumière</b> fut."
+    ]
+   }
+  },
+  {
+   "_id": "Genesis 1:3 (La Bible, Traduction Nouvelle, Samuel Cahen, 1831 [fr] [en])",
+   "_source": {
+    "ref": "Genesis 1:3",
+    "heRef": "בראשית א׳:ג׳",
+    "version": "La Bible, Traduction Nouvelle, Samuel Cahen, 1831 [fr]",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Torah"
+    ],
+    "path": "Tanakh/Torah/Genesis",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Dieu dit: <b>que</b> <b>la</b> <b>lumière</b> <b>soit</b>, et <b>la</b> <b>lumière</b> fut;"
+    ]
+   }
+  },
+  {
+   "_id": "Isaiah 49:6 (La Bible, Traduction Nouvelle, Samuel Cahen, 1831 [fr] [en])",
+   "_source": {
+    "ref": "Isaiah 49:6",
+    "heRef": "ישעיהו מ״ט:ו׳",
+    "version": "La Bible, Traduction Nouvelle, Samuel Cahen, 1831 [fr]",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Prophets"
+    ],
+    "path": "Tanakh/Prophets/Isaiah",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Il dit: C’est trop peu <b>que</b> tu sois mon serviteur, pour relever les tribus de Jâcob, pour ramener les conservés d’Israel; je te fais devenir <b>la</b> <b>"
+    ]
+   }
+  },
+  {
+   "_id": "Psalms 139:11 (La Bible, Traduction Nouvelle, Samuel Cahen, 1831 [fr] [en])",
+   "_source": {
+    "ref": "Psalms 139:11",
+    "heRef": "תהילים קל״ט:י״א",
+    "version": "La Bible, Traduction Nouvelle, Samuel Cahen, 1831 [fr]",
+    "lang": "en",
+    "categories": [
+     "Tanakh",
+     "Writings"
+    ],
+    "path": "Tanakh/Writings/Psalms",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Lors même <b>que</b> je dirais: <b>Que</b> les ténèbres m’enveloppent, <b>que</b> <b>la</b> nuit <b>soit</b> une <b>lumière</b> autour de moi;"
+    ]
+   }
+  },
+  {
+   "_id": "Guide for the Perplexed, Part 1 73:35 (5205 [en])",
+   "_source": {
+    "ref": "Guide for the Perplexed, Part 1 73:35",
+    "heRef": "מורה נבוכים, חלק א' ע״ג:ל״ה",
+    "version": "Guide des égarés, trans. by Salomon Munk, Paris, 1856 [fr]",
+    "lang": "en",
+    "categories": [
+     "Jewish Thought",
+     "Rishonim"
+    ],
+    "path": "Jewish Thought/Rishonim/Guide for the Perplexed",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "Cependant une partie des Mo’tazales admettent <b>que</b> certaines privations de capacités ne sont point des choses positives; ils disent, au contraire, <b>que<"
+    ]
+   }
+  },
+  {
+   "_id": "Jerusalem Talmud Pesachim 1:1:17 (5505 [en])",
+   "_source": {
+    "ref": "Jerusalem Talmud Pesachim 1:1:17",
+    "heRef": "תלמוד ירושלמי פסחים א׳:א׳:י״ז",
+    "version": "Le Talmud de Jérusalem, traduit par Moise Schwab, 1878-1890 [fr]",
+    "lang": "en",
+    "categories": [
+     "Talmud",
+     "Yerushalmi",
+     "Seder Moed"
+    ],
+    "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Pesachim",
+    "languageFamilyName": "french",
+    "isPrimary": false
+   },
+   "highlight": {
+    "naive_lemmatizer": [
+     "On a enseigné <b>que</b> <b>la</b> seconde rangée comprend celle qui est immédiatement au-dessous."
+    ]
+   }
+  }
+ ]
+}

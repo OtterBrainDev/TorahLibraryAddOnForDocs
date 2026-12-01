@@ -60,6 +60,16 @@ function buildLinkerTitleIndex_(titles) {
 }
 
 /**
+ * The title catalogue reduced to what the pre-filter reads: each distinct
+ * first token buildLinkerTitleIndex_ would index. Building the index from
+ * these gives the same index as building it from the titles, so this short
+ * list can be cached in the catalogue's place (getLinkerTitleTokensCached_).
+ */
+function linkerTitleTokens_(titles) {
+  return Object.keys(buildLinkerTitleIndex_(titles));
+}
+
+/**
  * True if a line could plausibly contain a reference.
  */
 function lineLooksLikeReference_(line, titleIndex) {
@@ -116,7 +126,8 @@ function mergeLinkerRanges_(ranges) {
  * to translate offsets in that payload back to offsets in the document.
  *
  * @param {string} documentText  The full document body text.
- * @param {Array<string>} titles Known Sefaria titles (from returnTitles()).
+ * @param {Array<string>} titles Known Sefaria titles, or their first tokens
+ *        (linkerTitleTokens_): only a title's first token is read.
  * @returns {{payload: string, segments: Array<{docStart: number, payloadStart: number, length: number}>, scannedChars: number, totalChars: number}}
  */
 function buildLinkerScanPayload_(documentText, titles) {
