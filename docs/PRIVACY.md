@@ -210,7 +210,7 @@ listing.
 
 Questions about this policy, or about the add-on's data handling:
 [Sefaria's Help Center](https://help.sefaria.org/hc/en-us/sections/20235182393244). The add-on's source code is public at
-<https://github.com/TheMerkazDev/TorahLibraryAddOnForDocs>.
+<https://github.com/TheMerkazDev/SefariaForGoogleDocs2.0>.
 
 ---
 

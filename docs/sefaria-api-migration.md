@@ -5,18 +5,14 @@ its response handlers, followed by the authorized A–D fixes and launch review.
 project handoff; the regression log and live test checklist remain the
 records for bugs and release verification.
 
-**Current artifact:** branch `review/launch-defaults-help-20261124`, based on
-`fix/edition-commentary-notes-20261124` at `61805f8`, published as
-[PR #60](https://github.com/OtterBrainDev/TorahLibraryAddOnForDocs/pull/60)
-with the initial launch implementation at `8531fd1` and the sidebar/senior
-walkthrough follow-up recorded below. The API migration remains
-[draft PR #58](https://github.com/OtterBrainDev/TorahLibraryAddOnForDocs/pull/58);
-the follow-up is [draft PR #59](https://github.com/OtterBrainDev/TorahLibraryAddOnForDocs/pull/59),
-with implementation commit `3b7d3eb`. Release **2.0.0** is unchanged;
-the notes preference introduced schema **32**, and the launch defaults repair
-advances it to **33**. Nothing in this handoff
-establishes an Apps Script deployment, completed Google Docs testing, or a
-Marketplace release.
+**Status:** the Texts v3 migration, the commentary and notes follow-up and
+the launch review described here are all merged to `master`. Release
+**2.0.0** is unchanged; the notes preference introduced schema **32** and the
+launch defaults repair advanced it to **33** (later work has moved the schema
+again: `docs/VERSION.json` has the current number). The dated sections below
+are a record of what was checked on each date, and the test counts in them
+are the counts on that date. Nothing in this handoff establishes an Apps
+Script deployment, completed Google Docs testing, or a Marketplace release.
 
 ## Decision and endpoint scope
 
@@ -396,8 +392,8 @@ is implied. The current version remains **2.0.0 pending release**.
 - **993 offline tests passed, 0 failed, 0 skipped**, up from 977: eight
   defaults/reset/profile regressions, six v3/Display regressions and two
   image-description regressions. Required template snapshot regeneration
-  completed without a snapshot diff. Pre-clasp QC passed; optional clasp
-  status was unavailable because clasp is not installed here.
+  completed without a snapshot diff. Pre-clasp QC passed; its optional clasp
+  status step was not run.
 - **Two new live production-reader checks passed**, 4 HTTP requests,
   observed 2026-11-24 at 23:14 Mountain time. Both explicit en-only and
   he-only choices for the genuine Rashi shared-title edition retain both
@@ -410,15 +406,12 @@ is implied. The current version remains **2.0.0 pending release**.
   tutorial checks. Source review and local API calls do not establish a
   tested Apps Script deployment, a recording or a public release.
 
-Review [PR #60](https://github.com/OtterBrainDev/TorahLibraryAddOnForDocs/pull/60)
-after the v3 and A–D changes. Merge order is **#58 → #59 → #60**; test the resulting exact HEAD in
-Google Docs before creating a numbered release. The next section records the
+Test the exact HEAD in Google Docs before creating a numbered release. The next section records the
 subsequent implemented sidebar and senior engineering walkthrough.
 
 ## Sidebar and senior engineering walkthrough — 2026-11-24
 
-**Scope:** update the existing PR #60 with the accepted primary controls,
-then trace likely new-user, returning-user, teacher and multiple-translation
+**Scope:** apply the accepted primary controls, then trace likely new-user, returning-user, teacher and multiple-translation
 workflows. This pass builds on the 993-test launch review. No release number
 or preference schema changes: **2.0.0 pending release, schema 33**.
 
@@ -461,8 +454,8 @@ or preference schema changes: **2.0.0 pending release, schema 33**.
   beyond the 993-test launch review (16 insertion/edition/alignment, 11 session
   ordering/failure, 12 grouping/keyboard). The required entry-template
   snapshots were regenerated for Sidebar and Preferences.
-- Pre-clasp QC passed; the optional clasp-status check is unavailable because
-  clasp is not installed here. A local helper was renamed to satisfy the
+- Pre-clasp QC passed; its optional clasp-status step was not run. A local
+  helper was renamed to satisfy the
   include-graph duplicate-name gate; no runtime scope or behavior changed.
 - Independent integration review found no lost controls or changed values in
   grouping, and caught modifier-key/inert-status details that were corrected.
@@ -470,8 +463,7 @@ or preference schema changes: **2.0.0 pending release, schema 33**.
   Google Docs deployment or native browser layout.
 - A separate final review of chapter alignment, exact titles, output guards
   and filtered-versus-unavailable results found no blocking regression.
-- **Static visual rendering is blocked here:** the Chromium launcher exists
-  but its browser binary is absent. Narrow sidebar layout, actual Tab
+- **Static visual rendering was not checked.** Narrow sidebar layout, actual Tab
   traversal and assistive-technology announcements still need a real browser.
 - **Live Google Docs checks N/O/P and new Q remain NOT RUN.** Q covers the
   primary controls/groups, hidden settings, keyboard/modal behavior, session
@@ -486,59 +478,49 @@ or preference schema changes: **2.0.0 pending release, schema 33**.
   policy combination. Those are bounded usability enhancements, not evidence
   of an empty-document write after this fix.
 
-### Release-copy reconciliation — 2026-11-25
+### Later follow-ups — 2026-11-25
 
-Reopened PR #60 after the interrupted confirmation. Its engineering changes
-were already saved on GitHub at `646e818`; the PR recorded 1,032 passing tests
-and successful Actions on that implementation commit. The changelog, About
-→ New in 2.0, in-app Release Notes, README feature overview and draft upgrade
-notice now explain the same implemented workflows, including modifier-key
-selection, partial-edition gaps, separate Notes, grouped controls and session
-settings. The changelog keeps Unreleased separate until the pending 2.0.0
-release is consolidated; no release date or version was changed.
+Each of these is merged. None changed a preference key, and none has been
+verified in Google Docs; the live test checklist sections named are pending.
 
-### Developer and agent documentation reconciliation — 2026-11-25
-
-Confirmed that the changelog explicitly names Texts v3 and the developer
-walkthrough, architecture and mirrored AGENTS/CLAUDE rules already reflect
-the migration. Clarified the request-format and selector contracts,
-passage-scoped cache boundaries, no-v1-fallback rule and the separation
-between deterministic tests, opt-in live API checks and actual Docs tests.
-The release-copy follow-up at `63c08ad` passed GitHub Actions
-([run 45651545150](https://github.com/OtterBrainDev/TorahLibraryAddOnForDocs/actions/runs/45651545150)).
-This documentation pass does not change runtime code or release status.
-
-PRs #58–60 were merged; master at cc77a87 is the base of the selection/setup follow-up. The new branch changes selection-scoped linking, explicit Insert from Selection review, Gematriya selection extraction, 1.0 setup, optional tools, Help and restart choices. No deployment or release. Run the full suite and live checklist Q1–Q9 against the final PR head; confirm fuzzy fallback and selection placement in Docs before launch.
-No merge, Apps Script push, numbered version, Marketplace publication or
-tutorial recording was performed in this pass.
-
-PR [#62](https://github.com/OtterBrainDev/TorahLibraryAddOnForDocs/pull/62) is the new draft against master. Initial CI at cdfe562 reported 1,034 passed and four failures in test fixtures/expectations; repaired those to accommodate the new submenu, wizard label and safe template JSON. Full CI and live Docs checks must still be confirmed.
-
-### Preferences transfer follow-up — 2026-11-25
-
-PR #62 remains the review branch. The earlier corrected selection/setup head 8a76961 passed CI (run 45731731253). This follow-up keeps disabled optional tools consistent with menu visibility, preserves unrelated unsaved form edits through mode switches, moves Rename to a labeled pencil above Profiles, and replaces the Advanced settings-file tab with the Import/Export modal in both interfaces. Everything can target a named profile without activating it; shared settings are opt-in. Simple transfers current preferences; imports preserve interface mode. Original RPCs remain for compatibility. Updated release documentation, mirrored agent guides and live cases R1–R9. No new preference key or schema migration, deployment or release. Run CI on final branch head and test modal focus, actual menu rendering, transfer/download and profile isolation in Docs before merge.
-
-### Documentation reconciliation after merge — 2026-11-25
-
-PR #62 was merged at master 292c83d, tree daac346. Its last PR CI run 45732655190 reported 1,044 passing tests and three failures: stale active-import refresh expectation, old settings-file RPC tokens and removed Advanced selector. This follow-up updates those assertions to the implemented target-aware modal without changing runtime logic, and reconciles prior instructions in Help, release notes, the draft upgrade notice, developer architecture, onboarding/returning-user walkthroughs, live checklist and Marketplace review copy. The 1.0 preset retains attribution but disables automatic divine-name substitution; selection-aware actions and shared/profile boundaries are explicit. No publication or live test. Run full CI on the follow-up and verify Q/R in the actual Docs deployment.
-
-### Insertion control parity follow-up — 2026-11-25
-
-PR #63 is merged; master 56f8d0e is the base. User reported Notes missing from Preferences. Source inspection confirmed the field and adapter exist but the visible shared control was under Layout, unlike the sidebar's Text and notes grouping. Moved the existing Notes row to the top of shared composition markup, outside Source/Translation sections; sidebar regrouping still moves the same node. No storage or insertion behavior changed. Added expanded-host markup, form/default mapping, and keyboard regressions; updated Help, changelog, architecture, user guide, advanced tutorial, draft notice, and live checklist S1–S5. Actual Docs appearance and saved/session/profile transitions still need verification. No merge or deployment.
-
-### Repeated citation follow-up — 2026-11-25
-
-PR #64 merged at master 7f71f7d. User reports Link Texts with no selection only detects first repeated citation. Existing classifier already preserves returned positions; upstream Sefaria source (`sefaria/helper/linker/linker.py`, `_make_find_refs_response_inner`) deduplicates metadata, not result rows. Added conservative repeat recovery scoped to actual scan segments, one standalone Ref metadata lookup per missing distinct spelling (max 50 per scan), requires same canonical fully addressed unambiguous source, excludes existing spans and existing links. Same-span API rows combine candidate sets; distinct positions remain independent. Added regression tests and live checklist T1–T5. Actual API/Docs reproduction and verification remain pending. No preference change or deployment.
-
-
-### Bilingual citation follow-up — 2026-11-25
-
-PR #65's repeat recovery requires a detected spelling. A synthetic fixture
-with a Hebrew citation and three English `Genesis 1:1-2` headings confirmed
-that the live Find Refs API can select only the Hebrew model for a mixed
-body. The same fixture with explicit `lang: "en"` returned all three English
-citations. Mixed Hebrew/Latin payloads now enqueue both language models
-before polling. Both models receive only the already scoped payload, and
-their results retain the original offsets. Same-span results deduplicate
-and conflicting resolved targets remain reviewable. Google Docs checklist
-T6 is pending.
+- **Release copy and developer documentation.** The changelog, About → New
+  in 2.0, the in-app Release Notes, the README, the draft upgrade notice, the
+  developer walkthrough, `docs/architecture.md` and the mirrored
+  AGENTS/CLAUDE rules describe the same implemented workflows: Texts v3
+  request format and selector contracts, passage-scoped caches, no v1
+  fallback, and the separation between deterministic tests, opt-in live API
+  checks and actual Docs tests.
+- **Selection and setup (checklist Q).** Selection-scoped linking, an
+  explicit review for Insert Source from Selection, Gematriya Count on the
+  selection, the 1.0 setup preset, optional tools, Help and the setup
+  wizard's restart choices. Confirm the fuzzy fallback and selection
+  placement in Docs before launch.
+- **Preferences transfer (checklist R).** Disabled optional tools stay
+  consistent with menu visibility; unrelated unsaved form edits survive a
+  mode switch; Rename is a labelled pencil above Profiles; the Advanced
+  settings-file tab is replaced by the Import/Export modal in both
+  interfaces. Everything can target a named profile without activating it,
+  and shared settings are opt-in. The original RPCs remain for already-open
+  clients. The 1.0 preset keeps attribution and turns off automatic
+  divine-name substitution.
+- **Insertion control parity (checklist S).** Notes was reported missing
+  from Preferences: the field existed, but its control sat under Layout,
+  unlike the sidebar's Text and notes group. The Notes row now leads the
+  shared composition markup, outside the Source and Translation sections; the
+  sidebar's regrouping still moves the same node. No storage or insertion
+  behavior changed.
+- **Repeated citations (checklist T1–T5).** Link Texts with no selection
+  linked only the first of a repeated citation. Sefaria's linker
+  (`sefaria/helper/linker/linker.py`, `_make_find_refs_response_inner`)
+  deduplicates metadata, not result rows. Repeat recovery is scoped to the
+  scanned segments, makes one standalone Ref lookup per missing distinct
+  spelling (at most 50 a scan), requires the same canonical, fully addressed,
+  unambiguous source, and leaves existing spans and existing links alone.
+- **Bilingual citations (checklist T6).** Repeat recovery needs a detected
+  spelling. A synthetic fixture with a Hebrew citation and three English
+  `Genesis 1:1-2` headings showed that the live Find Refs API can select only
+  the Hebrew model for a mixed body; with an explicit `lang: "en"` it returned
+  all three. Mixed Hebrew/Latin payloads now enqueue both language models
+  before polling. Both receive only the already scoped payload and their
+  results keep the original offsets; same-span results deduplicate and
+  conflicting resolved targets remain reviewable.

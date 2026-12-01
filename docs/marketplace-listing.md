@@ -32,7 +32,7 @@ inside the add-on.
 | Privacy policy URL | `https://www.sefaria.org/privacy-policy`, which is what the add-on links to. Sefaria's policy needs to cover saved settings and the text *Link Texts with Sefaria* sends ([`PRIVACY.md`](PRIVACY.md) has the technical account) | `apps-script/preferences.html` (Privacy note), `apps-script/help-modal.html` (header and About → Privacy policy), `release-notes.html` — update all three if it moves |
 | Terms of service URL | `https://www.sefaria.org/terms` | `help-modal.html` (header and About → Terms), `release-notes.html` |
 | Support URL | `https://help.sefaria.org/hc/en-us/sections/20235182393244` (Sefaria's Help Center) | Help → Support, About, Release Notes |
-| Source-code link | **Open.** The add-on still links to `https://github.com/TheMerkazDev/TorahLibraryAddOnForDocs`; point it at the repository Sefaria publishes from | `help-modal.html` GitHub pill, `release-notes.html`, `PRIVACY.md` §9 |
+| Source-code link | **Open.** The add-on links to this repository, `https://github.com/TheMerkazDev/SefariaForGoogleDocs2.0`; point it at the repository Sefaria publishes from | `help-modal.html` GitHub pill, `release-notes.html`, `PRIVACY.md` §9 |
 
 The privacy, terms and support URLs are Sefaria's own pages, the same ones the
 existing listing uses.

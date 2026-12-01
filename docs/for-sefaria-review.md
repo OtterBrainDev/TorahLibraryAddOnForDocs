@@ -20,7 +20,10 @@ This file lists what Sefaria would still need to decide, change and check.
 account**: it carries Sefaria's name and links.
 
 Section 3 says what the rename covered and what is left; section 4 is the
-publishing work; the rest is context for whoever reviews it.
+publishing work; the rest is context for whoever reviews it. To run this
+build in a Google Doc without publishing anything, follow
+[Try it before it is published](../README.md#try-it-before-it-is-published)
+in the README.
 
 ---
 
@@ -129,7 +132,7 @@ of the 1.0 project's state, open a document as a user who has only ever had
 | 5 | **Simple or Everything interface as the starting point** | `ui_mode`; setup's last screen |
 | 6 | **Feedback.** The form is already Sefaria's Formstack form; under Sefaria's name that is simply correct. Decide whether support email should also be Sefaria's | `apps-script/feedback-modal.html`, Help → Support |
 | 7 | **Experimental features** (Surprise Me, off by default, behind Preferences → 🧪) — ship, or remove before publishing | `server/` Surprise Me code, `shared/surprise-me` |
-| 8 | **Terms of service.** `docs/TERMS.md` is a draft with a `[publisher legal name]` placeholder. Use Sefaria's own terms, or have this reviewed | `docs/TERMS.md` |
+| 8 | **Terms of service.** The add-on and the listing copy link to Sefaria's own terms, `https://www.sefaria.org/terms`; confirm they cover it. (An earlier draft for an independent publisher was removed) | `help-modal.html`, `docs/marketplace-listing.md` |
 | 9 | **Who maintains it**, and where issues go | — |
 
 If the answer to 1 is "Sefaria for Google Docs", two items that are open
@@ -160,15 +163,14 @@ All of it is text and configuration; none of it touches how the add-on works.
 | What | Where |
 | --- | --- |
 | Manifest logo, still hosted on `the-merkaz.org` | `appsscript.json` (`logoUrl`) — point it at a stable Sefaria URL |
-| GitHub links, still to `TheMerkazDev/TorahLibraryAddOnForDocs` | `help-modal.html` (About), `release-notes.html`, `docs/PRIVACY.md` §9 — point them at the repository Sefaria publishes from |
+| GitHub links, to this repository (`TheMerkazDev/SefariaForGoogleDocs2.0`) | `help-modal.html` (About), `release-notes.html`, `docs/PRIVACY.md` §9 — point them at the repository Sefaria publishes from |
 | Sefaria's privacy policy must cover saved settings and the text *Link Texts with Sefaria* sends | Sefaria's site. `docs/PRIVACY.md` is the technical account to check it against; §2 is accurate as written |
 | Store icons and banner (a ס with an arrow over "Torah Library") | `docs/store-assets/` — replace with Sefaria's |
 | The repository's own name, and the deploy workflow's comment naming TheMerkazDev | GitHub; `.github/workflows/deploy.yml` |
 
 The MIT copyright headers (Shlomi Helfgot; modifications Austin Swafford) and
-`LICENSE.md` stay as they are. `docs/TERMS.md`, a draft for an independent
-publisher, is superseded by Sefaria's terms. Dated records (the CHANGELOG's
-earlier sections, design documents, `reference/ai-lesson/`) keep the name
+`LICENSE.md` stay as they are. Dated records (the CHANGELOG's earlier
+sections, design documents, `docs/archive/`, `reference/ai-lesson/`) keep the name
 Torah Library.
 
 ### Tests that hold the name

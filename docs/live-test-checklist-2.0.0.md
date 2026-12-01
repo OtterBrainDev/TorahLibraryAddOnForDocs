@@ -336,7 +336,7 @@ Build one test document containing, in this order:
 | --- | --- | --- |
 | M1 | **B:** Google's permission screen at install | Four permissions: this document, the add-on's windows, connecting to an external service, storing its settings. Nothing about your email address, profile or Drive |
 | M2 | Preferences → Linking → **🔒 Privacy & Document Scanning** → policy link | Opens Sefaria's privacy policy, `https://www.sefaria.org/privacy-policy` |
-| M3 | *Help → About* → **Privacy policy** and **GitHub** pills | The same policy, and `TheMerkazDev/TorahLibraryAddOnForDocs`; **Terms** opens `https://www.sefaria.org/terms` and **Help Center** Sefaria's Help Center; About reads as user-facing text, with no "fork" wording |
+| M3 | *Help → About* → **Privacy policy** and **GitHub** pills | The same policy, and `TheMerkazDev/SefariaForGoogleDocs2.0`; **Terms** opens `https://www.sefaria.org/terms` and **Help Center** Sefaria's Help Center; About reads as user-facing text, with no "fork" wording |
 | M4 | *About* → **What's new** | Release Notes, *Version 2.0*: what's new since version 1.0, and what works differently |
 
 ---
