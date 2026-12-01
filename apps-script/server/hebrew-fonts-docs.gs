@@ -59,9 +59,7 @@ function applyMatchedHebrewScale_(role, surrounding) {
       size = size || Number(normal[DocumentApp.Attribute.FONT_SIZE]);
     } catch (error) { return; }
   }
-  var factor = hebrewAutoScaleFactor_(font);
-  if (factor <= 1 || !(size > 0) || size > 400) return;
-  var scaled = Math.min(400, Math.max(size, Math.round(size * factor * 10) / 10));
+  var scaled = hebrewAutoScaledSize_(font, size);
   if (scaled > size) {
     role.font = font;
     role.size = scaled;

@@ -131,3 +131,14 @@ function hebrewAutoScaleFactor_(font) {
   var key = Object.keys(HEBREW_AUTO_SCALE_).find(function (family) { return family.toLowerCase() === name; });
   return key ? HEBREW_AUTO_SCALE_[key] : 1;
 }
+
+/**
+ * Auto-Scale Hebrew: `size` enlarged by the font's factor, to a tenth of a
+ * point and never past 400 pt. The size itself for a font with no factor, or
+ * a size that is not a usable number.
+ */
+function hebrewAutoScaledSize_(font, size) {
+  var factor = hebrewAutoScaleFactor_(font);
+  if (factor <= 1 || !(size > 0) || size > 400) return size;
+  return Math.min(400, Math.max(size, Math.round(size * factor * 10) / 10));
+}
