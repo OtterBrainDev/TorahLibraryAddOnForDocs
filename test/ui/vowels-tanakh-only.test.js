@@ -43,9 +43,15 @@ test('each choice stores the whole pair the server reads', () => {
   const card = loadCard();
   assert.deepEqual({ ...card.ccVowelsPrefs('tanakh') }, { nekudot: 'true', nekudot_filter: 'tanakh' });
   assert.deepEqual({ ...card.ccVowelsPrefs('always') }, { nekudot: 'true', nekudot_filter: 'always' });
-  assert.deepEqual({ ...card.ccVowelsPrefs('never') }, { nekudot: 'false', nekudot_filter: 'false' });
+  assert.deepEqual({ ...card.ccVowelsPrefs('never') }, { nekudot: 'false', nekudot_filter: 'never' });
   assert.deepEqual({ ...card.ccCantillationPrefs('torah') }, { teamim: 'true', teamim_filter: 'torah' });
-  assert.deepEqual({ ...card.ccCantillationPrefs('never') }, { teamim: 'false', teamim_filter: 'false' });
+  assert.deepEqual({ ...card.ccCantillationPrefs('never') }, { teamim: 'false', teamim_filter: 'never' });
+  // "never" is a value the server names; Off used to store "false", which is
+  // not one. A pair stored that way is still read as Off.
+  for (const stored of ['never', 'false']) {
+    assert.equal(card.ccVowelsMode('false', stored), 'never');
+    assert.equal(card.ccCantillationMode('false', stored), 'never');
+  }
 });
 
 test('Preferences has no separate Tanakh-only switch; its card writes the hidden pair', () => {

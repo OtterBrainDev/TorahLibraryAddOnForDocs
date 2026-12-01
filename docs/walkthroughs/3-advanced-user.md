@@ -68,10 +68,10 @@ the same for the citation.
   without bold. The sidebar's Insertion Options has the same control for one
   session. It applies to the translation only; the Hebrew always keeps its
   own bold and italics.
-- **Notes** (top of Insertion Defaults → Texts): **Omit / Inline / Separate**, independently of
-  Commentary. Omit is the default and leaves out marked source footnotes in
-  either language. Inline includes them in parentheses. Separate collects
-  labelled notes below the passage, or below each line with Line by line.
+- **Notes** (top of Insertion Defaults → Texts): **Separate / Inline / Omit**, independently of
+  Commentary. Separate is the default and collects labelled notes below the
+  passage, or below each line with Line by line. Inline includes marked source
+  footnotes in parentheses. Omit leaves them out, in either language.
   These are ordinary text sections, not native Google Docs footnotes.
 - **Language** (Translation section): the preferred translation language, if
   you don't work in English.

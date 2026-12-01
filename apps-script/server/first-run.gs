@@ -115,7 +115,7 @@ function planFirstRunPreferences_(answers, prefs) {
       // The same pair the Preferences Vowels control writes.
       if (a.vowels === 'never') {
         set('nekudot', 'false');
-        set('nekudot_filter', 'false');
+        set('nekudot_filter', 'never');
       } else {
         set('nekudot', 'true');
         set('nekudot_filter', a.vowels);

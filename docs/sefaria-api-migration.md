@@ -217,19 +217,22 @@ appearance; each additional convention needs evidence and tests.
 
 **Notes** appears in Layout below Line numbers, with `source_notes_mode`:
 
-- `omit` (**Omit**, the default): leave out semantic notes and their markers.
+- `separate` (**Separate**, the default): keep a marker and collect notes
+  under a labelled Notes section below the passage, or below that line with
+  Line by line.
 - `inline` (**Inline**): include the note where it occurs in the text.
-- `separate` (**Separate**): keep a marker and collect notes under a labelled
-  Notes section below the passage, or below that line with Line by line.
+- `omit` (**Omit**): leave out semantic notes and their markers.
 
 Separate produces ordinary document text, not native Google Docs footnotes.
 The choice is independent of Commentary: notes requested with Inline or
 Separate remain available even when the translation's commentary is dropped.
 Preview and insertion use the same choice, including Default Commentary.
 
-Schema **32** seeds `source_notes_mode` to `omit` when absent. This preserves
-what the old insertion path actually wrote; that path already omitted notes,
-although Default preview could display them. The setting participates in
+Schema **32** seeds `source_notes_mode` to `separate` when absent, the value
+`getDefaultPreferences()` and the Factory preset carry and the one an unset
+or unknown stored value is read as. (It first seeded `omit`, which is what the
+old insertion path wrote; the default was changed to Separate on 2026-11-25,
+before any release carried schema 32.) The setting participates in
 saved defaults, sidebar session overrides, profiles, settings-file Text and
 layout, and Link Texts' per-insertion overrides. Existing saved values are
 not overwritten by the migration. Help and tooltips explain the supported
@@ -284,7 +287,7 @@ This work is on a third branch, leaving the two reviewed branches intact.
 | Sefaria chooses default editions by its current priorities | An unpinned default is not a permanent edition guarantee. | The API audit compared six live works and found the same default editions between v1 and v3 in those samples. Select an explicit edition when wording must be reproducible. |
 | Missing selected editions do not silently fall back | The reader can be asked to choose another edition instead of receiving substitute words under the selected title. | Preserve exact edition identity. Single-language output should depend on its required role, and switching back to Both must revalidate. |
 | Commentary acts only on verified edition conventions | Combine or Drop leaves an unsupported edition's words and source emphasis unchanged. | This is the A–D policy, not a v3 API limitation. Help names the three supported profiles and preserves malformed bracket segments. |
-| Marked Notes are Omit by default | Some Default previews show fewer annotations than before; the old insertion path already omitted them. | Preview and insertion now agree. Inline and Separate are explicit alternatives; Separate makes ordinary Notes text, not native Docs footnotes. |
+| Marked Notes are Separate by default | An insert of a footnoted edition gains markers and a labelled Notes section below the passage; the old insertion path omitted notes. | Preview and insertion agree. Omit and Inline are explicit alternatives; Separate makes ordinary Notes text, not native Docs footnotes. |
 | Preview is a content preview | Pagination, exact document typography and all inserted translations still need document inspection. Source images and arbitrary HTML styling are not reproduced. | Correct the prior claim that preview is an exact image of insertion. Preserve an image's supplied description as plain text, as the old preview did, without loading the image. |
 
 The primary sources still identify [Texts v1 as deprecated](https://developers.sefaria.org/reference/get-v1-texts)
@@ -321,7 +324,7 @@ selector was changed speculatively.
 
 Keep the current text defaults: Both languages, Hebrew on the right, line
 numbers on, line-by-line off, title links and edition credits on, fonts that
-match the document, Commentary Default, Notes Omit and transliteration off.
+match the document, Commentary Default, Notes Separate and transliteration off.
 Vowels and cantillation remain on where supplied. The existing divine-name
 choice stays intact. Interface defaults are separate: skipping setup keeps
 Everything; the returning-user purpose preselects Simple without changing

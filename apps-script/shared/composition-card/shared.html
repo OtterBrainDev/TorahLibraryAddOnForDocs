@@ -205,15 +205,21 @@ function ccCantillationMode(teamim, filter) {
   return f === 'torah' ? 'torah' : 'tanakh';
 }
 
-/** The stored pair for a Vowels choice: { nekudot, nekudot_filter }. */
+/**
+ * The stored pair for a Vowels choice: { nekudot, nekudot_filter }. Off
+ * stores the filter as "never", one of the values the server names
+ * (normalizeHebrewDisplayFilters_). It used to store "false", which is not
+ * one: it worked only because the switch beside it was off, and it went into
+ * exported settings files. "false" is still read as Off (ccVowelsMode).
+ */
 function ccVowelsPrefs(mode) {
-  if (mode === 'never') return { nekudot: 'false', nekudot_filter: 'false' };
+  if (mode === 'never') return { nekudot: 'false', nekudot_filter: 'never' };
   return { nekudot: 'true', nekudot_filter: mode === 'tanakh' ? 'tanakh' : 'always' };
 }
 
-/** The stored pair for a Cantillation choice: { teamim, teamim_filter }. */
+/** The stored pair for a Cantillation choice: { teamim, teamim_filter }; Off as for Vowels. */
 function ccCantillationPrefs(mode) {
-  if (mode === 'never') return { teamim: 'false', teamim_filter: 'false' };
+  if (mode === 'never') return { teamim: 'false', teamim_filter: 'never' };
   return { teamim: 'true', teamim_filter: mode === 'torah' ? 'torah' : 'tanakh' };
 }
 

@@ -139,7 +139,7 @@ test('each answer writes the keys the Preferences controls write', () => {
     output_mode_default: 'he',
     bilingual_layout_default: 'he-top',
     nekudot: 'false',
-    nekudot_filter: 'false',
+    nekudot_filter: 'never',
     teamim: 'false',
     god_replace: 'true',
     god_replacement: 'HaShem',
