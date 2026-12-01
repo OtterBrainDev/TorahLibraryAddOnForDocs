@@ -20,7 +20,10 @@ This file lists what Sefaria would still need to decide, change and check.
 account**: it carries Sefaria's name and links.
 
 Section 3 says what the rename covered and what is left; section 4 is the
-publishing work; the rest is context for whoever reviews it.
+publishing work; the rest is context for whoever reviews it. To run this
+build in a Google Doc without publishing anything, follow
+[Try it before it is published](../README.md#try-it-before-it-is-published)
+in the README.
 
 ---
 

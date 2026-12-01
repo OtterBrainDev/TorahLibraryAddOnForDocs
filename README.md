@@ -7,6 +7,86 @@ A Google Docs add-on that brings Sefaria-powered source finding, previewing, ins
 > Sefaria has not yet approved or published it. See
 > [`docs/for-sefaria-review.md`](./docs/for-sefaria-review.md).
 
+## Try it before it is published
+
+This build is not on the Marketplace. To run it, push it to an Apps Script
+project of your own and open it as a test deployment. It takes about ten
+minutes and needs Node.js 22 and a Google account. Nothing here touches the
+published add-on or its users.
+
+1. **Get the code and check it.**
+
+   ```bash
+   npm ci
+   ```
+
+   ```bash
+   npm test
+   ```
+
+   Expect 0 failing and 0 skipped.
+
+2. **Allow clasp to push for your account.** Turn on the Apps Script API at
+   <https://script.google.com/home/usersettings>.
+
+3. **Create an empty Apps Script project.** Open <https://script.new>, name
+   the project, then copy its ID from ⚙ **Project Settings → IDs → Script
+   ID**.
+
+4. **Point this checkout at your project.** In `.clasp.json`, replace the
+   `scriptId` with yours. The ID committed there is the development project:
+   you cannot push to it. Keep this change out of your commits.
+
+5. **Push the code.**
+
+   ```bash
+   npm ci --prefix tools/clasp --ignore-scripts
+   ```
+
+   ```bash
+   npx --prefix tools/clasp clasp login
+   ```
+
+   ```bash
+   bash pre_clasp_qc.sh apps-script
+   ```
+
+   ```bash
+   npx --prefix tools/clasp clasp push -f
+   ```
+
+   `-f` lets this repository's manifest (`apps-script/appsscript.json`, four
+   OAuth scopes) replace the new project's empty one.
+
+6. **Open it in a document.** Reload the Apps Script editor, then **Deploy →
+   Test deployments**. Choose the **Editor Add-on** type and **Create new
+   test**: version *Latest Code*, config *Installed and enabled*, and a Google
+   Doc you don't mind testing in. Save it, select it and click **Execute**.
+
+7. **Use it.** In the document that opens, go to **Extensions → Sefaria for
+   Google Docs**. Google asks you to authorize the first time; on a personal
+   account it may first say the app is unverified, which is expected for a
+   project of your own (**Advanced → Go to …**).
+
+Things to know:
+
+- A test deployment runs only when started with **Execute**, and only for
+  people who can edit the script project. To let a colleague try it, share
+  the project with them as an editor, or have them repeat these steps.
+- If the account also has the published version 1.0, both appear under
+  **Extensions** with the same name. The one with a **Texts** item (or **Add
+  Sources with Sefaria** after the 1.0 setup preset) and a **Help** submenu
+  is this build.
+- To update, pull, run the push command again and reload the document.
+- `clasp push` uploads about a hundred files, so copying them into the
+  editor by hand is not practical.
+
+What to do next: [walkthrough 5](./docs/walkthroughs/5-new-user.md) is a
+five-minute first run, the
+[live test checklist](./docs/live-test-checklist-2.0.0.md) is the full
+pre-release pass, and [`tools/clasp/README.md`](./tools/clasp/README.md)
+covers the pinned clasp and the optional deploy workflow.
+
 ## Privacy
 
 This add-on has no server of its own, no account, and no analytics. Google runs
@@ -48,7 +128,6 @@ This repository contains the Google Apps Script code and add-on UI templates use
 The codebase is intentionally lightweight and Apps Script-native, without trying to emulate Google Docs APIs locally.
 
 ## Main features
-See [docs/CHANGELOG.md](./docs/CHANGELOG.md) for a fuller summary of changes and [LICENSE.md](./LICENSE.md) for the repository license.
 
 ### Unified Find & Insert workflow
 
@@ -153,6 +232,10 @@ The add-on supports:
 - **Open on Sefaria** for the currently selected result,
 - **Link Texts with Sefaria** as a document-level action for turning recognizable references in the current Doc into Sefaria hyperlinks.
 
+### Selection actions and setup
+
+Insert Source from Selection reviews the highlighted citations independently of quiet linking preferences. Link Texts and Gematriya Count limit their work to highlighted text; clear the selection for document-body scope. The one-step 1.0 preset uses the familiar bilingual layout, quiet linking and Add Sources with Sefaria (Voices and Lexicon off). Other setup paths expose both optional search tools. Help → Re-run Setup Wizard offers keeping or resetting active preferences; named profile snapshots remain.
+
 ### Simple or Everything
 
 New users get a short first-run setup and can pick **Simple** (search, preview,
@@ -180,7 +263,7 @@ Persistent user preferences include:
 
 ### Structural-node handling
 
-When a selected result is a non-leaf or structural node rather than directly insertable text, the sidebar now provides clearer guidance and keeps insertion disabled until a text-bearing node is selected.
+When a selected result is a non-leaf or structural node rather than directly insertable text, the sidebar explains why and keeps insertion disabled until a text-bearing node is selected.
 
 ## Coming from version 1.0
 
@@ -290,9 +373,6 @@ uses the Factory setting. This preview does not save settings or insert text.
 
 ## Repository structure
 
-- `LICENSE.md` - Repository license.
-- `README.md` - Project overview, workflow notes, and contribution/testing guidance.
-
 ### Apps Script implementation
 
 All Google Apps Script source files live under `apps-script/` (clasp rootDir):
@@ -349,7 +429,7 @@ Local tests cover logic and templates; they do not emulate Google Docs.
 
 ### 3) Manual validation in Apps Script
 
-Before opening a PR against the production add-on repo, validate in a separate Apps Script test project and a non-production Google Doc.
+Before opening a PR, validate in your own Apps Script test project and a test Google Doc (see [Try it before it is published](#try-it-before-it-is-published)).
 
 Recommended manual validation includes:
 
@@ -395,7 +475,3 @@ This repository is a release candidate offered to Sefaria; it is an official
 Sefaria release only once Sefaria publishes it.
 Texts and metadata retrieved from Sefaria may carry separate attribution,
 copyright, or reuse terms depending on the source text.
-
-### Selection actions and setup
-
-Insert Source from Selection reviews the highlighted citations independently of quiet linking preferences. Link Texts and Gematriya Count limit their work to highlighted text; clear the selection for document-body scope. The one-step 1.0 preset uses the familiar bilingual layout, quiet linking and Add Sources with Sefaria (Voices and Lexicon off). Other setup paths expose both optional search tools. Help → Re-run Setup Wizard offers keeping or resetting active preferences; named profile snapshots remain.
