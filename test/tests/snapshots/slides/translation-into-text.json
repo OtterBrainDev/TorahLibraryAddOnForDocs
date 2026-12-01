@@ -1,0 +1,90 @@
+[
+  {
+    "type": "TEXT_BOX",
+    "frame": {
+      "left": 0,
+      "top": 0,
+      "width": 300,
+      "height": 200
+    },
+    "paragraphs": [
+      {
+        "text": "Opening question",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "Opening question",
+            "font": "EB Garamond",
+            "size": 24
+          }
+        ]
+      },
+      {
+        "text": "Genesis 1:1-3",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "Genesis 1:1-3",
+            "font": "EB Garamond",
+            "size": 24
+          }
+        ]
+      },
+      {
+        "text": "In the beginning God created the heaven and the earth. Now the earth was unformed and voida And God said: \"Let there be light.\"",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "In the ",
+            "font": "EB Garamond",
+            "size": 24
+          },
+          {
+            "text": "beginning",
+            "bold": true,
+            "font": "EB Garamond",
+            "size": 24
+          },
+          {
+            "text": " God created the heaven and the earth. Now the earth was ",
+            "font": "EB Garamond",
+            "size": 24
+          },
+          {
+            "text": "unformed",
+            "italic": true,
+            "font": "EB Garamond",
+            "size": 24
+          },
+          {
+            "text": " and void",
+            "font": "EB Garamond",
+            "size": 24
+          },
+          {
+            "text": "a",
+            "font": "EB Garamond",
+            "size": 24,
+            "baseline": "SUPERSCRIPT"
+          },
+          {
+            "text": " And God said: \"Let there be light.\"",
+            "font": "EB Garamond",
+            "size": 24
+          }
+        ]
+      },
+      {
+        "text": "Closing thought",
+        "direction": "LEFT_TO_RIGHT",
+        "runs": [
+          {
+            "text": "Closing thought",
+            "font": "EB Garamond",
+            "size": 24
+          }
+        ]
+      }
+    ]
+  }
+]

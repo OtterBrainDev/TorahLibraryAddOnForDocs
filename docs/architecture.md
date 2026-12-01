@@ -394,3 +394,12 @@ covers, update the guardrail in the same commit. If a guardrail is
 in the way, ask whether the change is really correct before disabling
 the guardrail. These exist because the same bugs have landed more
 than once.
+
+## The Slides add-on
+
+`apps-script-slides/` is a second Apps Script project, for Google Slides. It
+shares this add-on's Docs-free server code and its sidebar as generated copies
+under `apps-script-slides/core/` (`tools/sync-core.js`,
+`tools/core-manifest.json`), and answers for itself the few functions that
+code asks a host for. It has its own `UserProperties`, so the two add-ons do
+not share stored preferences. See [`slides-addon.md`](slides-addon.md).

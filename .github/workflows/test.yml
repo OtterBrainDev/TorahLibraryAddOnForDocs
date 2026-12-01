@@ -32,3 +32,11 @@ jobs:
 
       - name: Run pre-clasp QC on apps-script/
         run: bash pre_clasp_qc.sh apps-script
+
+      # The Slides add-on is its own script project; core/ in it is a copy of
+      # the Docs add-on's shared files (tools/sync-core.js).
+      - name: Run pre-clasp QC on apps-script-slides/
+        run: bash pre_clasp_qc.sh apps-script-slides
+
+      - name: Check the Slides add-on's shared core is in sync
+        run: node tools/sync-core.js --check

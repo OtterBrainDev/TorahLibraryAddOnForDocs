@@ -1,0 +1,43 @@
+<style>
+/*
+ * The shared sidebar (core/sidebar.html, the Docs add-on's) as Slides shows
+ * it. Added at the end of the page by openSlidesSidebar_
+ * (server/slides-host.gs), after every shared stylesheet.
+ *
+ * Hidden with CSS only, as Simple mode and Preferences → Sidebar hide in the
+ * Docs add-on: nothing leaves the DOM, so the shared scripts find every
+ * element they bind to. Each rule is something that is not built for Slides
+ * yet; delete the rule when its feature arrives.
+ * test/ui/slides-sidebar.test.js checks every selector still matches
+ * something in the shared markup.
+ */
+
+/* Texts only: Voices and Lexicon come later. */
+.unified-sidebar .mode-switch-section,
+/* The Session Library window and the Quick Actions (Insert from Selection,
+   Transform Divine Names, Link Texts, Surprise Me) are Docs tools so far. */
+.unified-sidebar #open-session-library,
+.unified-sidebar .open-actions-panel,
+.unified-sidebar #footer-actions-panel,
+/* Help and Feedback open the Docs add-on's pages. */
+.unified-sidebar #open-help-modal,
+.unified-sidebar #open-feedback-modal,
+/* A source is paragraphs in one text box: no columns to arrange, no table
+   rows for Line by line, no column for the transliteration (Phase 3). */
+.unified-sidebar [data-sidebar-control~="arrangement"],
+.unified-sidebar [data-sidebar-control~="line_by_line"],
+.unified-sidebar #cc-translit-position-row {
+  display: none !important;
+}
+
+/* Preferences is the one button left in its row. */
+.unified-sidebar .sidebar-footer .standard-quick-actions {
+  grid-template-columns: minmax(0, 1fr);
+}
+</style>
+<script>
+// One translation per insert in Slides for now (insertReferenceVersions is
+// not built): the translation list stays a single choice. The shared preview
+// asks this function whether several may be picked.
+window.translationMultiSelectAllowed = function () { return false; };
+</script>

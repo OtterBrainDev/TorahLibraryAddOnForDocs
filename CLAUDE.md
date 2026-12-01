@@ -34,6 +34,10 @@ AGENTS.md still expected 248 passing tests.)
   the tests skip rather than fail when it is absent. Run `npm ci` before
   `npm test` on a fresh checkout. Adding a *second* dependency deserves
   the same scrutiny as the first.
+- A second add-on, for **Google Slides**, is being started under
+  `apps-script-slides/`: its own Apps Script project, sharing this one's
+  Docs-free code as generated copies. See *The Slides add-on* below before
+  touching it, or any file it shares.
 
 ## Hard rules (violating these has broken production)
 
@@ -139,7 +143,7 @@ follows it:
   it is told about.
 - **`prefsSchemaVersion` moves on its own clock:** with every migration, in
   that migration's commit (hard rule 1), and never resets. The version moves
-  at release. A listed copy that names both (`2.0.0, schema 30`) is checked
+  at release. A listed copy that names both (`2.0.0, schema 36`) is checked
   for both.
 - **Dated records keep their number:** a CHANGELOG heading, a past build's
   live test checklist, a design doc's target. Don't list them, and don't
@@ -196,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1138 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1234 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -209,7 +213,8 @@ and fix it before touching the feature you came to change.
 - `migrations.test.js` — the UserProperties schema migrations; every SETTINGS
   key has a defined canonical default. Schema 33 supplies the existing Voices
   and Lexicon workflow defaults and repairs only their old generated
-  `undefined` sentinel, preserving valid saved choices.
+  `undefined` sentinel, preserving valid saved choices. Schema 36 gives the
+  Slides add-on's two settings their defaults and keeps a stored choice.
 - `menu-layout.test.js` — the customizable add-on menu: default layout
   matches the pre-customization menu, Preferences and Help are always last,
   dividers collapse, stored layouts are normalized; the Menu Bar's labelled
@@ -567,6 +572,27 @@ and fix it before touching the feature you came to change.
   document's font; it is always on (`hebrew_mark_fallback` is retired, schema
   v22 deletes it, and a stale stored `false` changes nothing); the
   preview plans exactly what the insert does, from the same generated table.
+- `font-metrics.test.js` — the font metrics table (`tools/font-metrics/`): the
+  server table and its preview twin agree; every picker font is measured
+  (Verdana has no file); Noto Sans / Serif Hebrew's line heights are 1.360 and
+  1.186.
+- `slides-capacity.test.js` — the Slides add-on's capacity arithmetic at the
+  owner's reference numbers: visible characters leave out Mn, Me and Cf; the
+  reference box holds about 2,040; 1,000 is about half a box; a single box
+  (the target's real size, the font and size in use); 2 columns about 430 and
+  3 about 280 a column; Line by line rows as tall as their tallest cell.
+- `slides-target.test.js` — where a Slides insert goes: after the paragraph
+  holding selected text or the cursor (in a shape or a table cell), at the
+  end of a selected element's text, else `slides_insert_target` (a box on the
+  current slide, or on a new Blank slide after it); the box is the page less
+  0.1 in a side; finding the place changes nothing.
+- `slides-insert.test.js` — what a Slides insert writes, as snapshots of the
+  elements and text runs (`test/tests/snapshots/slides/`; update with
+  `UPDATE_SLIDES_SNAPSHOTS=1 npm test`, never by hand): titles, links,
+  direction, emphasis, superscripts, credits, borrowed cantillation. The
+  overflow warning: counted after processing, follows the slider and the
+  place, OK inserts, Cancel makes nothing. A requested language with no words
+  is refused before anything is made.
 
 and in `test/ui/`:
 
@@ -692,6 +718,23 @@ and in `test/ui/`:
 - `preferences-layers.test.js` — the Preferences tab bar, pinned while the
   panel scrolls, paints over every open section (it went under them), and an
   open menu, the overlays and the dialogs still cover it.
+- `slides-core-sync.test.js` — `apps-script-slides/core/` is the files in
+  `tools/core-manifest.json`, each identical to its source in `apps-script/`
+  under a "generated" header, and nothing else; no listed file calls
+  `DocumentApp`.
+- `rpc-surface-slides.test.js` — `docs/rpc-surface-slides.json`, as
+  `rpc-surface.test.js` does for Docs: every call the Slides project's pages
+  make, the shared sidebar's included, is a listed function at its arity, the
+  same arity as in Docs.
+- `slides-project.test.js` — the Slides manifest's four scopes (no documents
+  scope) and the Docs manifest unchanged; `.clasp.json` holds a placeholder;
+  the deploy job is keyed on `CLASP_SCRIPT_ID_SLIDES`; every Docs add-on
+  function the Slides project names is defined in it or listed as not reached.
+- `slides-sidebar.test.js` — the shared sidebar as Slides opens it (Texts
+  only, the overlay last on the page); every overlay selector still matches
+  the shared markup, and what it hides and leaves (linkedom); features not in
+  Slides yet answer with a sentence; the Preferences dialog's two settings,
+  its arithmetic equal to the server's, and what Save may write.
 - `server-completeness.test.js`, `sidebar-bootstrap-shape.test.js`.
 
 ## How to deploy
@@ -715,12 +758,70 @@ The deploy workflow pushes to the project named by the repository variable
 hard-code a repository or script ID into the workflow — the same code is
 deployed from more than one repository.
 
+The Slides add-on is a second root: `bash pre_clasp_qc.sh apps-script-slides`
+must pass as well, and `node tools/sync-core.js --check`. The workflow's
+`verify-slides` / `deploy-slides` jobs are keyed on `CLASP_SCRIPT_ID_SLIDES`
+and skipped when it is unset.
+
 The QC script must exit 0 before you push. It walks the nested tree
-under `apps-script/` and checks basename collisions among `.gs` files
+under the root it is given and checks basename collisions among `.gs` files
 (they share one global scope at runtime), balanced `<style>/<script>`
 tag counts, Node syntax of every extracted `<script>` body, duplicate
 named-function definitions within one entry-template's include graph,
 the presence of core search-wiring tokens, and orphan HTML files.
+
+## The Slides add-on
+
+`apps-script-slides/` is a second add-on, for Google Slides: its own Apps
+Script project, manifest, scopes and stored preferences. **It has never been
+run in Google Slides.** It is built and tested against `SlidesApp` stand-ins
+(`test/helpers/slides-app.js`); [`docs/slides-addon.md`](docs/slides-addon.md)
+has the design, the owner's decisions and the live checks still pending. Never
+write that any of it works in real Slides until someone has seen it there.
+
+Rules:
+
+1. **Never edit `apps-script-slides/core/`.** It is copied from `apps-script/`
+   by `node tools/sync-core.js`, from the list in `tools/core-manifest.json`.
+   Edit the file in `apps-script/`, run the tool, commit both.
+   `test/ui/slides-core-sync.test.js` fails on any difference. So **a change
+   to a shared file is a change to both add-ons**: run the tool after every
+   one, including a migration.
+2. **Only a file with no `DocumentApp` call goes in the manifest.** To share
+   logic from a file that mixes it with Docs calls, first move the pure part
+   into its own file in `apps-script/`, in its own commit, with all tests
+   green (`insertion-content.gs` and `hebrew-fonts-docs.gs` were split this
+   way). Do not copy the logic into `apps-script-slides/`.
+3. **The Docs add-on does not change for Slides' sake:** not its behavior, its
+   version, or its OAuth scopes. The Slides manifest has
+   `presentations.currentonly` and no documents scope; the Docs manifest has
+   no presentations scope. A Slides preference is declared in the shared
+   `preferences.gs` with a default, a migration and a schema bump (hard rules
+   1 and 2), because that file is shared; the Docs add-on must not read it.
+4. **The Slides add-on has no version.** Its version line is the owner's
+   decision. `docs/VERSION.json` is the Docs add-on's; write no Slides version
+   anywhere until the owner gives one.
+5. **Hard-code no script ID.** `apps-script-slides/.clasp.json` holds a
+   placeholder; the deploy job reads `CLASP_SCRIPT_ID_SLIDES`.
+6. **A function the shared code asks its host for** (`resolveIncludePath_`,
+   `readSurroundingTextStyle_`, `applyMatchedHebrewScale_`, `getUiMode_`…) is
+   answered in `server/slides-host.gs`. `test/ui/slides-project.test.js` fails
+   when the shared code names a Docs-only function the Slides project lacks.
+7. **Every call the shared sidebar can make exists in the Slides project**
+   (`docs/rpc-surface-slides.json`). A feature not built for Slides is hidden
+   by `slides/sidebar-overlay.html` (CSS only) and its function says "… is not
+   available in Slides yet."
+8. **The generated tables are never hand-edited:** `server/font-metrics.gs`
+   and `slides/font-metrics.html` come from `tools/font-metrics/generate.py`.
+
+What it does today: the Texts sidebar; inserting one source as paragraphs in a
+text box (linked title, text, transliteration, credits; Hebrew right to left;
+borrowed cantillation marks); placement by the selection, else
+`slides_insert_target`; a warning before an insert estimated to fill more of
+its place than `slides_insert_warning_chars` allows. Not built: tables
+(side-by-side, Line by line; the arithmetic is there), splitting across
+slides, several translations at once, Voices, Lexicon, Link Texts, Transform
+Divine Names.
 
 ## What NOT to rewrite
 
@@ -787,6 +888,16 @@ different repo.
 - `docs/regression-log.md` — every bug that has regressed more than
   once, with the pinning test that now holds it down.
 - `docs/rpc-surface.json` — frozen server-function surface.
+- `docs/slides-addon.md` — the Slides add-on: what is built, how it shares
+  code, placement, the overflow warning's arithmetic, the Phase 3 table
+  design, and the live checks still pending.
+- `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
+- `apps-script-slides/` — the Slides add-on's project. `core/` is generated.
+- `tools/sync-core.js`, `tools/core-manifest.json` — copy the shared files
+  into `apps-script-slides/core/`; `--check` reports drift.
+- `tools/font-metrics/` — generates the font metrics table (advance and line
+  height of every picker font) the Slides add-on estimates a box's capacity
+  with. Never hand-edit its two outputs.
 - `tools/hebrew-font-coverage/` — generates the table of which Hebrew marks
   each font lacks (`server/hebrew-font-coverage.gs`, `shared/fonts/coverage.html`)
   from the font files. Never hand-edit those two; re-run the generator.
@@ -807,6 +918,8 @@ different repo.
 - `reference/ai-lesson/` — preserved AI source files, excluded from
   `clasp push` via `.claspignore`.
 - `test/tests/` — Node unit tests.
+- `test/helpers/` — the `SlidesApp` stand-ins and the loader for the Slides
+  project.
 - `test/ui/` — contract / snapshot / wiring tests.
 - `pre_clasp_qc.sh` — the last line of defense before `clasp push`.
 - `environment.yml` — micromamba / Miniconda environment for the

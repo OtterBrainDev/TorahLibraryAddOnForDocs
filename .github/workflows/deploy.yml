@@ -8,14 +8,20 @@ name: Deploy to Apps Script
 # script. Each repository opts in with its own settings
 # (Settings → Secrets and variables → Actions):
 #
-#   variable CLASP_SCRIPT_ID  the Apps Script project this repository pushes to
-#   secret   CLASP_TOKEN      base64 of a clasp credential file with access to it
+#   variable CLASP_SCRIPT_ID         the Apps Script project the Docs add-on
+#                                    (apps-script/) is pushed to
+#   variable CLASP_SCRIPT_ID_SLIDES  the Apps Script project the Slides add-on
+#                                    (apps-script-slides/) is pushed to
+#   secret   CLASP_TOKEN             base64 of a clasp credential file with
+#                                    access to the project(s) named above
 #
-# With no CLASP_SCRIPT_ID the whole workflow is skipped — a fork, or a
-# repository that has not set up deploys yet, sees skipped jobs, never a failed
-# deploy or a push into someone else's project. The scriptId in `.clasp.json`
-# is only the default for running `clasp` by hand; this workflow replaces it
-# with CLASP_SCRIPT_ID before pushing.
+# The two add-ons are separate script projects and are deployed by separate
+# jobs, each keyed on its own variable. With a variable unset, that add-on's
+# jobs are skipped — a fork, or a repository that has not set up deploys yet,
+# sees skipped jobs, never a failed deploy or a push into someone else's
+# project. The scriptId in each `.clasp.json` is only the default for running
+# `clasp` by hand (the Slides one is a placeholder, not a project); this
+# workflow replaces it with the variable before pushing.
 #
 # What this does and does NOT do for users
 # ----------------------------------------
@@ -145,4 +151,99 @@ jobs:
             echo "Test it through Apps Script → Deploy → Test deployments, then run docs/live-test-checklist-*.md."
             echo "To release: \`clasp version \"v<version>\"\`, then set that version number in"
             echo "Marketplace SDK → App Configuration and save. Users get it on their next document open."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ── The Slides add-on (apps-script-slides/) ─────────────────────────────
+  # Its own script project, its own variable. Skipped until a repository sets
+  # CLASP_SCRIPT_ID_SLIDES. It is not released anywhere yet: a push here only
+  # stages HEAD for a test deployment in a presentation.
+  verify-slides:
+    if: github.ref == 'refs/heads/master' && vars.CLASP_SCRIPT_ID_SLIDES != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Install test dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run Node test suite
+        run: npm test
+
+      # core/ must be the Docs add-on's files as they are in this commit, not
+      # an older copy: the push below sends whatever is on disk.
+      - name: Check the shared core is in sync
+        run: node tools/sync-core.js --check
+
+      - name: Run pre-clasp QC on apps-script-slides/
+        run: bash pre_clasp_qc.sh apps-script-slides
+
+  deploy-slides:
+    needs: verify-slides
+    if: github.ref == 'refs/heads/master' && vars.CLASP_SCRIPT_ID_SLIDES != ''
+    runs-on: ubuntu-latest
+    environment: apps-script-production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Install pinned clasp
+        run: |
+          npm ci --prefix tools/clasp --ignore-scripts --no-audit --no-fund
+          echo "${GITHUB_WORKSPACE}/tools/clasp/node_modules/.bin" >> "$GITHUB_PATH"
+          "${GITHUB_WORKSPACE}/tools/clasp/node_modules/.bin/clasp" --version
+
+      - name: Select the target script project
+        env:
+          CLASP_SCRIPT_ID_SLIDES: ${{ vars.CLASP_SCRIPT_ID_SLIDES }}
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import json, os, re
+
+          script_id = os.environ['CLASP_SCRIPT_ID_SLIDES'].strip()
+          if not re.fullmatch(r'[A-Za-z0-9_-]{20,}', script_id) or script_id.startswith('PLACEHOLDER'):
+              raise SystemExit('::error::CLASP_SCRIPT_ID_SLIDES does not look like an Apps Script script ID.')
+          with open('apps-script-slides/.clasp.json') as f:
+              config = json.load(f)
+          config['scriptId'] = script_id
+          with open('apps-script-slides/.clasp.json', 'w') as f:
+              json.dump(config, f, indent=2)
+          print(f'Deploying the Slides add-on to scriptId: {script_id} (rootDir: {config.get("rootDir")})')
+          PY
+
+      - name: Push to the Slides script project's HEAD (test deployments only)
+        working-directory: apps-script-slides
+        env:
+          CLASP_TOKEN: ${{ secrets.CLASP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLASP_TOKEN}" ]; then
+            echo "::error::CLASP_TOKEN is missing. Set the deployment secret before pushing."
+            exit 1
+          fi
+          umask 077
+          clasp_auth_file="$(mktemp "$RUNNER_TEMP/clasp-auth.XXXXXX")"
+          trap 'rm -f "$clasp_auth_file"' EXIT
+          printf '%s' "$CLASP_TOKEN" | base64 -d > "$clasp_auth_file"
+          unset CLASP_TOKEN
+          clasp --auth "$clasp_auth_file" push -f
+
+      - name: Next step
+        run: |
+          {
+            echo "### Slides add-on pushed to HEAD — test deployments only"
+            echo ""
+            echo "Test it through Apps Script → Deploy → Test deployments, in a presentation."
+            echo "docs/slides-addon.md lists the live checks still to be made. It is not released anywhere."
           } >> "$GITHUB_STEP_SUMMARY"

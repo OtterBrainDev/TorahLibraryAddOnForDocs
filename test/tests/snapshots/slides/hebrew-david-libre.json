@@ -1,0 +1,195 @@
+[
+  {
+    "type": "TEXT_BOX",
+    "frame": {
+      "left": 7.2,
+      "top": 7.2,
+      "width": 705.6,
+      "height": 390.6
+    },
+    "paragraphs": [
+      {
+        "text": "בראשית א׳:א׳-ג׳",
+        "direction": "RIGHT_TO_LEFT",
+        "runs": [
+          {
+            "text": "בראשית א׳:א׳-ג׳",
+            "font": "Arial",
+            "size": 14
+          }
+        ]
+      },
+      {
+        "text": "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃ וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֙הוּ֙ וָבֹ֔הוּ וַיֹּ֥אמֶר אֱלֹהִ֖ים יְהִ֣י א֑וֹר",
+        "direction": "RIGHT_TO_LEFT",
+        "runs": [
+          {
+            "text": "בְּרֵאשִׁ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֖",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "ית בָּרָ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֣",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "א אֱלֹהִ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֑",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "ים אֵ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֥",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "ת הַשָּׁמַ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֖",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "יִם וְאֵ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֥",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "ת הָאָ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "ֽ",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "רֶץ׃ וְהָאָ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֗",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "רֶץ הָיְתָ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֥",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "ה תֹ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֙",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "הוּ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֙",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": " וָבֹ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֔",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "הוּ וַיֹּ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֥",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "אמֶר אֱלֹהִ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֖",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "ים יְהִ",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֣",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "י א",
+            "font": "David Libre",
+            "size": 20
+          },
+          {
+            "text": "֑",
+            "font": "Noto Serif Hebrew",
+            "size": 20
+          },
+          {
+            "text": "וֹר",
+            "font": "David Libre",
+            "size": 20
+          }
+        ]
+      }
+    ]
+  }
+]
