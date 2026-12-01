@@ -107,6 +107,18 @@ else in the add-on changes.
 - **Schema number.** The live test checklist and the review notes named
   preference schema 34 as current; it is 35.
 
+### Preference schema 36: two settings for the Slides add-on
+
+- **`slides_insert_target` and `slides_insert_warning_chars` (schema 36).**
+  The Slides add-on under `apps-script-slides/` shares this add-on's
+  preference code, so its two settings are declared here: where an insert goes
+  when nothing is selected (`current_slide`, the default, or `new_slide`), and
+  the length it warns at (200 to 4,000 visible characters in steps of 50,
+  default 1,000). The Docs add-on reads neither and shows neither in
+  Preferences; nothing a user stored is changed. A settings file carries them
+  in its *Search and linking* part. The migration gives each its default to
+  anyone without one.
+
 ### Earlier unreleased changes
 
 - **Transform Divine Names** uses selected text when highlighted and the current tab’s body otherwise. The confirmation and replacement count name the scope.

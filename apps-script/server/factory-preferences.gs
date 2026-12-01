@@ -114,7 +114,9 @@ const FACTORY_PREFERENCE_VALUES_ = Object.freeze({
   "sidebar_options_hidden": "[]",
   "menu_layout": "{\"top\":[\"texts\",\"link_texts\",\"transform_divine_names\",\"voices\",\"lexicon\",\"insert_from_selection\",\"quick_actions\",\"-\",\"surprise_me\"],\"quick_actions\":[\"quick_actions_sidebar\",\"-\",\"unlink_sources\",\"-\",\"gematriya_count\"],\"hidden\":[\"voices\",\"lexicon\",\"insert_from_selection\",\"quick_actions\",\"quick_actions_sidebar\",\"unlink_sources\",\"gematriya_count\",\"surprise_me\"]}",
   "insert_from_selection_replace": "true",
-  "auto_scale_hebrew": "false"
+  "auto_scale_hebrew": "false",
+  "slides_insert_target": "current_slide",
+  "slides_insert_warning_chars": "1000"
 });
 
 function writeActiveProfileDefaults_(expectedProfile, values, preset) {

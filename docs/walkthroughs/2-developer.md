@@ -69,7 +69,7 @@ attribution.gs, gematriya.gs, transliteration.gs   pure, Node-testable helpers
    never overwrites one. `menu_layout` is deliberately left unset, so the user
    keeps tracking the code's default menu.
 2. `runUserPreferenceMigrationsIfNeeded_()` reads `prefs_schema_version` and
-   runs every `migrateToV<N>_` with `from < N`, then stamps `35`
+   runs every `migrateToV<N>_` with `from < N`, then stamps `36`
    (`PREFS_SCHEMA_CURRENT_`). Each migration only fills keys that are absent,
    or rewrites a value whose meaning changed (v24's old `teamim_filter =
    "torah"`, which meant Tanakh only, becomes `"tanakh"`).

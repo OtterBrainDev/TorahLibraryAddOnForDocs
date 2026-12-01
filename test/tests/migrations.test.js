@@ -708,3 +708,36 @@ test('schema 35 restores Unlink Sources in Simple and preserves Factory and cust
   assert.equal(context.migrateToV35_(userProperties), false);
   assert.equal(userProperties.getProperty('menu_layout'), custom);
 });
+
+test('schema 36 gives the Slides add-on\'s two settings their defaults and keeps a stored choice', () => {
+  const unset = loadMigrations({ prefs_schema_version: '35' });
+  unset.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(unset.userProperties.getProperty('slides_insert_target'), 'current_slide');
+  assert.equal(unset.userProperties.getProperty('slides_insert_warning_chars'), '1000');
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '36');
+  assert.equal(unset.context.migrateToV36_(unset.userProperties), false);
+
+  const chosen = loadMigrations({ prefs_schema_version: '35', slides_insert_target: 'new_slide', slides_insert_warning_chars: '2500' });
+  chosen.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(chosen.userProperties.getProperty('slides_insert_target'), 'new_slide');
+  assert.equal(chosen.userProperties.getProperty('slides_insert_warning_chars'), '2500');
+
+  const defaults = unset.context.getDefaultPreferences();
+  assert.equal(defaults.slides_insert_target, 'current_slide');
+  assert.equal(defaults.slides_insert_warning_chars, '1000');
+});
+
+test('the Slides settings are read as the slider and the two targets can hold them', () => {
+  const { context } = loadMigrations({});
+  assert.equal(context.normalizeSlidesInsertTarget_('new_slide'), 'new_slide');
+  for (const junk of ['', null, undefined, 'NEW_SLIDE', 'next', 'true']) {
+    assert.equal(context.normalizeSlidesInsertTarget_(junk), 'current_slide', String(junk));
+  }
+  for (const ok of ['200', '250', '1000', '4000', 1000, ' 1500 ']) {
+    assert.equal(context.normalizeSlidesWarningChars_(ok), Number(String(ok).trim()), String(ok));
+  }
+  for (const junk of ['', null, undefined, '150', '4050', '1025', '1e3', '1000.5', '-1000', 'many']) {
+    assert.equal(context.normalizeSlidesWarningChars_(junk), 1000, String(junk));
+  }
+});
+
