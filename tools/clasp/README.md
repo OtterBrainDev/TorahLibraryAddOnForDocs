@@ -22,7 +22,7 @@ npx --prefix tools/clasp clasp push            # from the repo root; uses .clasp
 Use the pinned `clasp` 3.4.1 for deployment checks. `clasp push` replaces the
 script project's HEAD, which is what you see
 through **Deploy → Test deployments** in your development document. It never
-reaches Marketplace users; see `docs/marketplace-listing.md` §6.
+reaches Marketplace users; see `docs/for-sefaria/marketplace-listing.md` §6.
 
 ## Automatic deploys from GitHub (optional)
 

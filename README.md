@@ -4,8 +4,9 @@ A Google Docs add-on that brings Sefaria-powered source finding, previewing, ins
 
 > This is version 2.0 of *Sefaria for Google Docs*, prepared for Sefaria to
 > publish through its existing Marketplace listing. It is a release candidate:
-> Sefaria has not yet approved or published it. See
-> [`docs/for-sefaria-review.md`](./docs/for-sefaria-review.md).
+> Sefaria has not yet approved or published it. The documents for Sefaria's
+> review are in [`docs/for-sefaria/`](./docs/for-sefaria/README.md); start with
+> [`for-sefaria-review.md`](./docs/for-sefaria/for-sefaria-review.md).
 
 ## Try it before it is published
 
@@ -499,19 +500,19 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 
 ### Documentation
 
-- `docs/CHANGELOG.md` - User-facing changes by release.
-- `docs/google-docs-walkthrough.md` - End-user walkthrough for the current unified workflow.
-- `docs/PRIVACY.md` - Privacy policy. The add-on links to Sefaria's terms of service.
-- `docs/marketplace-listing.md` - Google Workspace Marketplace console package and release procedure.
-- `docs/for-sefaria-review.md` - For Sefaria: review notes, and what is left to publish it under Sefaria's name.
-- `docs/architecture.md`, `docs/regression-log.md`, `docs/versioning.md` - For contributors.
-- `docs/live-test-checklist-2.0.0.md` - The manual pre-release pass in a real Google Doc.
-- `docs/walkthroughs/` - Scripts for live demos.
+- [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) - User-facing changes by release.
+- [`docs/walkthroughs/`](./docs/walkthroughs/README.md) - The end-user guide ([`google-docs-walkthrough.md`](./docs/walkthroughs/google-docs-walkthrough.md)) and five scripts for live demos.
+- [`docs/live-test-checklist-2.0.0.md`](./docs/live-test-checklist-2.0.0.md) - The manual pre-release pass in a real Google Doc.
+- [`docs/PRIVACY.md`](./docs/PRIVACY.md) - Privacy policy. The add-on links to Sefaria's terms of service.
+- [`docs/for-sefaria/`](./docs/for-sefaria/README.md) - For Sefaria: the review notes and what is left to publish it under Sefaria's name, the Marketplace console package and release procedure, the draft upgrade notice, the pre-upstream review and the store assets.
+- [`docs/sefaria-api-migration.md`](./docs/sefaria-api-migration.md) - The Sefaria Texts v3 migration handoff.
+- [`docs/architecture.md`](./docs/architecture.md), [`docs/regression-log.md`](./docs/regression-log.md), [`docs/versioning.md`](./docs/versioning.md) - For contributors.
+- [`docs/archive/`](./docs/archive/README.md) - Earlier planning documents, historical only.
 
 ### Tooling
 
-- `environment.yml` - micromamba / Miniconda environment for the development tools (see [Development tools](#development-tools)).
-- `pre_clasp_qc.sh` - Checks that must pass before `clasp push`.
+- [`environment.yml`](./environment.yml) - micromamba / Miniconda environment for the development tools (see [Development tools](#development-tools)).
+- [`pre_clasp_qc.sh`](./pre_clasp_qc.sh) - Checks that must pass before `clasp push`.
 - `tools/clasp/` - The pinned clasp and the optional deploy workflow ([README](./tools/clasp/README.md)).
 - `tools/hebrew-font-coverage/`, `tools/mishneh-torah-sections/`, `tools/proper-names/` - Generators for the generated `.gs` files, each with its own README.
 - `tools/check-sefaria-v3.js` - Opt-in live checks against Sefaria (`node tools/check-sefaria-v3.js`).

@@ -12,4 +12,4 @@ current documentation depends on them.
 | `ui-refactor-checklist.md`, `ui-refactor-guardrails.md` | Working rules and checklist for the shared-CSS/JS refactor |
 
 For the current state, start with [`../architecture.md`](../architecture.md)
-and [`../for-sefaria-review.md`](../for-sefaria-review.md).
+and [`../for-sefaria/for-sefaria-review.md`](../for-sefaria/for-sefaria-review.md).

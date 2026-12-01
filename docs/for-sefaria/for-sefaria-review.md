@@ -4,7 +4,7 @@ Written 2026-11-17 against the 2.0.0 release candidate (816 tests passing,
 `pre_clasp_qc.sh` clean, preference schema 31).
 
 The dated counts describe the original review. The current source targets
-2.0.0, preference schema 34. The [API handoff](sefaria-api-migration.md)
+2.0.0, preference schema 35 ([`docs/VERSION.json`](../VERSION.json)). The [API handoff](../sefaria-api-migration.md)
 records the Texts v3 migration and related behavior. The engineering review
 below identifies what can be verified in source and which checks require
 the release candidate running in Google Docs.
@@ -22,7 +22,7 @@ account**: it carries Sefaria's name and links.
 Section 3 says what the rename covered and what is left; section 4 is the
 publishing work; the rest is context for whoever reviews it. To run this
 build in a Google Doc without publishing anything, follow
-[Try it before it is published](../README.md#try-it-before-it-is-published)
+[Try it before it is published](../../README.md#try-it-before-it-is-published)
 in the README.
 
 ---
@@ -231,7 +231,7 @@ is empty).
 **Where data goes.** Add-on API requests go to `www.sefaria.org`. User input is
 URL-encoded. Passage retrieval uses Texts v3, while Ref, Versions, search,
 sheets, dictionaries and citation detection retain their own supported
-endpoints. The [migration handoff](sefaria-api-migration.md) records exact
+endpoints. The [migration handoff](../sefaria-api-migration.md) records exact
 routes, edition-gap policy and pending live validation. There is no
 server of the publisher's, no account and no analytics. *Link Texts with Sefaria* sends candidate passages by default, and
 *Insert Source from Selection* submits the selection for reference detection.
@@ -284,14 +284,14 @@ The sweep started from commit `b5d6634` (PR #78). The follow-up pins clasp
 3.4.1 and its patched 7.x gaxios dependency, limits the workflow token to
 read access, disables checkout credential persistence, and restricts
 deployment to `master`. The deploy credential is available only in the push
-step and its temporary file is removed on exit. See [Security](../SECURITY.md)
+step and its temporary file is removed on exit. See [Security](../../SECURITY.md)
 for private reporting.
 
 | Area | Evidence reviewed | Remaining check |
 | --- | --- | --- |
 | Regression testing | Node tests, pre-clasp QC, and the clasp file list. Cases cover original and translated text, exact editions, settings migrations, and sidebar behavior. | Record results on the exact Apps Script test deployment. Exercise fresh install, upgrade from 1.0 and current user preferences, insertion, linking, and real keyboard and screen-reader behavior. |
 | Dependencies | npm reported zero advisories for the test lockfile and a separate lookup of the pinned jQuery version. After the upgrade, the deployment tree still reports Zod and its parent clasp for one advisory, [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Clasp imports Zod in its optional MCP server. The deployment runs only push. | Recheck before release and track a compatible upstream Zod update. Verify GitHub branch rules, deployment-environment approvals, and vulnerability reporting in the publishing repository. |
-| Attribution and rights | [MIT notice](../LICENSE.md), [STEPBible credit and CC BY 4.0](../tools/proper-names/README.md), and [edition-level text and license handling](sefaria-api-migration.md). The release manifest still uses a Merkaz-hosted logo. | Confirm Sefaria’s name, logo, hosted assets, linked privacy policy and terms, and edition reuse policy before publication. |
+| Attribution and rights | [MIT notice](../../LICENSE.md), [STEPBible credit and CC BY 4.0](../../tools/proper-names/README.md), and [edition-level text and license handling](../sefaria-api-migration.md). The release manifest still uses a Merkaz-hosted logo. | Confirm Sefaria’s name, logo, hosted assets, linked privacy policy and terms, and edition reuse policy before publication. |
 | Release traceability | Code, version manifest, live checklist and separate numbered Marketplace version. | Record the commit, CI run, Apps Script project and test deployment, tested cohorts, release version, reviewer, and previous version for rollback. |
 
 Locally, all 1,092 tests and pre-clasp QC passed. The pinned CLI listed all

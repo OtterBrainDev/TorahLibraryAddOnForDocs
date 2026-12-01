@@ -7,5 +7,5 @@ expected and observed behavior. Use a copy with synthetic document text
 and remove OAuth tokens, private references, and personal data from reports.
 
 The add-on's permissions, document data flow, and storage are documented in
-[Privacy](docs/PRIVACY.md). The [Sefaria review guide](docs/for-sefaria-review.md)
+[Privacy](docs/PRIVACY.md). The [Sefaria review guide](docs/for-sefaria/for-sefaria-review.md)
 covers release verification and outstanding approvals.

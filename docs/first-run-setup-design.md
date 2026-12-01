@@ -510,7 +510,7 @@ pattern, so its migration test cites that row.
   another preference key, migration and schema bump. So the tip is out of scope
   for 2.0.0 and listed in §12.
 
-`docs/marketplace-listing.md` and the store screenshots are updated in the
+`docs/for-sefaria/marketplace-listing.md` and the store screenshots are updated in the
 release that ships this, not before.
 
 ---

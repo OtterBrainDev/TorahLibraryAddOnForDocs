@@ -34,11 +34,11 @@
     { "file": "docs/walkthroughs/2-developer.md", "shows": "`docs/live-test-checklist-2.0.0.md` covers the rest" },
     { "file": "docs/walkthroughs/2-developer.md", "shows": "`clasp version \"v2.0.0\"`" },
     { "file": "docs/google-docs-walkthrough.md", "shows": "as it is today (v2.0;", "line": true },
-    { "file": "docs/marketplace-listing.md", "shows": "`docs/VERSION.json` at `2.0.0`" },
-    { "file": "docs/marketplace-listing.md", "shows": "Tag the release commit `v2.0.0`" },
-    { "file": "docs/marketplace-listing.md", "shows": "Script version: `clasp version \"v2.0.0\"`" },
-    { "file": "docs/marketplace-listing.md", "shows": "`docs/live-test-checklist-2.0.0.md` passed" },
-    { "file": "docs/marketplace-listing.md", "shows": "clasp version \"v2.0.0\"      # the add-on version" }
+    { "file": "docs/for-sefaria/marketplace-listing.md", "shows": "`docs/VERSION.json` at `2.0.0`" },
+    { "file": "docs/for-sefaria/marketplace-listing.md", "shows": "Tag the release commit `v2.0.0`" },
+    { "file": "docs/for-sefaria/marketplace-listing.md", "shows": "Script version: `clasp version \"v2.0.0\"`" },
+    { "file": "docs/for-sefaria/marketplace-listing.md", "shows": "`docs/live-test-checklist-2.0.0.md` passed" },
+    { "file": "docs/for-sefaria/marketplace-listing.md", "shows": "clasp version \"v2.0.0\"      # the add-on version" }
   ],
 
   "_changelog": "docs/CHANGELOG.md carries a `## v<version>` heading for this version. While 'pending-release' the heading ends '(release pending)' and `released` is null; at release, set status 'released', the ISO date in `released`, and the same date in place of '(release pending)'. Work after that collects under `## Unreleased` until the next 2.0.X build consolidates it.",
