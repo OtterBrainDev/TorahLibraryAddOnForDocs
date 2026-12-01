@@ -139,12 +139,26 @@ You can search for:
 - a traditional citation — `Hil. Shabbat 1:1`, `Rambam, Hil. Teshuvah 3:4`
 - a book title, a phrase from the text, or a sefaria.org link
 
+A traditional citation of the Mishneh Torah opens under the title Sefaria
+files it by: `Hil. Shabbat 1:1` opens *Mishneh Torah, Sabbath 1:1*. A name
+that could mean more than one section is left as you wrote it.
+
 If nothing matches, the sidebar suggests related titles. While the search box
 is empty, the tab lists your most recent and pinned sources.
 
+Results come in two lists. **Library matches** holds what your search names:
+the reference itself, and titles that match. **Search results** holds passages
+that contain your words, grouped by corpus. Each search result is one passage,
+however many editions of it matched; its row shows the passage (*Genesis
+1:3*), where it sits in the library (*Tanakh › Torah*), the languages that
+matched (*EN*) and the words found. A line under the list says how many
+passages are shown, and **Show more results** adds the next page when Sefaria
+has more.
+
 Result tools:
 
-- **A א** — show only works with a translation in a given language.
+- **A א** — show only passages with a translation in a given language.
+  Results stay listed while they are checked.
 - **Rel. ▾** — sort by relevance, A–Z, Z–A, category, or most recent.
 - **❌** on a result group hides that group; **⤦ Restore Corpus** brings it back.
 - <kbd>↑</kbd> / <kbd>↓</kbd> from the search box move through results;
@@ -422,7 +436,10 @@ A blank field uses *HaShem*.
 In Texts search, the **Aא language filter** shows results with at least one
 translation containing text in any selected language. The original alone
 does not qualify. For a book title, the check covers the opening section
-returned by Sefaria. Use **Any** to show results without this filter.
+returned by Sefaria. A result found in a translation qualifies at once; the
+others stay listed while they are checked and are removed only when Sefaria
+answers that the passage has no such translation. Use **Any** to show results
+without this filter.
 
 ## Link Texts with Sefaria
 
@@ -492,7 +509,7 @@ choices are retained when the add-on updates.
 | Display and Arrangement | Hebrew and translation; Hebrew on the right |
 | Line numbers / Line by line | On / Off |
 | Citation credit / title links | On |
-| Commentary / Notes (Insertion Defaults → Texts) | Default / Omit |
+| Commentary / Notes (Insertion Defaults → Texts) | Default / Separate |
 | Transliteration | Off |
 | Vowels / Punctuation | On |
 | Fonts and sizes | Match the document |

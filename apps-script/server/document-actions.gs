@@ -403,8 +403,7 @@ function buildLinkerScanRequest_(docText, prefs) {
     return { payload: docText, segments: null, scannedChars: docText.length, totalChars: docText.length };
   }
 
-  const titles = getSefariaTitlesCached_();
-  const scan = buildLinkerScanPayload_(docText, titles);
+  const scan = buildLinkerScanPayload_(docText, getLinkerTitleTokensCached_());
   if (!scan.payload) {
     return null;
   }
@@ -1021,14 +1020,15 @@ function scanDocumentForReferences(requestedScope) {
     isAlreadyLinked: isAlreadyLinked
   });
   // Look the unmatched ones up the way the sidebar search would.
-  const recovery = recoverUnmatchedCitations_(classified.unmatched, function (requests) {
-    return UrlFetchApp.fetchAll(requests);
-  }, docText);
+  // One retrying fetchAll for the whole scan: a batch Sefaria refuses (429)
+  // is sent once more after a pause, twice a scan at most.
+  const fetchAll = makeRetryingFetchAll_();
+  const recovery = recoverUnmatchedCitations_(classified.unmatched, fetchAll, docText);
   const existingMatches = classified.matches.concat(recovery.recovered);
   const repeated = recoverRepeatedLinkerMatches_({
     docText: docText, scan: scan, rawMatches: rawMatches, refData: response.refData || {},
     existingMatches: existingMatches, isAlreadyLinked: isAlreadyLinked
-  }, function (requests) { return UrlFetchApp.fetchAll(requests); });
+  }, fetchAll);
   // Keep each physical occurrence. A duplicate API row for the identical
   // span is not another citation; preserve distinct offsets regardless of ref.
   const bySpan = new Map();
@@ -1432,9 +1432,10 @@ var LINKER_INSERT_OVERRIDE_KEYS_ = {
   transliteration_scheme: 'scheme',
   transliteration_position: ['below', 'left', 'right'],
   nekudot: 'boolean',
-  nekudot_filter: ['always', 'tanakh', 'false'],
+  // "false": what Off stored before it stored "never"; an open dialog may still send it.
+  nekudot_filter: ['always', 'tanakh', 'never', 'false'],
   teamim: 'boolean',
-  teamim_filter: ['available', 'tanakh', 'torah', 'false'],
+  teamim_filter: ['available', 'tanakh', 'torah', 'never', 'false'],
   hebrew_punctuation: 'boolean',
   translation_punctuation: 'boolean',
   include_transliteration_default: 'boolean',

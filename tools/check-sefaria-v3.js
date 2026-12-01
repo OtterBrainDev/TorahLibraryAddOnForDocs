@@ -47,7 +47,7 @@ const ctx = {
   CacheService: { getUserCache: () => ({ get: (key) => cache[key] || null, put: (key, value) => { cache[key] = value; } }) },
 };
 vm.createContext(ctx);
-for (const file of ['preferences', 'source-text', 'text-processing', 'citation-abbreviations', 'sefaria-fetch']) {
+for (const file of ['preferences', 'source-text', 'text-processing', 'mishneh-torah-sections', 'citation-abbreviations', 'sefaria-fetch']) {
   const name = 'apps-script/server/' + file + '.gs';
   vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), ctx, { filename: name });
 }
@@ -231,6 +231,38 @@ check('commentary: Davidson bold base and explanation', () => {
   assert.ok(sourceOutput(d, 'keep').text.length > sourceOutput(d, 'only').text.length);
   assert.equal(sourceOutput(d, 'keep').text, sourceOutput(d, 'discard').text);
   return { ref: d.ref, profile: ctx.sourceCommentaryProfile_(d) };
+});
+
+// Traditional citation forms (citation-abbreviations.gs). Sefaria's Ref API
+// accepts none of the word-for-word forms for most sections; the lookup must
+// land on the title the section is filed under.
+for (const [cited, ref] of [
+  ['Hil. Shabbat 1:1', 'Mishneh Torah, Sabbath 1:1'],
+  ['Rambam, Hilchos Teshuva 3:4', 'Mishneh Torah, Repentance 3:4'],
+  ['Hil. Avodah Zarah 2:3', 'Mishneh Torah, Foreign Worship and Customs of the Nations 2:3'],
+  ['Hil. Nachalot 1:1', 'Mishneh Torah, Inheritances 1:1'],
+]) {
+  check('citation: ' + cited, () => {
+    const tried = ctx.buildReferenceVariants_(cited);
+    const d = ctx.findReference(cited);
+    assert.ok(d, 'nothing resolved; tried ' + JSON.stringify(tried));
+    assert.equal(d.ref, ref);
+    assert.equal(d.indexTitle, ref.replace(/ [0-9:]+$/, ''));
+    assert.ok(ctx.versionHasText_(d.he));
+    return { ref: d.ref, heRef: d.heRef, tried: tried.indexOf(ref) + 1 };
+  });
+}
+check('citation: every Mishneh Torah section title is one Sefaria accepts', () => {
+  // The Ref API, one request a second: Sefaria refuses bursts.
+  const refused = [];
+  ctx.MISHNEH_TORAH_SECTIONS_.forEach((section) => {
+    execFileSync('sleep', ['1']);
+    const title = 'Mishneh Torah, ' + section[0];
+    const meta = JSON.parse(fetchResponse('https://www.sefaria.org/api/ref/' + encodeURIComponent(title)).getContentText());
+    if (meta.is_ref !== true || meta.index_title !== title) refused.push(title);
+  });
+  assert.deepEqual(refused, []);
+  return { sections: ctx.MISHNEH_TORAH_SECTIONS_.length };
 });
 
 console.log(JSON.stringify({

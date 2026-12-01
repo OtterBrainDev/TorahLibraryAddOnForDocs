@@ -141,8 +141,20 @@ The add-on centers on a unified sidebar that combines direct lookup and search i
 
 The sidebar groups results into:
 
-- **Library matches** first
-- **Search results** second
+- **Library matches** first: what the search text names, that is the
+  reference itself and titles that match.
+- **Search results** second: passages that contain the words, one row per
+  passage however many editions matched, grouped by corpus. Each row shows
+  the passage, its place in the library and the languages that matched.
+
+Every passage found is listed and a line under the list says how many. When
+Sefaria has more, **Show more results** fetches the next page. With a
+translation language selected in **A א**, results stay listed while their
+translations are checked and are removed only when Sefaria answers that the
+passage has none in that language.
+
+A traditional citation of the Mishneh Torah (`Hil. Shabbat 1:1`) is looked up
+under the title Sefaria files the section by (`Mishneh Torah, Sabbath 1:1`).
 
 ### Display and layout controls
 
@@ -184,7 +196,7 @@ Other editions retain their words and source emphasis; a verse with malformed
 brackets stays whole.
 
 **Notes** separately controls marked footnotes in Hebrew and translation:
-**Omit** (the default), **Inline**, or **Separate**. Separate adds a labelled
+**Separate** (the default), **Inline**, or **Omit**. Separate adds a labelled
 Notes text section below the passage or each aligned line; it does not create
 native Google Docs footnotes. Dropping commentary never removes a note
 requested with Inline or Separate.
@@ -292,7 +304,7 @@ substantially expands it, including:
 - **Your choices, remembered:** use saved defaults and profiles, or change insertion settings for the current sidebar session. Revert and Save as defaults wait for pending saves.
 - **Choose exact editions:** selected editions survive formatting changes. With Translation only or bilingual Stacked output, Ctrl/Cmd-click to pick individual translations or Shift-click for a range; insertion follows selection order. The preview lists multiple selections by name.
 - **Flexible source sheets:** insert original text, translation or both, side by side or stacked, with aligned verses, line numbers, transliteration and separate title links. Missing text keeps its place in aligned rows.
-- **Commentary and Notes:** Default, Combine and Drop recognize verified conventions in Davidson's English Talmud and Silverstein's Rashi Chumash and Rashi Ketuvim; unknown conventions preserve the words. Independently choose Omit (default), Inline or Separate for marked notes. Separate creates a Notes text section, not native Docs footnotes.
+- **Commentary and Notes:** Default, Combine and Drop recognize verified conventions in Davidson's English Talmud and Silverstein's Rashi Chumash and Rashi Ketuvim; unknown conventions preserve the words. Independently choose Separate (default), Inline or Omit for marked notes. Separate creates a Notes text section, not native Docs footnotes.
 - **Faithful retrieval and credits:** current Sefaria Texts v3 preserves the selected edition's identity and credits; partial editions retain their gaps instead of borrowing text from another edition. A requested language with no text cannot create an empty inserted block.
 - **Appearance and Hebrew text:** choose vowels, cantillation, punctuation, divine-name mappings, transliteration styles, typography and citation styling.
 - **Document tools:** link existing citations, insert from a selected citation, revisit sources in the Session Library, transform divine names, unlink sources and count gematriya.

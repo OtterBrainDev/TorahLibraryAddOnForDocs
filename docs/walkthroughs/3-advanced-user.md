@@ -68,10 +68,10 @@ the same for the citation.
   without bold. The sidebar's Insertion Options has the same control for one
   session. It applies to the translation only; the Hebrew always keeps its
   own bold and italics.
-- **Notes** (top of Insertion Defaults → Texts): **Omit / Inline / Separate**, independently of
-  Commentary. Omit is the default and leaves out marked source footnotes in
-  either language. Inline includes them in parentheses. Separate collects
-  labelled notes below the passage, or below each line with Line by line.
+- **Notes** (top of Insertion Defaults → Texts): **Separate / Inline / Omit**, independently of
+  Commentary. Separate is the default and collects labelled notes below the
+  passage, or below each line with Line by line. Inline includes marked source
+  footnotes in parentheses. Omit leaves them out, in either language.
   These are ordinary text sections, not native Google Docs footnotes.
 - **Language** (Translation section): the preferred translation language, if
   you don't work in English.
@@ -126,19 +126,19 @@ Open **Texts** and press <kbd>/</kbd> to jump to the search box. Try:
 | --- | --- |
 | `berakhot 2a` | Talmud by daf |
 | `ברכות ב.` or `בראשית א׳:א׳` | Hebrew references, with geresh and gershayim |
-| `Hil. Shabbat 1:1`, `Rambam, Hil. Teshuvah 3:4` | Traditional citations expand to *Mishneh Torah, Hilchot…* |
+| `Hil. Shabbat 1:1`, `Rambam, Hil. Teshuvah 3:4` | Traditional citations open under the title Sefaria files the section by: *Mishneh Torah, Sabbath 1:1*, *Mishneh Torah, Repentance 3:4* |
 | `the torah a womens commentary deuteronomy 29 9-14` | Titles match whatever the punctuation or capitalisation |
 | `https://www.sefaria.org/Genesis.1.1` | Paste a Sefaria link |
-| `in the beginning` | Phrase search across the library |
-| `Genesis` (whole book) | Opens at its first chapter: the preview is titled *Genesis 1*, and Add Source inserts that chapter only |
+| `in the beginning` | Phrase search across the library: one row per passage under **Search results**, by corpus, each with its place in the library and the languages that matched; a line says how many passages are shown and **Show more results** fetches the next page |
+| `Genesis` (whole book) | Listed as *Table of contents*: pick it, choose a chapter and **Open section** to preview it; Add Source inserts that chapter only |
 | `Mishneh Torah` (a heading with no text) | Not insertable; pick a passage |
 
 - <kbd>↑</kbd>/<kbd>↓</kbd> then <kbd>Enter</kbd> picks a result without the
   mouse.
 - **Close matches** appear after the exact results when you've made a typo or
   left out a word. Click the one you meant; they're never picked for you.
-- **A א** filters to works with a translation in a language you choose.
-  **Rel. ▾** sorts. **❌** hides a whole group, and **⤦ Restore Corpus**
+- **A א** filters to passages with a translation in a language you choose;
+  results stay listed while they are checked. **Rel. ▾** sorts. **❌** hides a whole group, and **⤦ Restore Corpus**
   brings it back.
 - Click into an empty search box to see recent searches.
 - **‹ Prev / Next ›** on the selected source move to the neighbouring passage.

@@ -28,7 +28,7 @@ Open **Extensions → Sefaria for Google Docs**. In a test deployment, open the
 | Version 1.0 | Version 2.0 |
 | --- | --- |
 | **Add Sources with Sefaria** sidebar | The same menu label in the 1.0 preset; **Texts** if Voices or Lexicon is enabled. |
-| Search bar, with a dropdown of sections when you type a book name | The same box. Results appear as you type, from an English or Hebrew reference (`בראשית א:א`), a title, a traditional citation (`Hil. Shabbat 1:1`), a sefaria.org link or a phrase; near-misses come under *Close matches*. |
+| Search bar, with a dropdown of sections when you type a book name | The same box. Results appear as you type, from an English or Hebrew reference (`בראשית א:א`), a title, a traditional citation (`Hil. Shabbat 1:1`), a sefaria.org link or a phrase; near-misses come under *Close matches*. A phrase lists each passage once under *Search results*, with **Show more results** for the next page. |
 | A range such as `Genesis 1:1-9` | The same. |
 | Format, edition and translation, chosen for each source | **📰 Insertion Options** (Display, Arrangement, Line by line and Transliteration at the top, with three folding groups for other choices) and **Versions** under the preview, for this source; your usual choice saved in **⚙︎ Preferences → Insertion**. |
 | **Add Source** | **Add Source** (or <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd>), after the **Preview** shows what will go in. |

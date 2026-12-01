@@ -172,9 +172,23 @@ Schema 35 restores Unlink Sources in the shipped Simple layout. The migration re
 | Factory menu order and shared Commentary and Notes help drifted | The Factory test asserts the complete menu. Shared DOM tests pin single controls, tooltip associations, and Notes at the bottom. Chromium with stubbed Apps Script verified the order, label spacing, focus, and Escape at 300 px sidebar width and 600/860 px Preferences widths. |
 | Live host and collaborator behavior | Google Docs host chrome, deployed Apps Script access, and writes under a second editor account still require verification on a designated test deployment. |
 
-### Texts search translation filter
+### Texts search results and the translation filter (2026-12-01)
 
-Title candidates and content hits may omit language metadata or list an edition with no text at the hit. The sidebar uses `getSearchTranslationMatches(refs, selectedLanguages)` to check Texts v3 for non-empty translations. Unknown or unavailable refs do not pass the filter, and a new search supersedes a pending result.
+Found while porting the search to Daf Studio; checked against live Sefaria. The table lists the defects. The same work also enhanced the search (every passage listed, *Show more results*, hits under Search results, the row's path and languages); those are described in `docs/CHANGELOG.md` under *Search enhancements*, not here.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| "let there be light" listed one row. Sefaria's search answers once per edition; the first 24 hits were cut to 10 and only then merged by passage, and the first 12 were all Genesis 1:3. | **a cap applied before the merge it was meant to follow.** `mergeSearchHitsByPassage` (pure, `results-render`) merges everything the server sent before anything is counted. | `test/tests/search-result-merge.test.js`, on Sefaria's own answer |
+| A hit's row was titled with its book ("Genesis"); the passage was only in `data-ref`. | The label was the last part of the hit's path. It is the ref; the path above the book is the row's secondary text. | same |
+| Every hit said "Single version". | The row read `availableLangs` / `versions`, which a real hit never carries; it carries `lang`, `languageFamilyName`, `version`, `isPrimary` for the one edition matched. `lang` is `en` for every non-Hebrew edition, so the language is read from the edition's `[xx]` suffix and its family. | same |
+| With a language filter on (the default), the list was empty until up to 36 refs had been checked, two requests each. | **unknown was treated as absent.** A hit in a translation proves its language; only rows of unknown language are checked (12 at most), they stay listed meanwhile, and the server's `checked` list separates "no such translation" from "could not be answered". | `test/tests/search-tabs.test.js`, `test/tests/search-translation-filter.test.js` |
+| After arrowing to a row and searching again, Enter opened that row of the new results. | `keyboardResultIndex` was reset only on a tab change. It is reset when a run is shown and whenever the rows are redrawn. | `test/tests/search-result-merge.test.js` |
+| "Hil. Shabbat 1:1" resolved to nothing, in the sidebar and in Link Texts' retry. Not a Texts v3 regression: the older Texts API refuses the same forms. Sefaria registers "Mishneh Torah, Hilchot Shabbos" but no "Hilchot Shabbat", and nothing without the work's name. | **the expansion was written to a guess about Sefaria's titles and tested only against mocks.** The section name is looked up in `server/mishneh-torah-sections.gs`, generated from Sefaria's title variants. | `test/tests/citation-abbreviations.test.js`; live: `node tools/check-sefaria-v3.js citation` |
+| The title catalogue was never cached. | It was cached only if it fit one 100 KB value; it is 3.3 MB. The comment said "chunked"; the code did not chunk. | `test/tests/titles-cache.test.js` |
+
+### Texts search translation filter (superseded by the table above)
+
+Title candidates and content hits may omit language metadata or list an edition with no text at the hit. The sidebar uses `getSearchTranslationMatches(refs, selectedLanguages)` to check Texts v3 for non-empty translations. A new search supersedes a pending result. (Unknown or unavailable refs did not pass the filter then; since 2026-12-01 they stay listed.)
 
 ### Preferences bootstrap in shared Docs
 

@@ -210,7 +210,7 @@
 
       if (type === 'vowels') {
         byId('nekudot').value = value === 'never' ? 'false' : 'true';
-        byId('nekudot_filter').value = value === 'tanakh' ? 'tanakh' : (value === 'never' ? 'false' : 'always');
+        byId('nekudot_filter').value = value === 'tanakh' ? 'tanakh' : (value === 'never' ? 'never' : 'always');
       } else if (type === 'cantillation') {
         byId('teamim').value = value === 'never' ? 'false' : 'true';
         byId('teamim_filter').value = value;

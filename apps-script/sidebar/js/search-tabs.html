@@ -130,6 +130,8 @@ function createSearchRun(mode, query, options) {
     count: 0,
     background: !!options.background,
     afterSearch: null,
+    // Texts: the paging of its search results (search-controller).
+    more: null,
     hooksPending: false,
     openEntry: options.openEntry || null
   };
@@ -168,6 +170,9 @@ function startSearchRun(mode, query, options) {
 }
 
 function showNewSearchRun(run) {
+  // The arrow-key target belonged to the results this run replaces: Enter in
+  // the search box must search again, not open that row of the new list.
+  keyboardResultIndex = -1;
   queryState = run.queryState;
   resultPostProcessState = run.postState;
   SEARCH_TABS[run.mode].clearSelection();
