@@ -809,6 +809,9 @@ different repo.
 - `test/tests/` — Node unit tests.
 - `test/ui/` — contract / snapshot / wiring tests.
 - `pre_clasp_qc.sh` — the last line of defense before `clasp push`.
+- `environment.yml` — micromamba / Miniconda environment for the
+  development tools (Node 22, Python 3, Bash 4+, git, fontTools); the npm
+  packages still come from `npm ci`. See README *Development tools*.
 
 ### Selection and setup contracts
 

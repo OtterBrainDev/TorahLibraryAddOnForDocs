@@ -11,10 +11,39 @@ A Google Docs add-on that brings Sefaria-powered source finding, previewing, ins
 
 This build is not on the Marketplace. To run it, push it to an Apps Script
 project of your own and open it as a test deployment. It takes about ten
-minutes and needs Node.js 22 and a Google account. Nothing here touches the
-published add-on or its users.
+minutes and needs a Google account and the tools in
+[Development tools](#development-tools) (Node.js 22 with npm and npx, Python
+3, Bash 4 or later, git). Nothing here touches the published add-on or its
+users. The commands are for a macOS or Linux terminal; on Windows, use WSL.
 
-1. **Get the code and check it.**
+1. **Download the code.**
+
+   ```bash
+   git clone https://github.com/TheMerkazDev/SefariaForGoogleDocs2.0.git
+   ```
+
+   ```bash
+   cd SefariaForGoogleDocs2.0
+   ```
+
+   Without git, download the ZIP instead and work in the folder it unpacks:
+
+   ```bash
+   curl -L -o SefariaForGoogleDocs2.0.zip https://github.com/TheMerkazDev/SefariaForGoogleDocs2.0/archive/refs/heads/master.zip
+   ```
+
+   ```bash
+   unzip SefariaForGoogleDocs2.0.zip && cd SefariaForGoogleDocs2.0-master
+   ```
+
+   A ZIP can't be updated with `git pull`; download it again instead.
+
+2. **Install the tools,** if you don't have them already: see
+   [Development tools](#development-tools) for a ready-made micromamba or
+   Miniconda environment. Activate it in every new terminal before the steps
+   below.
+
+3. **Install the test dependency and check the code.**
 
    ```bash
    npm ci
@@ -26,18 +55,20 @@ published add-on or its users.
 
    Expect 0 failing and 0 skipped.
 
-2. **Allow clasp to push for your account.** Turn on the Apps Script API at
+4. **Allow clasp to push for your account.** Turn on the Apps Script API at
    <https://script.google.com/home/usersettings>.
 
-3. **Create an empty Apps Script project.** Open <https://script.new>, name
+5. **Create an empty Apps Script project.** Open <https://script.new>, name
    the project, then copy its ID from ⚙ **Project Settings → IDs → Script
    ID**.
 
-4. **Point this checkout at your project.** In `.clasp.json`, replace the
+6. **Point this checkout at your project.** In `.clasp.json`, replace the
    `scriptId` with yours. The ID committed there is the development project:
    you cannot push to it. Keep this change out of your commits.
 
-5. **Push the code.**
+7. **Push the code.** The first command installs the pinned clasp into
+   `tools/clasp/node_modules`; `npx --prefix tools/clasp` runs that copy, so
+   you don't need clasp installed globally.
 
    ```bash
    npm ci --prefix tools/clasp --ignore-scripts
@@ -56,14 +87,16 @@ published add-on or its users.
    ```
 
    `-f` lets this repository's manifest (`apps-script/appsscript.json`, four
-   OAuth scopes) replace the new project's empty one.
+   OAuth scopes) replace the new project's empty one. The QC script must end
+   with no failures; its warning *clasp not found; skipped clasp status check*
+   only means clasp isn't installed globally, and is expected.
 
-6. **Open it in a document.** Reload the Apps Script editor, then **Deploy →
+8. **Open it in a document.** Reload the Apps Script editor, then **Deploy →
    Test deployments**. Choose the **Editor Add-on** type and **Create new
    test**: version *Latest Code*, config *Installed and enabled*, and a Google
    Doc you don't mind testing in. Save it, select it and click **Execute**.
 
-7. **Use it.** In the document that opens, go to **Extensions → Sefaria for
+9. **Use it.** In the document that opens, go to **Extensions → Sefaria for
    Google Docs**. Google asks you to authorize the first time; on a personal
    account it may first say the app is unverified, which is expected for a
    project of your own (**Advanced → Go to …**).
@@ -77,7 +110,8 @@ Things to know:
   **Extensions** with the same name. The one with a **Texts** item (or **Add
   Sources with Sefaria** after the 1.0 setup preset) and a **Help** submenu
   is this build.
-- To update, pull, run the push command again and reload the document.
+- To update, run `git pull` in the checkout, run `npm ci` and the push
+  command again, and reload the document.
 - `clasp push` uploads about a hundred files, so copying them into the
   editor by hand is not practical.
 
@@ -86,6 +120,60 @@ five-minute first run, the
 [live test checklist](./docs/live-test-checklist-2.0.0.md) is the full
 pre-release pass, and [`tools/clasp/README.md`](./tools/clasp/README.md)
 covers the pinned clasp and the optional deploy workflow.
+
+## Development tools
+
+Everything the commands in this README and in the repository's scripts call:
+
+| Tool | Used by |
+| --- | --- |
+| Node.js 22, with npm and npx | `npm test`; clasp; `pre_clasp_qc.sh` (script syntax check); `tools/check-sefaria-v3.js`, `tools/sync-source-text.js` |
+| Python 3 (standard library) | `pre_clasp_qc.sh` (most of its checks); `tools/check-sefaria-v3.js` (fetches through it); `tools/*/generate.py` |
+| Bash 4 or later | `pre_clasp_qc.sh` (`mapfile`). macOS's own `/bin/bash` is 3.2 and fails |
+| git | downloading the code; `tools/proper-names` and `tools/hebrew-font-coverage` clone their source data |
+| fontTools (Python) | `tools/hebrew-font-coverage/generate.py` only |
+| clasp 3.4.1 | pushing to Apps Script. An npm package pinned in `tools/clasp/`, installed by `npm ci --prefix tools/clasp --ignore-scripts` and run with `npx --prefix tools/clasp clasp …` |
+| linkedom | the HTML-sanitizer tests only. The one devDependency, installed by `npm ci` |
+
+[`environment.yml`](./environment.yml) provides all but the two npm packages,
+from conda-forge, as an environment named `sefaria-gdocs`. It works with
+either [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html)
+or [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install).
+Run these from the repository root.
+
+**micromamba**
+
+```bash
+micromamba create -f environment.yml
+```
+
+```bash
+micromamba activate sefaria-gdocs
+```
+
+**Miniconda (conda)**
+
+```bash
+conda env create -f environment.yml
+```
+
+```bash
+conda activate sefaria-gdocs
+```
+
+Then, in the activated environment, install the two npm packages:
+
+```bash
+npm ci
+```
+
+```bash
+npm ci --prefix tools/clasp --ignore-scripts
+```
+
+When `environment.yml` changes, update the environment with
+`micromamba install -n sefaria-gdocs -f environment.yml` or
+`conda env update -n sefaria-gdocs -f environment.yml --prune`.
 
 ## Privacy
 
@@ -389,7 +477,7 @@ uses the Factory setting. This preview does not save settings or insert text.
 
 All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 
-- `apps-script/server/*.gs` — server logic, one file per domain: `menu.gs` / `menu-layout.gs` (menu and dialogs), `sefaria-fetch.gs` and `search.gs` (Sefaria API), `insertion.gs` (writing sources into the document) and `transliterated-title.gs` (the transliteration column's title), `document-actions.gs` (linking, divine-name transforms, insert from selection), `linker-prefilter.gs` and `citation-abbreviations.gs` (linker support), `preferences.gs`, `text-processing.gs`, `sheets.gs`, `lexicon.gs`, `utils.gs`.
+- `apps-script/server/*.gs` — server logic, one file per domain: `menu.gs` / `menu-layout.gs` (menu and dialogs), `sefaria-fetch.gs` and `search.gs` (Sefaria API), `source-text.gs` (edition-aware processing of source HTML; generates `shared/source-text.html`), `insertion.gs` (writing sources into the document), `insertion-target.gs` (where an insert goes) and `transliterated-title.gs` (the transliteration column's title), `document-actions.gs` (linking, divine-name transforms, insert from selection), `linker-prefilter.gs` and `citation-abbreviations.gs` (linker support), `preferences.gs`, `document-preferences.gs`, `factory-preferences.gs`, `settings-file.gs` (Import/Export) and `settings-profiles.gs` (profiles), `first-run.gs` (first-run setup and the Simple / Everything interface), `hebrew-fonts.gs` (fallback fonts for Hebrew marks), `text-processing.gs`, `sheets.gs`, `lexicon.gs`, `utils.gs`. Generated, never hand-edited: `hebrew-font-coverage.gs`, `mishneh-torah-sections.gs`, `proper-names.gs` (see `tools/`).
 - `apps-script/triggers.gs` — the `onInstall` / `onOpen` simple triggers (kept at the root on purpose; see the file header).
 - `apps-script/appsscript.json` — Apps Script project manifest.
 - `apps-script/attribution.gs` — dual-mode (Apps Script + Node test) helper for translation/source attribution.
@@ -402,9 +490,12 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - `apps-script/sidebar.html` — main sidebar entry template (composes `sidebar/js/*.html` partials).
 - `apps-script/preferences.html` + `apps-script/preferences/` — preferences dialog entry template and its CSS/JS partials.
 - `apps-script/surprise-me.html` + `apps-script/surprise-me/` — surprise-me dialog.
+- `apps-script/first-run-setup.html` + `apps-script/first-run-setup/` — the first-run setup dialog.
+- `apps-script/linker-results.html` — the Link Texts with Sefaria review dialog.
+- `apps-script/startup-fallback.html` — the read-only settings preview shown when personal settings can't be read.
 - `apps-script/help-modal.html`, `feedback-modal.html`, `session-library-modal.html`, `gematriya-count.html`, `release-notes.html` — standalone modal dialogs.
 - `apps-script/css/` — tokens and component styles composed via `include()`.
-- `apps-script/shared/` — ui-head, composition-card, and core shared partials pulled into every entry template.
+- `apps-script/shared/` — partials shared by the entry templates: `ui/` (head and core client helpers), `css/` (including `native-controls`), `composition-card/`, `insertion-options/`, `fonts/`, `surprise-me/` and the generated `source-text.html`.
 
 ### Documentation
 
@@ -414,6 +505,16 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - `docs/marketplace-listing.md` - Google Workspace Marketplace console package and release procedure.
 - `docs/for-sefaria-review.md` - For Sefaria: review notes, and what is left to publish it under Sefaria's name.
 - `docs/architecture.md`, `docs/regression-log.md`, `docs/versioning.md` - For contributors.
+- `docs/live-test-checklist-2.0.0.md` - The manual pre-release pass in a real Google Doc.
+- `docs/walkthroughs/` - Scripts for live demos.
+
+### Tooling
+
+- `environment.yml` - micromamba / Miniconda environment for the development tools (see [Development tools](#development-tools)).
+- `pre_clasp_qc.sh` - Checks that must pass before `clasp push`.
+- `tools/clasp/` - The pinned clasp and the optional deploy workflow ([README](./tools/clasp/README.md)).
+- `tools/hebrew-font-coverage/`, `tools/mishneh-torah-sections/`, `tools/proper-names/` - Generators for the generated `.gs` files, each with its own README.
+- `tools/check-sefaria-v3.js` - Opt-in live checks against Sefaria (`node tools/check-sefaria-v3.js`).
 
 ### Tests
 - `test/tests/*.test.js` - Unit tests for server logic (insertion, attribution, preferences and migrations, Hebrew display and divine names, linker, search normalization, the HTML sanitizer, triggers), loading the real `.gs` files via `vm`.
@@ -430,7 +531,7 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 
 ### 2) Run local unit tests
 
-Prerequisite: Node.js 22 (what CI uses).
+Prerequisite: Node.js 22 (what CI uses); see [Development tools](#development-tools).
 
 ```bash
 npm ci    # once per checkout; installs the test-only devDependency
