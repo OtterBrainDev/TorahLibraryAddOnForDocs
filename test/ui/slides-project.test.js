@@ -182,6 +182,6 @@ test('the Slides add-on\'s version is docs/VERSION-slides.json\'s, wherever it i
 test('the QC script takes either root, and knows the Slides project keeps shared partials under core/', () => {
   const qc = read('pre_clasp_qc.sh');
   assert.match(qc, /ROOT="\$\{1:-\.\}"/);
-  assert.match(qc, /"core\/sidebar\.html", "slides\/preferences\.html", "slides\/overflow-warning\.html"/);
+  assert.match(qc, /"core\/sidebar\.html", "slides\/preferences\.html", "slides\/overflow-warning\.html",\s*"slides\/help-modal\.html"/);
   assert.match(qc, /def resolve_include\(ref, keys\)/);
 });

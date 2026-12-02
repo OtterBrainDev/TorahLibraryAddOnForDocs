@@ -14,6 +14,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const OVERLAY = read('apps-script-slides/slides/sidebar-overlay.html');
 const PREFERENCES = read('apps-script-slides/slides/preferences.html');
+const HELP = read('apps-script-slides/slides/help-modal.html');
 
 let linkedom = null;
 try { linkedom = require('linkedom'); } catch (error) { linkedom = null; }
@@ -29,10 +30,11 @@ function renderedSidebar() {
 
 // ── Opening the sidebar ────────────────────────────────────────────────────
 
-test('the menu: Texts and Preferences', () => {
+test('the menu: Texts, then Preferences and Help', () => {
   const { ctx, ui } = loadSlidesAddon();
   ctx.onOpen({ authMode: 'NONE' });
-  assert.deepEqual(ui.menus, [[{ label: 'Texts', fn: 'textsHTML' }, '-', { label: 'Preferences', fn: 'preferencesPopup' }]]);
+  assert.deepEqual(ui.menus, [[{ label: 'Texts', fn: 'textsHTML' }, '-', { label: 'Preferences', fn: 'preferencesPopup' },
+    { label: 'Help', fn: 'openHelpModal' }]]);
   for (const item of ui.menus[0]) if (item !== '-') assert.equal(typeof ctx[item.fn], 'function', item.fn);
 });
 
@@ -159,13 +161,13 @@ test('what the overlay hides, and what it leaves', needsDom, () => {
   // Not built for Slides yet.
   for (const selector of ['.mode-switch-button[data-sidebar-mode="voices"]', '.mode-switch-button[data-sidebar-mode="lexicon"]',
     '#open-session-library', '.open-actions-panel', '.insert-from-selection-tool', '.open-divine-names-tool', '.open-linker-tool',
-    '.open-surprise-tool', '#open-help-modal', '#open-feedback-modal',
+    '.open-surprise-tool', '#open-feedback-modal',
     '.layout-option[data-layout="he-right"]', '#layout-rows-toggle', '#cc-translit-position-toggle']) {
     assert.ok(document.querySelector(selector), selector + ' is not in the sidebar');
     assert.ok(isHidden(selector), selector + ' should be hidden in Slides');
   }
   // The insert, the search, the insertion options that apply, and Preferences stay.
-  for (const selector of ['#insert-source', '#run-sefaria', '#open-layout-settings', '.open-preferences-tool',
+  for (const selector of ['#insert-source', '#run-sefaria', '#open-layout-settings', '.open-preferences-tool', '#open-help-modal',
     '[data-sidebar-control~="display"]', '#cc-details-toggle', '#cc-lines-toggle',
     '[data-sidebar-control~="vowels"]', '[data-sidebar-control~="cantillation"]', '[data-sidebar-control~="transliteration"]',
     '[data-sidebar-control~="source_link"]', '[data-sidebar-control~="translation_link"]', '[data-sidebar-control~="text_fonts"]']) {
@@ -188,7 +190,7 @@ test('a feature that is not in Slides yet answers with a sentence, not a missing
   const calls = {
     insertSheet: [{}, {}], insertLexiconEntry: [{}], searchLexicon: ['שם'], insertSourceFromSelection: [],
     transformDivineNames: [], linkerHTML: [], surpriseMeHTML: [], insertSurpriseMe: [{}],
-    sessionLibraryPopup: ['{}'], checkSessionLibraryAction: [], openHelpModal: [], openFeedbackModal: [],
+    sessionLibraryPopup: ['{}'], checkSessionLibraryAction: [], openFeedbackModal: [],
   };
   for (const [name, args] of Object.entries(calls)) {
     assert.throws(() => ctx[name](...args), /is not available in Slides yet\.$/, name);
@@ -337,8 +339,78 @@ test('Save sends the two settings as chosen, and they are what the insert then r
 
 test('every Slides page carries the shared Content-Security-Policy', () => {
   // The sidebar is the Docs add-on's template; Preferences includes the same head.
-  for (const page of [read('apps-script-slides/core/sidebar.html'), PREFERENCES]) {
+  for (const page of [read('apps-script-slides/core/sidebar.html'), PREFERENCES, HELP]) {
     assert.ok(page.includes("include('shared/ui/head')"));
   }
   assert.match(read('apps-script-slides/core/shared/ui/head.html'), /<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: /);
+});
+
+// ── Help ───────────────────────────────────────────────────────────────────
+
+test('Help opens the Slides add-on\'s own page, from the menu and the sidebar\'s Help button', () => {
+  const { ctx, ui, html } = loadSlidesAddon();
+  let template = null;
+  const create = ctx.HtmlService.createTemplateFromFile;
+  ctx.HtmlService.createTemplateFromFile = (name) => { template = create(name); return template; };
+  ctx.openHelpModal();
+  assert.equal(ui.dialogs.length, 1);
+  assert.equal(ui.dialogs[0].title, 'Help');
+  assert.deepEqual(html.filter((entry) => entry.did === 'template').map((entry) => entry.name), ['slides/help-modal']);
+  const config = JSON.parse(template.appConfigJson);
+  assert.equal(config.version, JSON.parse(read('docs/VERSION-slides.json')).version);
+  assert.deepEqual(config.slider, { min: 200, max: 4000, step: 50, fallback: 1000 });
+  // The sidebar's Help button asks the same function.
+  assert.match(read('apps-script/sidebar/js/footer-actions.html'), /\$\('#open-help-modal'\)\.on\('click'[\s\S]*?\.openHelpModal\(\);/);
+});
+
+test('the Help page: the shared head, no HTML written from script, links that leave the dialog', () => {
+  for (const partial of ['shared/ui/head', 'shared/css/native-controls', 'css/tokens']) {
+    assert.ok(HELP.includes("include('" + partial + "')"), partial);
+  }
+  assert.doesNotMatch(HELP, /innerHTML|\.html\(|google\.script\.run/);
+  assert.match(HELP, /<script type="application\/json" id="app-config"><\?!= appConfigJson \?><\/script>/);
+  for (const [, attrs] of HELP.matchAll(/<a ([^>]*)>/g)) {
+    assert.match(attrs, /target="_blank"/, attrs);
+    assert.match(attrs, /rel="noopener noreferrer"/, attrs);
+    assert.match(attrs, /href="https:\/\/(www|help)\.sefaria\.org\//, attrs);
+  }
+});
+
+test('Help says what the add-on does: its menu, placement, the warning and what is not built', () => {
+  const text = HELP.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  // The menu it names is the menu there is.
+  const { ctx, ui } = loadSlidesAddon();
+  ctx.onOpen({});
+  const manifest = JSON.parse(read('apps-script-slides/appsscript.json'));
+  assert.match(text, new RegExp('Extensions → ' + manifest.addOns.common.name + ' → ' + ui.menus[0][0].label));
+  for (const item of ui.menus[0]) if (item !== '-' && item.label !== 'Help') assert.ok(text.includes(item.label), item.label);
+  // Every target Preferences offers, and the two buttons of the length warning.
+  assert.match(text, /a new text box that fills the current slide, or a new blank slide after the current one/);
+  const warning = read('apps-script-slides/slides/overflow-warning.html');
+  for (const label of ['Insert anyway', 'Cancel']) {
+    assert.ok(warning.includes('>' + label + '<'), label);
+    assert.ok(text.includes(label), label);
+  }
+  // The range is the server's; the page's fallback text says the same.
+  assert.match(text, /200 to 4,000 characters, 1,000 to start with/);
+  // Every feature the overlay hides that has a name is listed as not built.
+  for (const feature of ['Voices', 'Lexicon', 'Several translations', 'Line by line', 'Link Texts', 'Transform Divine Names',
+    'Insert Source from Selection', 'Surprise Me', 'Session Library']) {
+    assert.ok(text.includes(feature), feature);
+  }
+});
+
+test('the Help page shows the version and range it is sent', () => {
+  const { ctx } = loadSlidesAddon();
+  let template = null;
+  const create = ctx.HtmlService.createTemplateFromFile;
+  ctx.HtmlService.createTemplateFromFile = (name) => { template = create(name); return template; };
+  ctx.openHelpModal();
+  const elements = {};
+  const element = (id) => (elements[id] = elements[id] || { id, textContent: '' });
+  element('app-config').textContent = template.appConfigJson.replace('"min":200', '"min":250');
+  const page = vm.createContext({ document: { getElementById: element } });
+  vm.runInContext(/<script>([\s\S]*?)<\/script>/.exec(HELP)[1], page);
+  assert.equal(elements['sh-version'].textContent, 'Sefaria for Google Slides, version 0.1');
+  assert.equal(elements['sh-slider-range'].textContent, '250 to 4,000 characters, 1,000 to start with');
 });

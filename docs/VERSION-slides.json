@@ -19,6 +19,11 @@
       "file": "docs/slides-addon.md",
       "shows": "**Version: 0.1.**",
       "note": "The design and state document."
+    },
+    {
+      "file": "docs/slides-user-guide.md",
+      "shows": "**Version 0.1: an early version.**",
+      "note": "The end-user guide. Help (slides/help-modal.html) shows SLIDES_ADDON_VERSION_, sent by the server."
     }
   ]
 }
