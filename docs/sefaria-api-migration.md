@@ -218,6 +218,10 @@ qualify, so a commentary such as Bartenura, filed deeper, stays unregistered.
 
 #### The 2026-12-06 corpus survey
 
+The full survey, with every language and Notes as well, is in
+[`edition-survey.md`](edition-survey.md); this section keeps the Commentary
+figures.
+
 No metadata marks an edition as carrying inline commentary, and bold or
 brackets mean different things in different editions, so there is no general
 detector. Instead every English edition of every base text was read: the

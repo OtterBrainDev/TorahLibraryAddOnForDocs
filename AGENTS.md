@@ -944,6 +944,12 @@ different repo.
   `server/mishneh-torah-sections.gs`, the names each Mishneh Torah section is
   cited by and the title Sefaria files it under, from Sefaria's own title
   variants plus `corrections.txt`. Never hand-edit the `.gs`.
+- `docs/edition-survey.md`, `docs/edition-survey/` — the survey of every
+  edition of Sefaria's base texts for inline commentary and notes markup:
+  method, totals, what Commentary and Notes cover and what they don't, and
+  the per-edition CSV. `tools/edition-survey/` takes it again (`survey.py`,
+  `summarize.py`); `reviewed.json` holds the hand verdicts on editions left
+  out. Read it before registering a Commentary edition.
 - `tools/proper-names/` — generates `server/proper-names.gs`, the names the
   transliteration capitalizes, from STEPBible's tagged Tanakh (CC BY 4.0) and
   `talmud-names.txt`. Never hand-edit the `.gs`; add a Talmud name to the
