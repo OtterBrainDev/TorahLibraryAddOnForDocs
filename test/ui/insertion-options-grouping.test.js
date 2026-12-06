@@ -138,6 +138,34 @@ test('closed groups stay available and expose consequential values without savin
   assert.deepEqual(h.changes, []);
 });
 
+test('Notes and Commentary the previewed text gives nothing to do are hidden, left out of the summary, and kept', needsDom, () => {
+  const h = harness();
+  Object.assign(h.state, { notesMode: 'inline', emphasisMode: 'only' });
+  const row = (id) => h.get(id).closest('.cc-row');
+  // updateSidebarTextOptionsAvailability marks the rows; see preview-source-notes.test.js.
+  row('#cc-notes-toggle').classList.add('io-unavailable');
+  row('#cc-emphasis-toggle').classList.add('io-unavailable');
+  h.context.updateInsertionOptions();
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Notes|Commentary/);
+  assert.match(h.get('#io-text-state').textContent, /Vowels on/);
+  assert.equal(h.get('#io-text-group').hidden, false, 'the source controls remain');
+  // Translation only, its punctuation switched off in Preferences: nothing is left to show.
+  h.layout.outputMode = 'en';
+  h.get('.unified-sidebar').setAttribute('data-options-hidden', 'translation_punctuation');
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('#io-text-group').hidden, true);
+  row('#cc-notes-toggle').classList.remove('io-unavailable');
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('#io-text-group').hidden, false);
+  assert.match(h.get('#io-text-state').textContent, /Notes inline/);
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Commentary/);
+  assert.deepEqual([h.state.notesMode, h.state.emphasisMode], ['inline', 'only'], 'hiding never changes a choice');
+  assert.deepEqual(h.changes, []);
+  // Hidden by CSS in any host that sets the class (only the sidebar does).
+  assert.match(readAppScriptFile('shared/insertion-options/css.html'), /\.cc-row\.io-unavailable\s*\{\s*display:\s*none !important;/);
+  assert.doesNotMatch(readAppScriptFile('preferences/js.html') + readAppScriptFile('linker-results.html'), /io-unavailable/);
+});
+
 test('explicitly hidden controls suppress empty groups without hiding an available primary control or changing settings', needsDom, () => {
   const h = harness();
   const hidden = 'display arrangement citation line_by_line line_numbers source_link translation_link vowels cantillation hebrew_punctuation translation_punctuation commentary title_fonts text_fonts';

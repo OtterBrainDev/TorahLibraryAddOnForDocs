@@ -300,6 +300,13 @@
   display: none;
 }
 
+/* The sidebar hides Notes or Commentary while the previewed text gives it
+   nothing to do (updateSidebarTextOptionsAvailability). Only the sidebar
+   sets this class; Preferences and Link Texts always show both. */
+.cc-row.io-unavailable {
+  display: none !important;
+}
+
 /* The sidebar groups the same controls; Preferences and Link Texts retain
    their detailed Source / Translation editors. No duplicate settings. */
 .io-grouped-options .io-inapplicable,

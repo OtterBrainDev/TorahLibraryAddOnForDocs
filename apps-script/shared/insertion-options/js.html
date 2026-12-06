@@ -256,7 +256,8 @@ function updateGroupedInsertionOptions() {
   // Do not use :visible here: every row in a closed <details> is invisible.
   // Availability depends only on its own feature/applicability/hidden flags.
   function available(row) {
-    if (row.hidden || row.classList.contains('io-inapplicable') || row.style.display === 'none') return false;
+    if (row.hidden || row.classList.contains('io-inapplicable') || row.classList.contains('io-unavailable') ||
+        row.style.display === 'none') return false;
     var controls = (row.getAttribute('data-sidebar-control') || '').split(/\s+/);
     return !controls.some(function (id) { return id && hidden.indexOf(id) >= 0; });
   }
@@ -272,8 +273,16 @@ function updateGroupedInsertionOptions() {
   var notes = { omit: 'Notes omitted', inline: 'Notes inline', separate: 'Notes below text' };
   var commentary = { keep: 'Default commentary', discard: 'Commentary combined', only: 'Commentary dropped' };
   var marks = { never: 'off', always: 'on', tanakh: 'Tanakh', torah: 'Torah' };
-  var textParts = [notes[state.notesMode] || notes.separate];
-  if (hasTranslation) textParts.push(commentary[state.emphasisMode] || commentary.keep);
+  // A choice the displayed text gives no effect (io-unavailable) is not
+  // summarized: the summary describes what this insert will do.
+  function shown(selector) {
+    var control = root.querySelector(selector);
+    var row = control && (control.closest('.cc-row') || control);
+    return !!row && !row.classList.contains('io-unavailable');
+  }
+  var textParts = [];
+  if (shown('#cc-notes-toggle')) textParts.push(notes[state.notesMode] || notes.separate);
+  if (hasTranslation && shown('#cc-emphasis-toggle')) textParts.push(commentary[state.emphasisMode] || commentary.keep);
   if (hasSource) {
     textParts.push('Vowels ' + (marks[state.vowelsMode] || 'on'));
     textParts.push('Cantillation ' + (marks[state.cantillationMode] || 'Tanakh'));

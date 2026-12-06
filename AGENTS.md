@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1263 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1264 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -664,6 +664,9 @@ and in `test/ui/`:
   Transliteration stay outside details, roles and hidden settings retain
   their values, summaries expose consequential choices, and the tray contains
   focus while preserving background state. Other hosts retain their editors.
+  Notes and Commentary the previewed text gives nothing to do
+  (`io-unavailable`, set in the sidebar only) are hidden and left out of the
+  summary, their choices kept.
 - `composition-keyboard.test.js` — shared radio and transliteration-style
   keyboard behavior, selected state, Escape containment and focus restoration,
   without changing the separate Voices menu.

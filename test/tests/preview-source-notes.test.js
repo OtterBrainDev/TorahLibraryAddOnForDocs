@@ -288,7 +288,12 @@ test('clearing the preview discards a pending transliteration', () => {
 
 test('preview disables Commentary and Notes independently and keeps them available when several translations need inspection', () => {
   const { ctx, doc, state, render } = preview({ transliteration: false });
-  const disabled = (id) => doc.querySelector('#' + id + ' button').disabled;
+  // A disabled control is also hidden (io-unavailable), never one alone.
+  const disabled = (id) => {
+    const off = doc.querySelector('#' + id + ' button').disabled;
+    assert.equal(doc.querySelector('#' + id).classList.contains('io-unavailable'), off, id);
+    return off;
+  };
   render();
   assert.equal(disabled('cc-emphasis-toggle'), true, 'ordinary JPS edition has no commentary rule');
   assert.equal(disabled('cc-notes-toggle'), false, 'JPS translation contains marked notes');
@@ -307,4 +312,7 @@ test('preview disables Commentary and Notes independently and keeps them availab
   assert.equal(disabled('cc-emphasis-toggle'), false);
   assert.match(doc.querySelector('#io-commentary-tip').textContent, /marks its commentary with brackets/);
   assert.equal(disabled('cc-notes-toggle'), true);
+  ctx.updateSidebarTextOptionsAvailability(null);
+  assert.equal(disabled('cc-notes-toggle'), false, 'nothing previewed: both shown');
+  assert.equal(disabled('cc-emphasis-toggle'), false);
 });

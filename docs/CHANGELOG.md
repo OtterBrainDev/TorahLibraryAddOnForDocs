@@ -106,6 +106,12 @@ search, not repairs.
   editions still keep their words. Help → Insertion Options lists them all,
   and the ⓘ beside Commentary describes the convention of the edition
   shown.
+- **Notes and Commentary show only when they can do something.** In the
+  sidebar's Insertion Options, Commentary is hidden for an edition without a
+  recognized commentary convention, and Notes for a passage without marked
+  footnotes. They used to show greyed out. Your choice is kept, and applies
+  again when you pick a text that has notes or a recognized edition. With
+  several translations chosen both stay, and Preferences always shows both.
 
 ### Documentation updates and improvements
 

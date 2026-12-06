@@ -482,6 +482,10 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   var notesUnavailable = !multiple && !!(hasSource || hasTranslation) &&
     !(hasSource && previewMayHaveNotes(dataIn.he)) && !(hasTranslation && previewMayHaveNotes(dataIn.text));
 
+  // A control that cannot change the displayed text is hidden, not just
+  // disabled: the saved choice stays and applies to the next text that has
+  // notes or a known commentary convention. Nothing previewed, or several
+  // translations that this preview cannot inspect, shows both.
   function update(key, control, disabled, message) {
     var tip = document.querySelector('#io-' + key + '-tip');
     var group = document.querySelector('#' + control);
@@ -491,11 +495,14 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
     Array.prototype.forEach.call(group.querySelectorAll('button'), function (button) {
       button.disabled = disabled;
     });
+    var row = (group.closest && group.closest('.cc-row')) || group;
+    row.classList.toggle('io-unavailable', disabled);
   }
   update('commentary', 'cc-emphasis-toggle', profile === 'none', commentary);
   update('notes', 'cc-notes-toggle', notesUnavailable, notesUnavailable
     ? 'Sefaria returned no marked footnotes for the displayed text.'
     : 'Choose how to include Sefaria’s marked footnotes.');
+  if (typeof updateGroupedInsertionOptions === 'function') updateGroupedInsertionOptions();
 }
 
 // Match the insert's line-by-line grouping, omitting only the generated
