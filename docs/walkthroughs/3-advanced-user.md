@@ -70,7 +70,8 @@ the same for the citation.
   by Rabbi Shraga Silverstein** instead mark additions with square brackets:
   Combine removes those brackets; Drop removes the additions. Other editions
   keep their words and source emphasis, and a malformed Silverstein verse
-  stays whole. The help under Commentary identifies the current convention.
+  stays whole. Help → Insertion Options lists every supported edition (the
+  Kehot Chumash and Silverstein's Mishnah with Bartenura among them). The help under Commentary identifies the current convention.
   **Advanced** under it maps bold to something else, such as blue text
   without bold. The sidebar's Insertion Options has the same control for one
   session. It applies to the translation only; the Hebrew always keeps its

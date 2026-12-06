@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1261 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1263 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -308,7 +308,9 @@ and fix it before touching the feature you came to change.
   The source-content pipeline uses verified edition profiles (below), not a
   universal inference from bold.
 - `source-text.test.js` — one generated server/browser processor: semantic
-  notes, ordinary superscripts, exact Davidson and Silverstein profiles,
+  notes, ordinary superscripts, the registered editions' profiles
+  (`SOURCE_COMMENTARY_EDITIONS_`: Davidson, Kehot, Silverstein…, each only
+  in the works it was checked in),
   unknown editions, nested/malformed brackets per verse, safe generated HTML
   and real captured edition fixtures. Notes is independent of Commentary;
   image descriptions are escaped text, with no external image request.

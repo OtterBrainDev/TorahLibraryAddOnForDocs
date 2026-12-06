@@ -96,6 +96,16 @@ search, not repairs.
   in the Talmud, so Combine and Drop changed nothing there. They now work
   for the Mishnah too. The Mishnah's other English editions (Mishnah Yomit)
   and commentaries on the Mishnah keep their words as before.
+- **Commentary in more editions.** The English editions of the texts in
+  Sefaria's library were surveyed for a commentary convention, and those
+  that follow one throughout are now recognized. Bold text with plain
+  explanation: **The Kehot Chumash**; Moshe Atlas's translations based on
+  Malbim of **Ruth**, **Esther** and **Song of Songs**; **The Sefaria
+  Sulam** (four works of Rabbi Ashlag). Bartenura in square brackets:
+  **The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein**. Other
+  editions still keep their words. Help → Insertion Options lists them all,
+  and the ⓘ beside Commentary describes the convention of the edition
+  shown.
 
 ### Documentation updates and improvements
 

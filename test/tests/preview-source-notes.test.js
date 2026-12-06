@@ -305,6 +305,6 @@ test('preview disables Commentary and Notes independently and keeps them availab
   ctx.orderedTranslationVersions = [];
   render({ ...payload(), versionTitle: 'The Rashi chumash by Rabbi Shraga Silverstein', text: ['Plain [commentary] source'] });
   assert.equal(disabled('cc-emphasis-toggle'), false);
-  assert.match(doc.querySelector('#io-commentary-tip').textContent, /Silverstein/);
+  assert.match(doc.querySelector('#io-commentary-tip').textContent, /marks its commentary with brackets/);
   assert.equal(disabled('cc-notes-toggle'), true);
 });

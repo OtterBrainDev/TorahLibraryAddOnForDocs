@@ -369,8 +369,10 @@ choices, and closing a group does not change settings or reload the passage.
 
 **Commentary** offers Default / Combine / Drop: preserve the edition's
 markings, combine translation and explanation, or leave out recognized
-explanation. The William Davidson English Babylonian Talmud, and its edition
-of the Mishnah, use bold base text; Silverstein's Rashi Chumash and Rashi Ketuvim use bracketed additions.
+explanation. The William Davidson English Talmud and Mishnah, the Kehot
+Chumash, Moshe Atlas's Malbim-based Ruth, Esther and Song of Songs, and The
+Sefaria Sulam use bold base text; Silverstein's Rashi Chumash, Rashi Ketuvim
+and Mishnah with Bartenura use bracketed additions.
 Other editions retain their words and source emphasis; a verse with malformed
 brackets stays whole.
 

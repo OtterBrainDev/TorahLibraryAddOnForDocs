@@ -3,6 +3,58 @@
 // ordinary include, and source-text.test.js rejects drift between the copies.
 // The processor emits escaped text and its own b/i/sup/sub/br tags only.
 
+/**
+ * Every edition whose inline commentary Commentary may filter, and where. An
+ * entry is evidence about that edition, never about bold or brackets alone:
+ * its exact title, English, and the works it was checked in. Before adding
+ * one, read the edition across its works (docs/sefaria-api-migration.md §C
+ * records each survey) and add a captured fixture to
+ * test/tests/fixtures/commentary-editions.json.
+ *
+ * `bold-base`: the source's own words in bold, explanation woven in plain.
+ * `bracketed`: the translation plain, commentary in square brackets.
+ */
+var SOURCE_COMMENTARY_EDITIONS_ = [
+  // Koren / Steinsaltz.
+  { title: 'William Davidson Edition - English', profile: 'bold-base', corpus: 'bavli' },
+  { title: 'William Davidson Edition - English', profile: 'bold-base', corpus: 'mishnah' },
+  // "With an interpolated translation and commentary" (its version notes).
+  { title: 'The Kehot Chumash; Chabad House Publications, Los Angeles', profile: 'bold-base',
+    categories: ['Tanakh', 'Torah'], books: ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'] },
+  // Malbim's reading woven around the bold verse.
+  { title: 'Rut; Based on Malbim. Trans. M Atlas, 2026', profile: 'bold-base',
+    categories: ['Tanakh', 'Writings'], books: ['Ruth'] },
+  { title: 'Esther; Based on Malbim. Trans. Moshe Atlas, 2026', profile: 'bold-base',
+    categories: ['Tanakh', 'Writings'], books: ['Esther'] },
+  { title: 'Song of Songs; Based on Malbim. Trans. M Atlas, 2026', profile: 'bold-base',
+    categories: ['Tanakh', 'Writings'], books: ['Song of Songs'] },
+  // Sefaria's own Steinsaltz-style translation of Rabbi Ashlag.
+  { title: 'The Sefaria Sulam, 2023', profile: 'bold-base', categories: ['Kabbalah', 'Baal HaSulam'],
+    books: ["Baal HaSulam's Preface to Zohar", 'Introduction to Sulam Commentary',
+      'Petichah LeChokhmat HaKabbalah', 'Talmud Eser HaSefirot'] },
+  // Silverstein: Rashi, or Bartenura, in brackets.
+  { title: 'The Rashi chumash by Rabbi Shraga Silverstein', profile: 'bracketed',
+    categories: ['Tanakh', 'Torah'], books: ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'] },
+  { title: 'The Rashi Ketuvim by Rabbi Shraga Silverstein', profile: 'bracketed', categories: ['Tanakh', 'Writings'],
+    books: ['Psalms', 'Proverbs', 'Job', 'Song of Songs', 'Ruth', 'Lamentations',
+      'Ecclesiastes', 'Esther', 'Daniel', 'Ezra', 'Nehemiah', 'I Chronicles', 'II Chronicles'] },
+  { title: 'The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein', profile: 'bracketed', corpus: 'mishnah' }
+];
+
+/** Whether a work's categories and title are where an edition was checked. */
+function sourceCommentaryEditionFits_(entry, categories, book) {
+  if (entry.corpus === 'bavli') {
+    return categories[0] === 'Talmud' && categories[1] === 'Bavli' && categories.indexOf('Commentary') < 0;
+  }
+  // A Mishnah tractate's categories are exactly ['Mishnah', 'Seder …'];
+  // commentaries on it (Bartenura, Rambam…) are filed deeper.
+  if (entry.corpus === 'mishnah') {
+    return categories.length === 2 && categories[0] === 'Mishnah' && /^Seder /.test(String(categories[1]));
+  }
+  return categories[0] === entry.categories[0] && categories[1] === entry.categories[1] &&
+    entry.books.indexOf(book) >= 0;
+}
+
 /** An edition profile is evidence about that edition, never about bold alone. */
 function sourceCommentaryProfile_(data) {
   if (!data) return 'none';
@@ -13,23 +65,11 @@ function sourceCommentaryProfile_(data) {
   var family = String(version.languageFamilyName || data.languageFamilyName || '').toLowerCase();
   if (actual ? actual !== 'en' : family !== 'english') return 'none';
   var categories = Array.isArray(data.categories) ? data.categories : [];
-  if (title === 'William Davidson Edition - English' && categories[0] === 'Talmud' && categories[1] === 'Bavli' &&
-      categories.indexOf('Commentary') < 0) return 'bold-base';
-  // The same Koren edition (Steinsaltz) gives the Mishnah of each Bavli
-  // tractate its bold base text. A Mishnah tractate's categories are exactly
-  // ['Mishnah', 'Seder …']; commentaries on it are filed deeper.
-  if (title === 'William Davidson Edition - English' && categories.length === 2 &&
-      categories[0] === 'Mishnah' && /^Seder /.test(String(categories[1]))) return 'bold-base';
-  if (title === 'The Rashi chumash by Rabbi Shraga Silverstein' &&
-      categories[0] === 'Tanakh' && categories[1] === 'Torah' &&
-      ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'].indexOf(String(data.indexTitle || data.book || '')) >= 0) {
-    return 'bracketed';
+  var book = String(data.indexTitle || data.book || '');
+  for (var i = 0; i < SOURCE_COMMENTARY_EDITIONS_.length; i++) {
+    var entry = SOURCE_COMMENTARY_EDITIONS_[i];
+    if (entry.title === title && sourceCommentaryEditionFits_(entry, categories, book)) return entry.profile;
   }
-  if (title === 'The Rashi Ketuvim by Rabbi Shraga Silverstein' &&
-      categories[0] === 'Tanakh' && categories[1] === 'Writings' &&
-      ['Psalms', 'Proverbs', 'Job', 'Song of Songs', 'Ruth', 'Lamentations',
-        'Ecclesiastes', 'Esther', 'Daniel', 'Ezra', 'Nehemiah', 'I Chronicles', 'II Chronicles']
-        .indexOf(String(data.indexTitle || data.book || '')) >= 0) return 'bracketed';
   return 'none';
 }
 

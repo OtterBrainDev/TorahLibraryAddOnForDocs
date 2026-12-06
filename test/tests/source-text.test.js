@@ -27,7 +27,7 @@ test('the browser include is generated from the same complete server implementat
 
 test('only verified exact English editions and base corpora get commentary profiles', () => {
   for (const entry of fixture.cases) {
-    const expected = entry.name.startsWith('silverstein-') ? 'bracketed' : entry.name.endsWith('bold-base') && entry.name.startsWith('davidson-') ? 'bold-base' : 'none';
+    const expected = entry.name.startsWith('silverstein-') ? 'bracketed' : entry.name.endsWith('-bold-base') ? 'bold-base' : 'none';
     assert.equal(server.sourceCommentaryProfile_(dataFor(entry)), expected, entry.name);
   }
   const davidson = dataFor(sample('davidson-bold-base'));
@@ -192,6 +192,47 @@ test('notes remain controlled by Notes even if their commentary anchor is droppe
   assert.doesNotMatch(out.mainText, /commentary|Quoted/);
   assert.match(out.text, /\[a\]/);
   assert.match(out.text, /Notes\n\[a\] Quoted gloss/);
+});
+
+test('each registered edition holds only for the works it was checked in', () => {
+  const kehot = dataFor(sample('kehot-bold-base'));
+  assert.equal(server.sourceCommentaryProfile_({ ...kehot, indexTitle: 'Joshua', categories: ['Tanakh', 'Prophets'] }), 'none');
+  assert.equal(server.sourceCommentaryProfile_({ ...kehot, indexTitle: 'Deuteronomy' }), 'bold-base');
+  const atlas = dataFor(sample('atlas-malbim-bold-base'));
+  // One title per book: Atlas's Ruth is not his Esther.
+  assert.equal(server.sourceCommentaryProfile_({ ...atlas, indexTitle: 'Esther' }), 'none');
+  for (const [title, book] of [['Esther; Based on Malbim. Trans. Moshe Atlas, 2026', 'Esther'], ['Song of Songs; Based on Malbim. Trans. M Atlas, 2026', 'Song of Songs']]) {
+    assert.equal(server.sourceCommentaryProfile_({ ...atlas, indexTitle: book, versionTitle: title, translationVersion: { ...atlas.translationVersion, versionTitle: title } }), 'bold-base', title);
+  }
+  // Unpublished drafts with the same look are not registered.
+  for (const [title, book] of [['Jonah; Based on Malbim. Trans. M Atlas, 2026', 'Jonah'], ['Lamentation; Trans. by M. Carte, 2026', 'Lamentations']]) {
+    assert.equal(server.sourceCommentaryProfile_({ ...atlas, indexTitle: book, versionTitle: title, translationVersion: { ...atlas.translationVersion, versionTitle: title } }), 'none', title);
+  }
+  const sulam = dataFor(sample('sefaria-sulam-bold-base'));
+  assert.equal(server.sourceCommentaryProfile_({ ...sulam, indexTitle: 'Talmud Eser HaSefirot' }), 'bold-base');
+  assert.equal(server.sourceCommentaryProfile_({ ...sulam, indexTitle: 'Zohar', categories: ['Kabbalah', 'Zohar'] }), 'none');
+  const bartenura = dataFor(sample('silverstein-mishnah-bartenura-brackets'));
+  assert.equal(server.sourceCommentaryProfile_({ ...bartenura, indexTitle: 'Pirkei Avot', categories: ['Mishnah', 'Seder Nezikin'] }), 'bracketed');
+  assert.equal(server.sourceCommentaryProfile_({ ...bartenura, categories: ['Mishnah', 'Rishonim on Mishnah', 'Bartenura', 'Seder Zeraim'] }), 'none');
+});
+
+test('the newly registered editions, as captured: Drop keeps the base text, Combine every word', () => {
+  const run = (name, commentaryMode) => {
+    const entry = sample(name);
+    return process(entry.text, { commentaryMode, commentaryProfile: server.sourceCommentaryProfile_(dataFor(entry)) });
+  };
+  assert.equal(run('kehot-bold-base', 'only').html, '<b>in the beginning of God’s creating</b>');
+  assert.equal(run('atlas-malbim-bold-base', 'only').text,
+    'Once upon a time, when the judged their judges a famine befell the land one nobleman left Bethlehem in Judah to dwell temporarily in the fields of Mo\'av. He his wife and two sons');
+  assert.equal(run('sefaria-sulam-bold-base', 'only').html,
+    '<b>I have addressed this topic in my books</b> <b><i>Panim Masbirot</i></b> <b>and</b> <b><i>Talmud Eser HaSefirot</i></b><b>. I will review</b> <b>here in brief.</b>');
+  const bartenura = run('silverstein-mishnah-bartenura-brackets', 'only').text;
+  assert.match(bartenura, /the tcheleth \(blue\) and the white\. R\. Eliezer says: Between tcheleth and leek-green\. And the time/);
+  assert.doesNotMatch(bartenura, /\[|strands|leeks/);
+  for (const name of ['kehot-bold-base', 'atlas-malbim-bold-base', 'sefaria-sulam-bold-base']) {
+    assert.equal(run(name, 'discard').text, run(name, 'keep').text, name);
+    assert.doesNotMatch(run(name, 'discard').html, /<b>/, name);
+  }
 });
 
 test('the Davidson Mishnah: Drop keeps the bold Mishnah, Combine keeps every word unbolded', () => {

@@ -472,9 +472,9 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   var hasSource = dataIn && mode !== 'en' && hasRenderableText(dataIn.he);
   var profile = hasTranslation && !multiple ? sourceCommentaryProfile_(dataIn) : '';
   var commentary = profile === 'bold-base'
-    ? 'This Davidson edition marks the base translation in bold. Combine keeps the explanation. Drop keeps the bold translation.'
+    ? 'This edition marks the text it translates in bold and its explanation in plain text. Combine keeps the explanation. Drop keeps the bold translation.'
     : profile === 'bracketed'
-      ? 'This Silverstein edition marks additions with brackets. Combine keeps their words. Drop removes balanced bracketed comments.'
+      ? 'This edition marks its commentary with brackets. Combine keeps their words. Drop removes balanced bracketed comments.'
       : profile === 'none'
         ? 'No verified inline-commentary rule for this edition. Its text and source emphasis are preserved.'
         : 'Commentary controls apply to supported inline-commentary editions.';

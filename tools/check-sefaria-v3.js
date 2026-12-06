@@ -239,6 +239,23 @@ check('commentary: Davidson Mishnah bold base and explanation', () => {
   assert.equal(sourceOutput(d, 'keep').text, sourceOutput(d, 'discard').text);
   return { ref: d.ref, profile: ctx.sourceCommentaryProfile_(d) };
 });
+// The editions registered from the 2026-12-06 survey (sefaria-api-migration.md §C).
+for (const [ref, title, profile] of [
+  ['Numbers 19:17', 'The Kehot Chumash; Chabad House Publications, Los Angeles', 'bold-base'],
+  ['Ruth 2:2', 'Rut; Based on Malbim. Trans. M Atlas, 2026', 'bold-base'],
+  ['Esther 2:13', 'Esther; Based on Malbim. Trans. Moshe Atlas, 2026', 'bold-base'],
+  ['Song of Songs 5:15', 'Song of Songs; Based on Malbim. Trans. M Atlas, 2026', 'bold-base'],
+  ['Introduction to Sulam Commentary 17', 'The Sefaria Sulam, 2023', 'bold-base'],
+  ['Mishnah Berakhot 1:2', 'The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein', 'bracketed'],
+]) {
+  check('commentary: ' + title.split(/[;,.]/)[0] + ' (' + ref + ')', () => {
+    const d = ctx.findReference(ref, { en: title });
+    assert.equal(ctx.sourceCommentaryProfile_(d), profile);
+    assert.ok(sourceOutput(d, 'keep').text.length > sourceOutput(d, 'only').text.length);
+    if (profile === 'bold-base') assert.equal(sourceOutput(d, 'keep').text, sourceOutput(d, 'discard').text);
+    return { ref: d.ref, profile };
+  });
+}
 
 // Traditional citation forms (citation-abbreviations.gs). Sefaria's Ref API
 // accepts none of the word-for-word forms for most sections; the lookup must
