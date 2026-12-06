@@ -18,6 +18,11 @@
     "Sefaria Community Translation": "Many translators, no single convention.",
     "Eighteen Treatises from the Mishna": "Brackets supply words or give verse references.",
     "Open Mishnah": "Brackets supply words the translation needs.",
-    "Tosefta online": "Brackets supply words the translation needs."
+    "Tosefta online": "Brackets supply words the translation needs.",
+    "Ben Ish Chai  by Yosef Chayim, translated by Wikisource": "Bold emphasizes names and words (\"Ben Ish Chai\", \"crown\").",
+    "Ceremony & Celebration Family Edition, Maggid Books, 2023": "Bold is headings and lead sentences.",
+    "On Resurrection of the Dead, English translation by Walter Hilliger. Shehakol Inc., 2021": "Bold emphasizes words in the translator's introduction.",
+    "Tales of Rabbi Nachman -- Wikisource": "Bold is the tale's title and its bracketed section headings.",
+    "The Soul of Life, translated by Leonard Moskowitz, Teaneck, NJ 2012 [Rev. 1.5]": "Bold \"Annotation:\" introduces the translator's annotations, which run on in plain text. A label, not bold base text; only its introduction was sampled. Not registered: it would need a whole-work read and a profile of its own."
   }
 }
