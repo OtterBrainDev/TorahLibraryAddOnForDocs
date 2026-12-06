@@ -285,14 +285,15 @@ function updateGroupedInsertionOptions() {
   if (shown('#cc-notes-toggle')) textParts.push(notes[state.notesMode] || notes.separate);
   if (hasTranslation && shown('#cc-emphasis-toggle')) textParts.push(commentary[state.emphasisMode] || commentary.keep);
   if (hasSource) {
-    textParts.push('Vowels ' + (marks[state.vowelsMode] || 'on'));
-    textParts.push('Cantillation ' + (marks[state.cantillationMode] || 'Tanakh'));
+    if (shown('#cc-vowels-toggle')) textParts.push('Vowels ' + (marks[state.vowelsMode] || 'on'));
+    if (shown('#cc-cantillation-toggle')) textParts.push('Cantillation ' + (marks[state.cantillationMode] || 'Tanakh'));
     if (state.hebrewPunctuationOn === false) textParts.push('Hebrew punctuation off');
   }
   if (hasTranslation && state.translationPunctuationOn === false) textParts.push('Translation punctuation off');
   root.querySelector('#io-text-state').textContent = textParts.join(' · ');
 
-  var refParts = [state.detailsOn ? 'Credits on' : 'Credits off', state.linesOn ? 'Line numbers on' : 'Line numbers off'];
+  var refParts = [state.detailsOn ? 'Credits on' : 'Credits off'];
+  if (shown('#cc-lines-toggle')) refParts.push(state.linesOn ? 'Line numbers on' : 'Line numbers off');
   var links = [];
   if (hasSource) links.push(!!state.hebrewLinkOn);
   if (hasTranslation) links.push(!!state.linkOn);

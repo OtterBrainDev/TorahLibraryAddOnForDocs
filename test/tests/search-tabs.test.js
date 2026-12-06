@@ -360,6 +360,73 @@ test('results that arrive while the rest of the search is out are listed at once
   assert.deepEqual(env.shown(), ['Genesis 1:3']);
 });
 
+// A Texts search lists its parts as they answer, and the translation check
+// can still drop rows. Until the search has finished, the lists are covered by
+// "Searching Sefaria…" (or what it is waiting for) and no row can be picked;
+// the search box is never covered. The skeleton rows need no cover.
+function busyState(env) {
+  return {
+    covered: (env.dom.prop['.results-busy'] || {}).hidden === false,
+    inert: (env.dom.prop['.library-results, .search-results, .search-tab-prompt'] || {}).inert === true,
+    label: env.dom.text['.results-busy-label'] || '',
+    busy: env.ctx.searchResultsBusy(),
+  };
+}
+
+test('rows that arrive before the search has finished are covered and cannot be picked', () => {
+  const env = loadSidebarSearch({ mode: 'texts' });
+  env.ctx.setSidebarMode('texts', true);
+  env.type('zzqx unfindable phrase');
+  env.ctx.runUnifiedQuery({ fromTyping: true });
+  assert.equal(busyState(env).covered, false, 'the skeleton rows say it is searching: nothing to cover');
+  assert.equal(busyState(env).busy, true);
+
+  env.last('findSearchAdvanced').ok(require('./fixtures/search-hits.json').english.slice(0, 1));
+  assert.deepEqual(env.shown(), ['Genesis 1:3'], 'listed at once');
+  assert.deepEqual(busyState(env), { covered: true, inert: true, label: 'Searching Sefaria…', busy: true });
+
+  // The arrow keys in the search box don't reach a covered row, so Enter
+  // searches again rather than opening one.
+  const key = (name) => (env.dom.handlers['.input keydown'] || []).forEach((fn) => fn({ key: name, preventDefault() {} }));
+  key('ArrowDown');
+  assert.equal(env.get('keyboardResultIndex'), -1);
+  const searches = env.pending('findSearchAdvanced').length;
+  key('Enter');
+  assert.equal(env.pending('findSearchAdvanced').length, searches + 1, 'Enter searches');
+  assert.equal(busyState(env).busy, true);
+  env.last('findSearchAdvanced').ok(require('./fixtures/search-hits.json').english.slice(0, 1));
+
+  env.last('findReferenceForSidebar').ok({ error: 'not found' });
+  (env.last('getNameCandidates') || { ok() {} }).ok([]);
+  (env.last('getNameCandidates') || { ok() {} }).ok([]);
+  assert.deepEqual(busyState(env), { covered: false, inert: false, label: 'Searching Sefaria…', busy: false }, 'uncovered once every part has answered');
+});
+
+test('the translation check and "Show more results" keep the lists covered until they answer', () => {
+  const { env, run } = filteredTextsSearch(['fr'], 'Genesis 1:1',
+    [englishHit('Genesis 1:2')],
+    { ref: 'Genesis 1:1', text: ['English'], he: ['א'], sections: [1], indexTitle: 'Genesis', actualLanguage: 'en' });
+  assert.equal(run.done, false);
+  assert.deepEqual(busyState(env), { covered: true, inert: true, label: 'Checking translations…', busy: true });
+  env.last('getSearchTranslationMatches').ok({ matches: [{ ref: 'Genesis 1:2', languages: ['fr'] }], checked: ['Genesis 1:1', 'Genesis 1:2'], incomplete: false });
+  assert.equal(run.done, true);
+  assert.equal(busyState(env).covered, false);
+
+  // The next page, then its own translation check.
+  run.more.hasMore = true;
+  env.ctx.loadMoreTextResults();
+  assert.deepEqual(busyState(env), { covered: true, inert: true, label: 'Loading more results…', busy: true });
+  env.last('findSearchAdvanced').ok({ hits: { hits: [hebrewHit('Genesis 1:5')], total: 2, received: 1 } });
+  assert.deepEqual(busyState(env), { covered: true, inert: true, label: 'Checking translations…', busy: true });
+  env.last('getSearchTranslationMatches').fail(new Error('down'));
+  assert.equal(busyState(env).covered, false, 'a failed check uncovers the rows it could not check');
+
+  // A search that no longer shows is not waited on: a new one replaces it.
+  env.languages = [];
+  env.ctx.refreshTextSearchForLanguageFilter_();
+  assert.equal(busyState(env).busy, true);
+});
+
 test('Voices keeps searching until its answer, then says what it found', () => {
   const env = inVoices();
   env.type('shalom');

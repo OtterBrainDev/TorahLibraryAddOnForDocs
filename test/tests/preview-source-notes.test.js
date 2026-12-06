@@ -28,6 +28,20 @@ function preview(options = {}) {
     box.appendChild(doc.createElement('button'));
     doc.body.append(tip, box);
   }
+  for (const id of ['cc-vowels-toggle', 'cc-cantillation-toggle']) {
+    const row = doc.createElement('div');
+    row.className = 'cc-row';
+    const group = doc.createElement('div');
+    group.id = id;
+    row.appendChild(group);
+    doc.body.append(row);
+  }
+  for (const id of ['cc-lines-toggle', 'layout-rows-toggle']) {
+    const row = doc.createElement('button');
+    row.className = 'cc-row';
+    row.id = id;
+    doc.body.append(row);
+  }
   const saves = [];
   const run = {
     withSuccessHandler(callback) { return {
@@ -315,4 +329,54 @@ test('preview disables Commentary and Notes independently and keeps them availab
   ctx.updateSidebarTextOptionsAvailability(null);
   assert.equal(disabled('cc-notes-toggle'), false, 'nothing previewed: both shown');
   assert.equal(disabled('cc-emphasis-toggle'), false);
+});
+
+// Vowels, Cantillation, Line numbers and Line by line are hidden in the
+// sidebar when the previewed text gives them nothing to do, and shown again
+// when nothing is previewed or it is not known.
+test('Hebrew marks and line options the previewed text cannot use are hidden', () => {
+  const { ctx, doc, state, render } = preview({ transliteration: false });
+  const hidden = (id) => {
+    const node = doc.querySelector('#' + id);
+    return (node.closest('.cc-row') || node).classList.contains('io-unavailable');
+  };
+  const all = () => ({ vowels: hidden('cc-vowels-toggle'), cantillation: hidden('cc-cantillation-toggle'),
+    lines: hidden('cc-lines-toggle'), lineByLine: hidden('layout-rows-toggle') });
+
+  // Torah with vowels and cantillation, two verses: everything applies.
+  render({ ...payload(), heTransliterationSource: ['בְּרֵאשִׁ֖ית', 'וְהָאָ֗רֶץ'] });
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: false, lineByLine: false });
+
+  // Vowels but no cantillation (Sefaria's Talmud and Mishnah).
+  render({ ...payload(), heTransliterationSource: ['בְּרֵאשִׁית', 'וְהָאָרֶץ'] });
+  assert.deepEqual(all(), { vowels: false, cantillation: true, lines: false, lineByLine: false });
+
+  // Neither (Sefaria's Shulchan Arukh): both go. What was fetched decides, not what the
+  // filters left: `he` here is already stripped either way.
+  render({ ...payload(), heTransliterationSource: ['בראשית ברא', 'והארץ'] });
+  assert.deepEqual(all(), { vowels: true, cantillation: true, lines: false, lineByLine: false });
+
+  // A single segment: nothing to number or pair.
+  render({ ...payload(), ref: 'Genesis 1:1', he: 'ראשון', text: 'First verse.', heTransliterationSource: 'בְּרֵאשִׁ֖ית' });
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: true, lineByLine: true });
+
+  // A translation-only display does not judge the Hebrew; an older reply
+  // without the fetched Hebrew is unknown, and shows them.
+  state.output = 'en';
+  render({ ...payload(), heTransliterationSource: ['בראשית', 'והארץ'] });
+  assert.equal(hidden('cc-vowels-toggle'), false);
+  state.output = 'both';
+  render(payload());
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: false, lineByLine: false });
+
+  render({ ...payload(), heTransliterationSource: ['בראשית', 'והארץ'] });
+  ctx.updateSidebarTextOptionsAvailability(null);
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: false, lineByLine: false }, 'nothing previewed: all shown');
+});
+
+test('an empty translation column says whether an option removed the words or Sefaria sent none', () => {
+  const { ctx } = preview({ transliteration: false });
+  const none = ctx.renderPreviewHTML({ ...payload(), text: ['', ''] }, 'Genesis 1:1-2', []);
+  assert.match(none, /No translation text for this passage\./);
+  assert.doesNotMatch(none, /remains with these options/);
 });

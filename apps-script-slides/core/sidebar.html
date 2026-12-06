@@ -239,11 +239,24 @@
       </div>
     </div>
 
-    <div class="search-tab-prompt" hidden></div>
-    <ul class="result-list library-results"></ul>
-    <div class="result-group-label text-mode-only search-results-label" style="display:none;">Search results</div>
-    <ul class="result-list search-results"></ul>
-    <p class="results-hint" aria-live="polite"></p>
+    <div class="results-body">
+      <div class="search-tab-prompt" hidden></div>
+      <ul class="result-list library-results"></ul>
+      <div class="result-group-label text-mode-only search-results-label" style="display:none;">Search results</div>
+      <ul class="result-list search-results"></ul>
+      <p class="results-hint" aria-live="polite"></p>
+      <!-- Over the lists while the search is still answering (syncSearchBusyState). -->
+      <div class="results-busy" data-kind="search" role="status" aria-live="polite" hidden>
+        <div class="busy-card results-busy-card">
+          <div class="busy-emblem" aria-hidden="true">
+            <span class="busy-ring"></span>
+            <span class="open-sefaria-icon busy-logo"></span>
+          </div>
+          <p class="busy-label results-busy-label">Searching Sefaria…</p>
+          <span class="search-busy-lens results-busy-lens" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

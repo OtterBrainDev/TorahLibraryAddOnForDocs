@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1265 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1270 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -329,7 +329,9 @@ and fix it before touching the feature you came to change.
   and Texts refreshes safely after switching tabs.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
-  for the same reference. A right-to-left translation edition previews
+  for the same reference. Vowels and Cantillation are hidden when the fetched
+  Hebrew (`heTransliterationSource`) has no such marks, Line numbers and Line
+  by line for a single segment; unknown or nothing previewed shows them. A right-to-left translation edition previews
   right-to-left, its title not.
 - `multi-version-insert.test.js` — multi-translation insert: one title per
   block, blank-line separation, empty translations skipped, every block
@@ -528,7 +530,10 @@ and fix it before touching the feature you came to change.
   preview without a fetch, or with one if its answer came while away), the box
   keeping its text; a tab with nothing for the text offers "Search Lexicon for
   “…”"; a hint stays with its tab; Enter never searches a tab switched off in
-  Preferences → Sidebar. Runs the real partials through
+  Preferences → Sidebar. Until the shown search has finished (its translation
+  check and "Show more results" included) its lists are covered by the
+  "Searching Sefaria…" card and inert, the arrow keys wait, and the search box
+  is never covered (`syncSearchBusyState`). Runs the real partials through
   `helpers/sidebar-search-harness.js`.
 - `voices-topics.test.js` — Voices' topic categories are its corpora: a sheet
   is filed under the first of its topics that fits (the longest keyword wins:
@@ -666,9 +671,9 @@ and in `test/ui/`:
   Transliteration stay outside details, roles and hidden settings retain
   their values, summaries expose consequential choices, and the tray contains
   focus while preserving background state. Other hosts retain their editors.
-  Notes and Commentary the previewed text gives nothing to do
-  (`io-unavailable`, set in the sidebar only) are hidden and left out of the
-  summary, their choices kept.
+  Notes, Commentary, Vowels, Cantillation and Line numbers the previewed text
+  gives nothing to do (`io-unavailable`, set in the sidebar only) are hidden
+  and left out of the summary, their choices kept.
 - `composition-keyboard.test.js` — shared radio and transliteration-style
   keyboard behavior, selected state, Escape containment and focus restoration,
   without changing the separate Voices menu.

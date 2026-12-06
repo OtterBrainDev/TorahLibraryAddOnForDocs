@@ -545,10 +545,62 @@ aside.busy-overlay {
   content: "";
 }
 
+/* A search still answering: the busy card over the result lists only, so
+   the search box above stays usable (syncSearchBusyState). Sticky, so a list
+   scrolled down still shows it. */
+.results-body {
+  position: relative;
+}
+
+.results-body.is-busy {
+  min-height: 200px;
+}
+
+.results-busy {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--busy-scrim-light);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  border-radius: 10px;
+}
+
+.results-busy[hidden] {
+  display: none;
+}
+
+.results-busy .busy-card {
+  position: sticky;
+  top: 12px;
+  left: auto;
+  margin: 18px auto 0;
+  transform: none;
+}
+
+.results-busy .busy-logo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 40px;
+  height: 40px;
+  --busy-from: 0deg;
+  --busy-to: 360deg;
+  -webkit-mask-image: conic-gradient(rgba(0, 0, 0, 0.16) var(--busy-from), #000 var(--busy-from) var(--busy-to), rgba(0, 0, 0, 0.16) var(--busy-to));
+  mask-image: conic-gradient(rgba(0, 0, 0, 0.16) var(--busy-from), #000 var(--busy-from) var(--busy-to), rgba(0, 0, 0, 0.16) var(--busy-to));
+  animation: busy-logo-sweep 2.6s ease-in-out infinite;
+}
+
+.results-busy .results-busy-lens {
+  display: block;
+  margin: 0 auto 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .busy-card { animation: none; }
   .busy-ring { animation-duration: 3s; }
-  .busy-overlay .busy-logo { animation-duration: 6s; }
+  .busy-overlay .busy-logo,
+  .results-busy .busy-logo { animation-duration: 6s; }
   .busy-glyph > span,
   .busy-overlay[data-kind="transform"] .busy-glyph > span,
   .busy-overlay[data-kind="fetch"] .busy-glyph > span {

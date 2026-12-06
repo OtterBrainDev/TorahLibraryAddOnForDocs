@@ -166,6 +166,23 @@ test('Notes and Commentary the previewed text gives nothing to do are hidden, le
   assert.doesNotMatch(readAppScriptFile('preferences/js.html') + readAppScriptFile('linker-results.html'), /io-unavailable/);
 });
 
+test('Vowels, Cantillation and Line numbers the previewed text cannot use leave the summary too', needsDom, () => {
+  const h = harness();
+  const row = (id) => h.get(id).closest('.cc-row') || h.get(id);
+  h.context.updateInsertionOptions();
+  assert.match(h.get('#io-text-state').textContent, /Vowels on · Cantillation/);
+  assert.match(h.get('#io-references-state').textContent, /Line numbers/);
+  // A Shulchan Arukh segment (no vowels, no cantillation, one segment): see preview-source-notes.test.js.
+  row('#cc-vowels-toggle').classList.add('io-unavailable');
+  row('#cc-cantillation-toggle').classList.add('io-unavailable');
+  row('#cc-lines-toggle').classList.add('io-unavailable');
+  h.context.updateInsertionOptions();
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Vowels|Cantillation/);
+  assert.doesNotMatch(h.get('#io-references-state').textContent, /Line numbers/);
+  assert.match(h.get('#io-references-state').textContent, /^Credits/);
+  assert.deepEqual(h.changes, []);
+});
+
 test('explicitly hidden controls suppress empty groups without hiding an available primary control or changing settings', needsDom, () => {
   const h = harness();
   const hidden = 'display arrangement citation line_by_line line_numbers source_link translation_link vowels cantillation hebrew_punctuation translation_punctuation commentary title_fonts text_fonts';

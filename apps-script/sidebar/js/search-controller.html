@@ -38,7 +38,7 @@ function setResultsLoading(isLoading) {
     $('.search-results').empty();
   } else {
     $('.skeleton-result-item, .search-busy-row').remove();
-  }
+  }  if (typeof syncSearchBusyState === 'function') syncSearchBusyState();
 }
 
 
@@ -352,6 +352,8 @@ function checkTextsTranslationLanguages_(run, searchParameters, done) {
     return;
   }
   unknown.forEach(function (item) { item.translationCheckRequested = true; });
+  run.checkingLanguages = true;
+  if (isShownSearchRun(run)) syncSearchBusyState();
   var hintBeforeCheck = isShownSearchRun(run) ? $.trim($('.results-hint').text()) : (run.hint ? run.hint.message : '');
   // A hint already up (a dead end, an unreachable Sefaria) is worth more than
   // a progress note: it is replaced only by an outcome worth saying.
@@ -361,6 +363,7 @@ function checkTextsTranslationLanguages_(run, searchParameters, done) {
   }
   google.script.run.withSuccessHandler(function (result) {
     if (!isCurrentSearchRun(run)) return;
+    run.checkingLanguages = false;
     result = result || {};
     var verified = Object.create(null);
     (result.matches || []).forEach(function (match) { verified[match.ref] = match.languages; });
@@ -382,6 +385,7 @@ function checkTextsTranslationLanguages_(run, searchParameters, done) {
     done(false);
   }).withFailureHandler(function () {
     if (!isCurrentSearchRun(run)) return;
+    run.checkingLanguages = false;
     // Nothing was learned: every unchecked row stays listed.
     settleHint('Couldn’t verify translation availability. Unchecked results are still listed.');
     done(true);

@@ -39,6 +39,15 @@ search, not repairs.
   at a time, and more when you ask for more results. A result is hidden only
   when Sefaria answers that the passage has no translation in the language.
   If a check cannot be completed, the unchecked results stay listed.
+- **Enhanced: you can tell when a search has finished.** Results are listed
+  as they arrive, but until the search has finished they are covered by a
+  *Searching Sefaria…* card, like the one an insert shows, and can't be
+  picked: rows could still be added, or removed by the language filter, after
+  you had chosen one. The card says *Checking translations…* while the
+  language filter checks results, and *Loading more results…* after **Show
+  more results**. It covers the list only: the search box and the filter and
+  sort tools stay usable, and typing starts a new search. The arrow keys wait
+  for it too.
 - **Enhanced: traditional citations.** "Hil. Shabbat 1:1" is looked up under
   the title Sefaria files the section by, "Mishneh Torah, Sabbath 1:1", from
   a list of all 88 sections built from Sefaria's own title variants
@@ -112,6 +121,19 @@ search, not repairs.
   footnotes. They used to show greyed out. Your choice is kept, and applies
   again when you pick a text that has notes or a recognized edition. With
   several translations chosen both stay, and Preferences always shows both.
+- **Vowels, Cantillation, Line numbers and Line by line show only when they
+  can do something.** Like Notes and Commentary, the sidebar hides Vowels
+  and Cantillation when the Hebrew Sefaria sent has no such marks (its
+  Shulchan Arukh has neither; its Talmud and Mishnah have vowels but no
+  cantillation), and Line
+  numbers and Line by line for a single verse or segment. Each click on them
+  fetched the passage again to change nothing. The choice is kept, and they
+  are left out of the summary while hidden.
+- **Restore Corpus (⤦) appears only when there is a group to restore.** It
+  used to sit beside the sort menu, faint and unlabelled, doing nothing.
+- **"No translation text remains with these options"** was said of a passage
+  that has no translation at all, as if an option had removed it. The preview
+  now says "No translation text for this passage."
 - **A stray "-a" after a JPS 1985 note.** *Tanakh: The Holy Scriptures,
   published by JPS* marks the passage a note explains: the note's letter
   before its first word and "-a" after its last (Exodus 1:10). With Notes

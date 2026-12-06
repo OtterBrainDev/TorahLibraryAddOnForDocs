@@ -498,6 +498,10 @@ function syncRestoreCorpusButton() {
   $button.prop('disabled', !hasRemoved);
   $button.attr('aria-disabled', hasRemoved ? 'false' : 'true');
   $button.toggleClass('is-active', hasRemoved);
+  // With nothing hidden there is nothing to restore: the button goes (a
+  // faint, unlabelled ⤦ that does nothing was a puzzle), and comes back with
+  // the first corpus a ❌ hides.
+  $('#restore-corpus-menu-wrap').toggleClass('is-empty', !hasRemoved);
 
   if (!hasRemoved) {
     $button.attr('title', 'Restore Corpus').attr('aria-label', 'Restore Corpus');
@@ -536,6 +540,7 @@ function renderResults() {
   syncRestoreCorpusButton();
   if (typeof renderSearchTabPrompt === 'function') renderSearchTabPrompt();
   updateResultsVisibility();
+  if (typeof syncSearchBusyState === 'function') syncSearchBusyState();
 }
 
 // What the reader is told about the length of the Texts search results, pure:

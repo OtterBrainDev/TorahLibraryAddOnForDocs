@@ -502,7 +502,50 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   update('notes', 'cc-notes-toggle', notesUnavailable, notesUnavailable
     ? 'Sefaria returned no marked footnotes for the displayed text.'
     : 'Choose how to include Sefaria’s marked footnotes.');
+
+  // The same for the Hebrew marks and the line options, read from the text
+  // itself: Vowels and Cantillation when the Hebrew as fetched (before either
+  // filter: heTransliterationSource) has none of those marks, so every choice
+  // inserts the same words; Line numbers when the server would number nothing
+  // (formatDataForPesukim's lineMarkersAvailable: no segment list); Line by
+  // line when there are no lines to pair (buildAlignedLinePairs_ needs both
+  // languages as segment lists). An older reply without the fetched Hebrew is
+  // unknown, and shows them.
+  var marks = previewHebrewMarksPresent_(dataIn && mode !== 'en' ? dataIn : null);
+  function hideRow(control, disabled) {
+    var node = document.querySelector('#' + control);
+    if (!node) return;
+    var row = (node.closest && node.closest('.cc-row')) || node;
+    row.classList.toggle('io-unavailable', disabled);
+  }
+  hideRow('cc-vowels-toggle', !!marks && !marks.vowels);
+  hideRow('cc-cantillation-toggle', !!marks && !marks.cantillation);
+  hideRow('cc-lines-toggle', !!dataIn && !previewHasLineSegments_(dataIn.he) && !previewHasLineSegments_(dataIn.text));
+  hideRow('layout-rows-toggle', !!dataIn && (!Array.isArray(dataIn.he) || !Array.isArray(dataIn.text)));
   if (typeof updateGroupedInsertionOptions === 'function') updateGroupedInsertionOptions();
+}
+
+// formatDataForPesukim's hasLineMarkerableContent: a list of segments (or of
+// chapters) is numbered; a single segment's string is not.
+function previewHasLineSegments_(value) {
+  return Array.isArray(value) && value.some(function (item) { return Array.isArray(item) || typeof item === 'string'; });
+}
+
+// Which Hebrew marks the fetched Hebrew has at all (text-processing.gs's
+// HEBREW_NIQQUD_RE_ and HEBREW_TEAMIM_RE_), or null when that isn't known:
+// nothing previewed, no Hebrew text, or a reply without the fetched Hebrew.
+var PREVIEW_NIQQUD_RE_ = /[\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/;
+var PREVIEW_TEAMIM_RE_ = /[\u0591-\u05AF]/;
+function previewHebrewMarksPresent_(dataIn) {
+  if (!dataIn || dataIn.heTransliterationSource === undefined || !hasRenderableText(dataIn.he)) return null;
+  var flat = [];
+  (function collect(value) {
+    if (Array.isArray(value)) value.forEach(collect);
+    else if (typeof value === 'string') flat.push(value);
+  })(dataIn.heTransliterationSource);
+  var text = flat.join(' ');
+  if (!/[\u05D0-\u05EA]/.test(text)) return null;
+  return { vowels: PREVIEW_NIQQUD_RE_.test(text), cantillation: PREVIEW_TEAMIM_RE_.test(text) };
 }
 
 // Match the insert's line-by-line grouping, omitting only the generated
@@ -629,7 +672,10 @@ function renderPreviewHTML(dataIn, inputTitle, transliterationSources) {
     notesMode, prepared.commentaryPunctuationStripped
   );
   // Empty output is deliberate; never restore source text after filtering it.
-  if (!enHtml) enHtml = '<p class="preview-state-message">No translation text remains with these options.</p>';
+  // Say which: an option removed the words, or Sefaria sent none to remove.
+  if (!enHtml) enHtml = hasRenderableText(dataIn.text)
+    ? '<p class="preview-state-message">No translation text remains with these options.</p>'
+    : '<p class="preview-state-message">No translation text for this passage.</p>';
   else enHtml = translationBlock(enHtml);
 
   if (mode === 'he') {
