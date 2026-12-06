@@ -112,6 +112,15 @@ search, not repairs.
   footnotes. They used to show greyed out. Your choice is kept, and applies
   again when you pick a text that has notes or a recognized edition. With
   several translations chosen both stay, and Preferences always shows both.
+- **A stray "-a" after a JPS 1985 note.** *Tanakh: The Holy Scriptures,
+  published by JPS* marks the passage a note explains: the note's letter
+  before its first word and "-a" after its last (Exodus 1:10). With Notes
+  set to Omit or Inline, the "-a" was left in the text, a superscript with
+  no note to close. It now goes with its note; Separate keeps it beside the
+  note's [a], as JPS prints it.
+- **Inline notes spaced like words.** A note placed before a word read
+  "and  (Meaning perhaps…)rise", two spaces before and none after. It now
+  reads "and (Meaning perhaps…) rise".
 
 ### Documentation updates and improvements
 

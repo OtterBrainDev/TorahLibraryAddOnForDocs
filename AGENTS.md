@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1264 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1265 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -314,6 +314,8 @@ and fix it before touching the feature you came to change.
   unknown editions, nested/malformed brackets per verse, safe generated HTML
   and real captured edition fixtures. Notes is independent of Commentary;
   image descriptions are escaped text, with no external image request.
+  JPS 1985's note-span end mark (`sup.endFootnote`, "-a") goes with its note
+  under Omit and Inline; Inline puts one space each side of the note.
 - `source-notes-settings.test.js` — schema 32, Separate default, session overrides,
   settings/profile migration and import, shared Layout controls, Link Texts
   and immediate single/multi insertion RPC payloads.

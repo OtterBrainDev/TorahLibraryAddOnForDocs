@@ -246,6 +246,20 @@ test('the Davidson Mishnah: Drop keeps the bold Mishnah, Combine keeps every wor
   assert.doesNotMatch(combined.html, /<b>/);
 });
 
+test('a JPS 1985 note span: its end mark goes with the note, and Inline spaces the note like a word', () => {
+  const { text } = sample('jps1985-note-span-end');
+  const out = (notesMode) => process(text, { notesMode });
+  assert.match(out('omit').text, /fighting against us and rise from the ground\.”$/);
+  assert.match(out('inline').text, /fighting against us and \(Meaning perhaps from their wretched condition, cf\. Hos\. 2\.2; or “gain ascendancy over the country\.” Others “get them up out of the land\.”\) rise from the ground\.”$/);
+  for (const mode of ['omit', 'inline']) assert.doesNotMatch(out(mode).html, /-a|<sup>/, mode);
+  // Separate: the label opens the span and the end mark closes it, as JPS prints them.
+  assert.match(out('separate').html, /and \[a\]rise from the ground\.”<sup>-a<\/sup><br><br><b>Notes<\/b><br>\[a\] Meaning perhaps/);
+  // Only a note's own end mark: an ordinary superscript stays in every mode.
+  for (const mode of ['omit', 'inline', 'separate']) assert.match(process('E = mc<sup>2</sup>.', { notesMode: mode }).html, /mc<sup>2<\/sup>/, mode);
+  assert.equal(process('day.<sup class="footnote-marker">c</sup><i class="footnote">One.</i>', { notesMode: 'inline' }).text, 'day. (One.)');
+  assert.equal(process('<sup class="footnote-marker">c</sup><i class="footnote">Up.</i>the labors', { notesMode: 'inline' }).text, '(Up.) the labors');
+});
+
 test('balanced and nested Silverstein commentary drops, including across style tags', () => {
   const out = process('One [a <i>nested [inner]</i> note] two', { commentaryProfile: 'bracketed', commentaryMode: 'only' });
   assert.equal(out.text, 'One two');

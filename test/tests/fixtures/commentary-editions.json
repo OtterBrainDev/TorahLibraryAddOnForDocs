@@ -179,6 +179,28 @@
       "coverage": "Supplied translation in brackets is NOT commentary; unknown bracket conventions preserve words."
     },
     {
+      "name": "jps1985-note-span-end",
+      "sourceUrl": "https://www.sefaria.org/api/v3/texts/Exodus%201%3A10?version=english%7CTanakh%3A%20The%20Holy%20Scriptures%2C%20published%20by%20JPS&fill_in_missing_segments=0&return_format=default",
+      "capturedAt": "2026-12-06",
+      "ref": "Exodus 1:10",
+      "indexTitle": "Exodus",
+      "categories": [
+        "Tanakh",
+        "Torah"
+      ],
+      "version": {
+        "versionTitle": "Tanakh: The Holy Scriptures, published by JPS",
+        "language": "en",
+        "actualLanguage": "en",
+        "languageFamilyName": "english",
+        "versionSource": "https://jps.org/books/tanakh-the-holy-scriptures-blue/",
+        "license": "CC-BY-NC"
+      },
+      "text": "Let us deal shrewdly with them, so that they may not increase; otherwise in the event of war they may join our enemies in fighting against us and <sup class=\"footnote-marker\">a</sup><i class=\"footnote\">Meaning perhaps from their wretched condition, cf. Hos. 2.2; or “gain ascendancy over the country.” Others “get them up out of the land.”</i>rise from the ground.”<sup class=\"endFootnote\">-a</sup>",
+      "excerpt": false,
+      "coverage": "JPS 1985 marks the span a note covers: the note before its first word, sup.endFootnote (\"-a\") after its last. The end mark belongs to the note: kept with Separate's label, dropped with Omit and Inline."
+    },
+    {
       "name": "davidson-bold-base",
       "sourceUrl": "https://www.sefaria.org/api/v3/texts/Berakhot%202a%3A1?version=english%7CWilliam+Davidson+Edition+-+English&fill_in_missing_segments=0&return_format=default",
       "ref": "Berakhot 2a:1",
