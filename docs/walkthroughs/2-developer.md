@@ -362,7 +362,7 @@ got inserted. While it runs the sidebar shows its busy overlay
    and UTF-16 formatting runs for bold, italics, superscript and subscript.
    `source_emphasis_mode` maps Default / Combine / Drop to **keep**,
    **discard**, or **only**, but filtering requires a verified exact edition,
-   language and corpus: Davidson English Bavli uses bold base text;
+   language and corpus: Davidson English Bavli and Mishnah use bold base text;
    Silverstein's Rashi Chumash and Ketuvim use brackets. Bracket filtering
    happens per original verse before joining; malformed segments and unknown
    editions keep their words. Source/Hebrew text is never commentary-filtered.

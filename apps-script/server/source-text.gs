@@ -15,6 +15,11 @@ function sourceCommentaryProfile_(data) {
   var categories = Array.isArray(data.categories) ? data.categories : [];
   if (title === 'William Davidson Edition - English' && categories[0] === 'Talmud' && categories[1] === 'Bavli' &&
       categories.indexOf('Commentary') < 0) return 'bold-base';
+  // The same Koren edition (Steinsaltz) gives the Mishnah of each Bavli
+  // tractate its bold base text. A Mishnah tractate's categories are exactly
+  // ['Mishnah', 'Seder …']; commentaries on it are filed deeper.
+  if (title === 'William Davidson Edition - English' && categories.length === 2 &&
+      categories[0] === 'Mishnah' && /^Seder /.test(String(categories[1]))) return 'bold-base';
   if (title === 'The Rashi chumash by Rabbi Shraga Silverstein' &&
       categories[0] === 'Tanakh' && categories[1] === 'Torah' &&
       ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'].indexOf(String(data.indexTitle || data.book || '')) >= 0) {

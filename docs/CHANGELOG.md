@@ -89,6 +89,13 @@ search, not repairs.
   Insertion → Divine Name Mappings), JPS's small-capital G<small>OD</small>
   (Psalms 23: "GOD is my shepherd") was left as it was. It is now replaced as
   *GOD* is (G-D, or your replacement in capitals).
+- **Commentary in the Davidson Mishnah.** The William Davidson Edition -
+  English of the Mishnah (Berakhot 1:1, Sanhedrin 10:1) marks the Mishnah's
+  own words in bold and Rabbi Steinsaltz's explanation in plain text, as the
+  same edition's Talmud does, but Commentary recognised the convention only
+  in the Talmud, so Combine and Drop changed nothing there. They now work
+  for the Mishnah too. The Mishnah's other English editions (Mishnah Yomit)
+  and commentaries on the Mishnah keep their words as before.
 
 ### Documentation updates and improvements
 

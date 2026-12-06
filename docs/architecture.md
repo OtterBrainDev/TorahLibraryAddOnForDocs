@@ -199,8 +199,8 @@ bold footnote lemma cannot erase unbold translation words. `source_notes_mode`
 both source and translation; Separate creates text, not native Docs footnotes.
 
 Commentary profiles are bounded by exact edition, language and corpus:
-William Davidson English Bavli uses bold base text; Silverstein's Rashi
-Chumash and Rashi Ketuvim use bracketed additions. Unknown conventions
+William Davidson English Bavli and Mishnah use bold base text; Silverstein's
+Rashi Chumash and Rashi Ketuvim use bracketed additions. Unknown conventions
 preserve text and source emphasis. Brackets are processed per original segment,
 with nested brackets supported and malformed segments preserved whole.
 The [handoff](sefaria-api-migration.md) records the primary-source evidence.

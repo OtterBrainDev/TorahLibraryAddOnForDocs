@@ -193,7 +193,7 @@ alone prove that words are commentary.
 
 | Edition and scope | Default | Combine | Drop |
 | --- | --- | --- | --- |
-| `William Davidson Edition - English`, Babylonian Talmud | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
+| `William Davidson Edition - English`, Babylonian Talmud and Mishnah (categories exactly `Mishnah`, `Seder …`) | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
 | `The Rashi chumash by Rabbi Shraga Silverstein`, the five Torah books | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | `The Rashi Ketuvim by Rabbi Shraga Silverstein`, Tanakh / Writings | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | Other editions or unmatched metadata | Keep text and source emphasis | Keep text and source emphasis | Keep text and source emphasis |
@@ -203,6 +203,14 @@ explicitly documents brackets for both the Chumash and Ketuvim. Current v3
 responses confirm those conventions and the exact edition titles. The
 compact live examples in `test/tests/fixtures/commentary-editions.json`
 record their URLs, licenses, metadata and any excerpting.
+
+The Davidson Mishnah was added on 2026-12-06 from that evidence. Sefaria
+serves the Mishnah of each Bavli tractate (Berakhot 1:1, Shabbat 7:2, Bava
+Metzia 2:1, Sanhedrin 10:1) under the same exact title and the same Koren
+`versionSource`, with bold Mishnah words and plain explanation. Tractates
+without a Bavli (Peah, Avot, Kelim, Middot, Yadayim) default to Mishnah Yomit,
+which uses no bold. Only a tractate's own categories (`Mishnah`, `Seder …`)
+qualify, so a commentary such as Bartenura, filed deeper, stays unregistered.
 
 Bracket handling respects nesting and each original source segment. A
 segment with an unmatched opening or closing bracket stays whole, even in

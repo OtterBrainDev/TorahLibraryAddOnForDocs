@@ -27,7 +27,7 @@ test('the browser include is generated from the same complete server implementat
 
 test('only verified exact English editions and base corpora get commentary profiles', () => {
   for (const entry of fixture.cases) {
-    const expected = entry.name.startsWith('silverstein-') ? 'bracketed' : entry.name === 'davidson-bold-base' ? 'bold-base' : 'none';
+    const expected = entry.name.startsWith('silverstein-') ? 'bracketed' : entry.name.endsWith('bold-base') && entry.name.startsWith('davidson-') ? 'bold-base' : 'none';
     assert.equal(server.sourceCommentaryProfile_(dataFor(entry)), expected, entry.name);
   }
   const davidson = dataFor(sample('davidson-bold-base'));
@@ -39,6 +39,19 @@ test('only verified exact English editions and base corpora get commentary profi
     { translationVersion: { ...davidson.translationVersion, actualLanguage: 'fr' } },
     { translationVersion: { versionTitle: davidson.versionTitle } },
   ]) assert.equal(server.sourceCommentaryProfile_({ ...davidson, ...changed }), 'none');
+  // The same edition's Mishnah (the Mishnah of a Bavli tractate), not its commentaries.
+  const mishnah = dataFor(sample('davidson-mishnah-bold-base'));
+  for (const categories of [['Mishnah', 'Seder Zeraim'], ['Mishnah', 'Seder Tahorot']]) {
+    assert.equal(server.sourceCommentaryProfile_({ ...mishnah, categories }), 'bold-base', categories.join('/'));
+  }
+  for (const changed of [
+    { versionTitle: mishnah.versionTitle + ' ' },
+    { categories: ['Mishnah'] },
+    { categories: ['Mishnah', 'Rishonim on Mishnah', 'Bartenura', 'Seder Nezikin'] },
+    { categories: ['Mishnah', 'Commentary'] },
+    { categories: ['Tosefta', 'Seder Nezikin'] },
+    { translationVersion: { ...mishnah.translationVersion, actualLanguage: 'fr' } },
+  ]) assert.equal(server.sourceCommentaryProfile_({ ...mishnah, ...changed }), 'none', JSON.stringify(changed));
   const silverstein = dataFor(sample('silverstein-torah-brackets'));
   assert.equal(server.sourceCommentaryProfile_({ ...silverstein, indexTitle: 'Rashi on Genesis' }), 'none');
   assert.equal(server.sourceCommentaryProfile_({ ...silverstein, categories: ['Tanakh', 'Commentary', 'Torah'] }), 'none');
@@ -179,6 +192,17 @@ test('notes remain controlled by Notes even if their commentary anchor is droppe
   assert.doesNotMatch(out.mainText, /commentary|Quoted/);
   assert.match(out.text, /\[a\]/);
   assert.match(out.text, /Notes\n\[a\] Quoted gloss/);
+});
+
+test('the Davidson Mishnah: Drop keeps the bold Mishnah, Combine keeps every word unbolded', () => {
+  const entry = sample('davidson-mishnah-bold-base');
+  const commentaryProfile = server.sourceCommentaryProfile_(dataFor(entry));
+  const keep = process(entry.text, { commentaryProfile, commentaryMode: 'keep' });
+  assert.equal(keep.hasCommentary, true);
+  assert.equal(process(entry.text, { commentaryProfile, commentaryMode: 'only' }).html, '<b>All of the Jewish people,</b>');
+  const combined = process(entry.text, { commentaryProfile, commentaryMode: 'discard' });
+  assert.equal(combined.text, keep.text);
+  assert.doesNotMatch(combined.html, /<b>/);
 });
 
 test('balanced and nested Silverstein commentary drops, including across style tags', () => {

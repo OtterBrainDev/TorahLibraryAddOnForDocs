@@ -232,6 +232,13 @@ check('commentary: Davidson bold base and explanation', () => {
   assert.equal(sourceOutput(d, 'keep').text, sourceOutput(d, 'discard').text);
   return { ref: d.ref, profile: ctx.sourceCommentaryProfile_(d) };
 });
+check('commentary: Davidson Mishnah bold base and explanation', () => {
+  const d = ctx.findReference('Mishnah Sanhedrin 10:1', { en: 'William Davidson Edition - English' });
+  assert.equal(ctx.sourceCommentaryProfile_(d), 'bold-base');
+  assert.ok(sourceOutput(d, 'keep').text.length > sourceOutput(d, 'only').text.length);
+  assert.equal(sourceOutput(d, 'keep').text, sourceOutput(d, 'discard').text);
+  return { ref: d.ref, profile: ctx.sourceCommentaryProfile_(d) };
+});
 
 // Traditional citation forms (citation-abbreviations.gs). Sefaria's Ref API
 // accepts none of the word-for-word forms for most sections; the lookup must

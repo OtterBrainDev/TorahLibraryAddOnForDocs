@@ -369,8 +369,8 @@ choices, and closing a group does not change settings or reload the passage.
 
 **Commentary** offers Default / Combine / Drop: preserve the edition's
 markings, combine translation and explanation, or leave out recognized
-explanation. The William Davidson English Babylonian Talmud uses bold base
-text; Silverstein's Rashi Chumash and Rashi Ketuvim use bracketed additions.
+explanation. The William Davidson English Babylonian Talmud, and its edition
+of the Mishnah, use bold base text; Silverstein's Rashi Chumash and Rashi Ketuvim use bracketed additions.
 Other editions retain their words and source emphasis; a verse with malformed
 brackets stays whole.
 
