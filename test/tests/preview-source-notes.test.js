@@ -380,3 +380,31 @@ test('an empty translation column says whether an option removed the words or Se
   assert.match(none, /No translation text for this passage\./);
   assert.doesNotMatch(none, /remains with these options/);
 });
+
+// With Both displayed, a passage whose reply has no translation text inserts
+// the Hebrew alone: the sidebar tells the Insertion Options tray, which hides
+// the translation's controls and says why (insertion-options-grouping.test.js).
+test('a passage with no translation, or no Hebrew, is reported to the Insertion Options tray', () => {
+  const { ctx, state, render } = preview({ transliteration: false });
+  const missing = () => JSON.parse(JSON.stringify(ctx.sidebarMissingRoles));
+  render();
+  assert.deepEqual(missing(), {});
+  render({ ...payload(), text: [], versionTitle: '', translationVersion: null });
+  assert.equal(missing().en, true);
+  assert.match(missing().message, /Sefaria has no translation of this passage, so Add Source inserts the Hebrew alone/);
+  render({ ...payload(), he: ['', ''] });
+  assert.equal(missing().he, true);
+  assert.match(missing().message, /no Hebrew for this passage/);
+  // Original or Translation alone: the Display choice already says what is inserted.
+  state.output = 'he';
+  render({ ...payload(), text: [] });
+  assert.deepEqual(missing(), {});
+  state.output = 'both';
+  // Several translations: this preview reads only the first, so nothing is missing.
+  ctx.orderedTranslationVersions = ['One', 'Two'];
+  render({ ...payload(), text: [] });
+  assert.deepEqual(missing(), {});
+  ctx.orderedTranslationVersions = [];
+  ctx.updateSidebarTextOptionsAvailability(null);
+  assert.deepEqual(missing(), {}, 'nothing previewed');
+});

@@ -202,7 +202,8 @@ function selectedVoicesTransliteration() {
  * Draw the Voices transliteration choice: the menu's selection, the button,
  * a sample in the form the insert uses (the Hebrew, then its transliteration
  * in parentheses: server/sheets.gs), and the "Will insert" line. A citation
- * alone has no Hebrew to transliterate, so the line says when it applies.
+ * alone has no Hebrew to transliterate: with Citation chosen the picker is
+ * hidden (its saved choice kept) and the line names no transliteration.
  */
 function syncVoicesTransliterationUi(value) {
   var scheme = value && value !== 'none' ? value : 'none';
@@ -222,12 +223,14 @@ function syncVoicesTransliterationUi(value) {
   $('#voices-translit-sample').prop('hidden', !sample);
 
   var mode = $('#voices-insert-mode .icon-mode-card[aria-checked="true"]').data('value') || 'reference';
-  var summary = 'Will insert: ' + (VOICE_MODE_SUMMARY_LABELS[mode] || 'Citation only');
-  if (sample) {
-    summary += mode === 'reference'
-      ? '. Transliteration (' + label + ') applies to the sheet\u2019s text: choose Text or Both.'
-      : ', each Hebrew passage followed by its transliteration (' + label + ') in parentheses.';
+  var citationOnly = mode === 'reference';
+  $('#voices-translit-section').prop('hidden', citationOnly);
+  if (citationOnly) {
+    $('#voices-translit-menu').addClass('hidden');
+    $('#voices-translit-trigger').attr('aria-expanded', 'false');
   }
+  var summary = 'Will insert: ' + (VOICE_MODE_SUMMARY_LABELS[mode] || 'Citation only');
+  if (sample && !citationOnly) summary += ', each Hebrew passage followed by its transliteration (' + label + ') in parentheses.';
   $('.voices-insertion-summary').text(summary);
 }
 

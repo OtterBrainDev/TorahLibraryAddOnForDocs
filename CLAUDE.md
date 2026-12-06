@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1270 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1274 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -331,7 +331,9 @@ and fix it before touching the feature you came to change.
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
   Hebrew (`heTransliterationSource`) has no such marks, Line numbers and Line
-  by line for a single segment; unknown or nothing previewed shows them. A right-to-left translation edition previews
+  by line for a single segment; unknown or nothing previewed shows them. With
+  Both, a reply with no translation (or no Hebrew) text sets
+  `sidebarMissingRoles` with a message for the tray. A right-to-left translation edition previews
   right-to-left, its title not.
 - `multi-version-insert.test.js` — multi-translation insert: one title per
   block, blank-line separation, empty translations skipped, every block
@@ -633,7 +635,9 @@ and in `test/ui/`:
 - `linker-dialog.test.js` — the Link Texts dialog shows one state at a
   time, has separate Link / Insert columns, and the Linking prefs tab; its
   "Customize this insertion" panel is the shared insertion options, sends
-  its settings with each insert, and saves only on "Save as defaults".
+  its settings with each insert, and saves only on "Save as defaults". The
+  panel shows only while a source is ticked for Insert, keeping its settings
+  while hidden.
 - `version-manifest.test.js` — `docs/VERSION.json` against the schema
   version, the migrations that must exist for it, the release line (a
   2.0.X build until the owner asks for 2.1), the CHANGELOG heading and its
@@ -673,7 +677,10 @@ and in `test/ui/`:
   focus while preserving background state. Other hosts retain their editors.
   Notes, Commentary, Vowels, Cantillation and Line numbers the previewed text
   gives nothing to do (`io-unavailable`, set in the sidebar only) are hidden
-  and left out of the summary, their choices kept.
+  and left out of the summary, their choices kept. A language the passage
+  lacks (`getMissingRoles`, sidebar only) hides that language's controls,
+  Arrangement and Line by line, and shows `.io-missing-note`; Display keeps
+  Both.
 - `composition-keyboard.test.js` — shared radio and transliteration-style
   keyboard behavior, selected state, Escape containment and focus restoration,
   without changing the separate Voices menu.
@@ -718,7 +725,8 @@ and in `test/ui/`:
 - `voices-transliteration.test.js` — the Voices transliteration menu selects
   (the composition card reaches only its own menu, so a Voices choice never
   changes the Texts transliteration), shows the choice with a sample in
-  parentheses, and saves it without resetting *What to insert*.
+  parentheses, and saves it without resetting *What to insert*. With Citation
+  the picker is hidden (its choice kept) and the summary names no scheme.
 - `edition-label-rows.test.js` — "Name the edition / translation in the
   title" are rows under each "Link title to Sefaria" in Preferences, shown
   while that title is linked, and nowhere else.

@@ -24,6 +24,9 @@ initInsertionOptions({
     refreshSidebarLivePreview();
     if (typeof applyMultiSelectMode === 'function') applyMultiSelectMode();
   },
+  // A language the previewed passage has no text in (preview-core's
+  // updateSidebarTextOptionsAvailability): its controls go, and the tray says why.
+  getMissingRoles: function () { return sidebarMissingRoles; },
   onToggleAlignedRows: function () {
     var $el = $('.wants-aligned-rows');
     $el.prop('checked', !$el.is(':checked'));

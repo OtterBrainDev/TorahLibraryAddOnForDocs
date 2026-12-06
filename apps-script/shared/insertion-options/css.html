@@ -307,6 +307,22 @@
   display: none !important;
 }
 
+/* The previewed passage has no text in one language (sidebar only): why the
+   controls for that language are gone, under the Display picker. */
+.io-missing-note {
+  margin: 6px 0 2px;
+  padding: 7px 9px;
+  color: var(--text, #333);
+  font-size: 12px;
+  line-height: 1.4;
+  background: var(--busy-accent-soft, #dbe7f5);
+  border-radius: 8px;
+}
+
+.io-missing-note[hidden] {
+  display: none;
+}
+
 /* The sidebar groups the same controls; Preferences and Link Texts retain
    their detailed Source / Translation editors. No duplicate settings. */
 .io-grouped-options .io-inapplicable,

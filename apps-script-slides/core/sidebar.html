@@ -309,6 +309,9 @@
                 <span class="icon-mode-card-label">Both</span>
               </button>
             </div>
+            <!-- Hidden while What to insert is Citation: a citation has no Hebrew
+                 to transliterate (syncVoicesTransliterationUi). -->
+            <div id="voices-translit-section">
             <div class="compact-section-label" id="voices-translit-label" style="margin-top:8px;">Transliteration</div>
             <div class="cc-translit-wrap" style="margin-top:4px;">
               <button type="button" class="cc-translit-button is-none" id="voices-translit-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="voices-translit-label">None &#x25be;</button>
@@ -329,6 +332,7 @@
                  parentheses after each Hebrew passage (server/sheets.gs). Drawn by
                  syncVoicesTransliterationUi (sidebar/js/search-controller). -->
             <p class="voices-translit-sample" id="voices-translit-sample" hidden><bdi class="voices-translit-sample-he" lang="he" dir="rtl">הַסֵּפֶר כָל־הָעָם</bdi> <span class="voices-translit-sample-latin" id="voices-translit-sample-latin"></span></p>
+            </div>
             <div class="voices-insertion-summary" aria-live="polite">Will insert: Citation only</div>
           </div>
           <div class="voices-fetch-loading preview-loading" style="display:none;" aria-live="polite" aria-label="Fetching sheet contents">

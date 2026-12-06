@@ -129,6 +129,20 @@ search, not repairs.
   numbers and Line by line for a single verse or segment. Each click on them
   fetched the passage again to change nothing. The choice is kept, and they
   are left out of the summary while hidden.
+- **A passage with no translation says so, and hides the translation's
+  settings.** With Display on Both, a passage Sefaria has no translation of
+  (many commentaries, Hebrew-only works) is inserted in Hebrew alone, but
+  Insertion Options still offered the translation's punctuation, Commentary,
+  title link and fonts, Arrangement and Line by line, none of which could
+  change anything. They are now hidden, and a note under Display says why
+  and what will be inserted. A passage with no Hebrew is handled the same
+  way. Display itself stays on Both.
+- **Voices: Transliteration is hidden while What to insert is Citation.** A
+  citation has no Hebrew to transliterate; the picker comes back, with your
+  scheme, for Text or Both.
+- **Link Texts: Customize this insertion shows only while a source is ticked
+  for Insert.** With none ticked it had nothing to apply to. Unticking them
+  all keeps what you set in it.
 - **Restore Corpus (⤦) appears only when there is a group to restore.** It
   used to sit beside the sort menu, faint and unlabelled, doing nothing.
 - **"No translation text remains with these options"** was said of a passage

@@ -464,10 +464,33 @@ function previewMayHaveNotes(value) {
   return extracted.malformed || extracted.notes.length > 0;
 }
 
+// The language the previewed passage has no text in, with Both displayed: the
+// insert then has the other language alone (insertion-content's fallback), so
+// that language's controls do nothing. Read by the Insertion Options tray
+// (display-controls' getMissingRoles). Nothing previewed, or several
+// translations this preview cannot inspect, is nothing missing.
+var sidebarMissingRoles = {};
+
+function describeSidebarMissingRoles_(dataIn, mode, multiple) {
+  if (!dataIn || mode !== 'both') return {};
+  var hasHe = hasRenderableText(dataIn.he);
+  var hasEn = multiple || hasRenderableText(dataIn.text);
+  if (hasHe === hasEn) return {};
+  if (!hasEn) {
+    var count = document.querySelector('.translation-summary-count');
+    var others = Number(count && count.getAttribute('data-option-count')) > 1;
+    return { en: true, message: others
+      ? 'This translation has no text for this passage, so Add Source inserts the Hebrew alone. Translation options are hidden; another edition under Translation versions may have it, or choose Original.'
+      : 'Sefaria has no translation of this passage, so Add Source inserts the Hebrew alone. Translation options are hidden until you choose a passage that has one.' };
+  }
+  return { he: true, message: 'Sefaria has no Hebrew for this passage, so Add Source inserts the translation alone. Hebrew options are hidden until you choose a passage that has it.' };
+}
+
 function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   if (typeof document === 'undefined' || !document.querySelector) return;
   var mode = $('.output-mode-selection').val() || 'both';
   var multiple = mode !== 'he' && orderedTranslationVersions.length > 1;
+  sidebarMissingRoles = describeSidebarMissingRoles_(dataIn, mode, multiple);
   var hasTranslation = dataIn && mode !== 'he' && hasRenderableText(dataIn.text);
   var hasSource = dataIn && mode !== 'en' && hasRenderableText(dataIn.he);
   var profile = hasTranslation && !multiple ? sourceCommentaryProfile_(dataIn) : '';
@@ -522,7 +545,9 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   hideRow('cc-cantillation-toggle', !!marks && !marks.cantillation);
   hideRow('cc-lines-toggle', !!dataIn && !previewHasLineSegments_(dataIn.he) && !previewHasLineSegments_(dataIn.text));
   hideRow('layout-rows-toggle', !!dataIn && (!Array.isArray(dataIn.he) || !Array.isArray(dataIn.text)));
-  if (typeof updateGroupedInsertionOptions === 'function') updateGroupedInsertionOptions();
+  // The Layout pickers too (Arrangement, Line by line), not only the groups.
+  if (typeof updateInsertionOptions === 'function') updateInsertionOptions();
+  else if (typeof updateGroupedInsertionOptions === 'function') updateGroupedInsertionOptions();
 }
 
 // formatDataForPesukim's hasLineMarkerableContent: a list of segments (or of

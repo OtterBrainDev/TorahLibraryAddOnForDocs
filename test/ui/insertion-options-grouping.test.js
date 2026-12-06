@@ -45,6 +45,7 @@ function harness(grouped = true) {
     return api;
   }
   const changes = [];
+  const missing = {};
   const layout = { outputMode: 'both', layout: 'he-right', alignedRows: true, transliterationOn: false };
   const state = { vowelsMode: 'always', cantillationMode: 'tanakh', notesMode: 'omit', emphasisMode: 'keep',
     detailsOn: true, linesOn: true, linkOn: true, hebrewLinkOn: true, fonts: {} };
@@ -55,7 +56,8 @@ function harness(grouped = true) {
     root: '#layout-tray', getState: () => layout,
     onSelectDisplay: (mode) => { layout.outputMode = mode; changes.push(['display', mode]); },
     onSelectLayout: (value) => { layout.layout = value; changes.push(['layout', value]); },
-    onToggleAlignedRows: () => { layout.alignedRows = !layout.alignedRows; changes.push(['lines']); }
+    onToggleAlignedRows: () => { layout.alignedRows = !layout.alignedRows; changes.push(['lines']); },
+    getMissingRoles: () => missing
   });
   // The feature filtering that initCompositionCard performs before grouping.
   document.querySelectorAll('[data-cc-feature]').forEach((node) => {
@@ -70,7 +72,7 @@ function harness(grouped = true) {
     node.dispatchEvent(event);
     return event;
   }
-  return { document, window, context, controls, state, layout, changes, key, get: (selector) => document.querySelector(selector) };
+  return { document, window, context, controls, state, layout, missing, changes, key, get: (selector) => document.querySelector(selector) };
 }
 
 test('grouping preserves every shared interactive node and keeps Line by line and Transliteration outside details', needsDom, () => {
@@ -181,6 +183,47 @@ test('Vowels, Cantillation and Line numbers the previewed text cannot use leave 
   assert.doesNotMatch(h.get('#io-references-state').textContent, /Line numbers/);
   assert.match(h.get('#io-references-state').textContent, /^Credits/);
   assert.deepEqual(h.changes, []);
+});
+
+// A passage with no translation, Both displayed: the insert is the Hebrew
+// alone (Both's fallback), so the translation's controls, Arrangement and Line
+// by line go, and a note under Display says why. Display keeps Both.
+test('a language the previewed passage lacks hides its controls and says why', needsDom, () => {
+  const h = harness();
+  const shown = (selector) => {
+    const node = h.get(selector);
+    return !node.closest('[hidden], .io-inapplicable') && node.closest('.bilingual-layout-wrapper, #layout-rows-toggle, .cc-row, .display-choice-detail')?.style.display !== 'none' && !node.hidden;
+  };
+  assert.equal(h.get('.io-missing-note').hidden, true);
+  assert.equal(shown('#cc-title-toggle'), true);
+  assert.equal(shown('.bilingual-layout-wrapper'), true);
+
+  Object.assign(h.missing, { en: true, message: 'Sefaria has no translation of this passage, so Add Source inserts the Hebrew alone.' });
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('.io-missing-note').hidden, false);
+  assert.match(h.get('.io-missing-note').textContent, /no translation of this passage/);
+  for (const selector of ['#cc-title-toggle', '#cc-translation-punct-toggle', '#cc-emphasis-toggle', '.bilingual-layout-wrapper', '#layout-rows-toggle']) {
+    assert.equal(shown(selector), false, selector);
+  }
+  assert.equal(shown('#cc-vowels-toggle'), true, 'the Hebrew controls stay');
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Translation punctuation/);
+  assert.equal(h.get('.mode-card[data-mode="both"]').getAttribute('aria-checked'), 'true', 'Display still says Both');
+  assert.equal(h.layout.outputMode, 'both');
+  assert.deepEqual(h.changes, []);
+
+  // Hebrew missing instead: the Hebrew side goes.
+  delete h.missing.en;
+  Object.assign(h.missing, { he: true, message: 'Sefaria has no Hebrew for this passage.' });
+  h.context.updateInsertionOptions();
+  assert.equal(shown('#cc-vowels-toggle'), false);
+  assert.equal(shown('#cc-title-toggle'), true);
+
+  // Original displayed: nothing is missing from what it inserts, and no note.
+  delete h.missing.he; delete h.missing.message;
+  h.layout.outputMode = 'he';
+  Object.assign(h.missing, { en: true, message: 'x' });
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('.io-missing-note').hidden, true);
 });
 
 test('explicitly hidden controls suppress empty groups without hiding an available primary control or changing settings', needsDom, () => {

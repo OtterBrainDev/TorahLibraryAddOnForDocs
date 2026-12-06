@@ -435,8 +435,8 @@ function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {
     $('#open-on-sefaria').prop('disabled', !(item && item.url));
     if (item) {
       renderVoicesCard(item);
-      var currentMode = $('#voices-insert-mode .icon-mode-card[aria-checked="true"]').data('value') || 'reference';
-      $('.voices-insertion-summary').text('Will insert: ' + (VOICE_MODE_SUMMARY_LABELS[currentMode] || 'Citation only'));
+      // The summary and the transliteration picker follow What to insert.
+      syncVoicesTransliterationUi(selectedVoicesTransliteration());
     }
     updateModeDependentSections();
     return;

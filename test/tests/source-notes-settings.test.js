@@ -187,6 +187,9 @@ test('Link Texts composition Notes choice is included in changed overrides and r
   const start = source.indexOf('        var defaults = null;');
   const end = source.indexOf('        // The panel needs the stored defaults', start);
   assert.ok(start >= 0 && end > start);
+  // The slice leaves out the review table; one row is ticked for Insert, so
+  // the panel shows (syncCustomizeVisibility).
+  env.ctx.countChecked = () => 1;
   vm.runInContext(source.slice(start, end), env.ctx);
   env.ctx.setupCustomize({ source_notes_mode: 'omit' });
   assert.deepEqual(plain(env.ctx.changedInsertPrefs()), {});
