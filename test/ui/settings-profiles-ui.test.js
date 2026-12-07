@@ -1,6 +1,6 @@
 // Pins the settings-profile controls (the server side is in
 // test/tests/settings-profiles.test.js):
-//   - Preferences: the profiles column shows in Everything only, beside the
+//   - Preferences: the profiles column shows in both interfaces, beside the
 //     tabs; a name is the person's text and is drawn as text; a switch or a
 //     new profile asks about unsaved changes first (they belong to the profile
 //     in use); every change tells an open sidebar; the dialog is wider in

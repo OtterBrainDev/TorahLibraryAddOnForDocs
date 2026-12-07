@@ -497,8 +497,11 @@ and fix it before touching the feature you came to change.
 - `divine-name-mapping-label.test.js` — a saved divine-name replacement,
   custom or preset, reopens under its own label (all four rules, linkedom).
 - `transform-scope.test.js` — Transform Divine Names asks first, naming its
-  scope (the open tab's body, not the selection; not headers, footers,
-  footnotes or other tabs) and the rules, and says how many it replaced.
+  scope (the selected text in the open tab, or with nothing selected the
+  tab's body; never headers, footers, footnotes or other tabs) and the
+  rules, and says how many it replaced. A selection limits every rule, a
+  match crossing its edge is left whole, and an empty or out-of-body
+  selection never falls back to the whole body.
 - `preview-emphasis.test.js` — the shared source processor gives preview
   and insertion the same words, bold and italics; JPS notes cannot become a
   bold-only base text, unknown editions keep supplied words, and intentionally
@@ -743,8 +746,9 @@ and in `test/ui/`:
   markup, the CSS and Preferences; the Sidebar tab is in both interfaces (its
   Insertion Options part in Everything), saved with Save, and takes the
   Insertion Defaults sub-tabs with it.
-- `settings-profiles-ui.test.js` — the profiles column is Everything only,
-  beside the tabs, in a wider dialog; a name is drawn as text (linkedom); a
+- `settings-profiles-ui.test.js` — the profiles column shows in both
+  interfaces, beside the tabs (the dialog is wider in Everything); Details is
+  in both; a name is drawn as text (linkedom); a
   switch or new profile asks about unsaved changes first, a rename doesn't;
   every change reloads and tells an open sidebar; the sidebar's picker shows
   with two or more and names the profile in use, and a switch there or in
