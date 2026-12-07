@@ -62,7 +62,7 @@ and prints the totals quoted below.
 
 ## Commentary: what is covered
 
-**Registered** (`SOURCE_COMMENTARY_1,142_` in `server/source-text.gs`; Help
+**Registered** (`SOURCE_COMMENTARY_EDITIONS_` in `server/source-text.gs`; Help
 → *Which editions support Commentary?* lists the same):
 
 | Convention | Editions |
