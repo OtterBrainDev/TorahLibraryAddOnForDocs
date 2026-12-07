@@ -5,7 +5,7 @@
 > account of what the add-on touches, sends and stores, kept for reviewers and
 > for checking that policy against the code.
 
-**Last updated: 2026-11-17**
+**Last updated: 2026-12-07**
 
 This add-on inserts texts from [Sefaria](https://www.sefaria.org) into your
 Google Doc. This policy describes exactly what data it touches, what leaves
@@ -60,7 +60,7 @@ Texts can turn those citations into hyperlinks. Insert Source from Selection
 sends the selected text to resolve a source and opens a review before insertion.
 
 You control how much text is sent, in **Preferences → Linking → Privacy &
-Document Scanning**:
+Document Scanning** (the Linking tab shows in the Everything interface):
 
 - **Candidate passages only (the default).** Before anything is sent, the
   add-on scans your document *on your own machine* and identifies only the
@@ -80,8 +80,9 @@ were already part of what was uploaded.
 
 In either mode, nothing is uploaded until you explicitly run the command.
 Sefaria receives the text; it does not receive your name, your email address,
-your document's title, or its Google Drive location, because the add-on never
-has access to those in the first place.
+your document's title, or its Google Drive location: the add-on never reads or
+sends them. It uses the document's ID only to keep *This Document* settings,
+stored under a one-way hash of it (§3).
 
 Sefaria's handling of what it receives is governed by
 [Sefaria's own privacy policy](https://www.sefaria.org/privacy-policy).
@@ -100,7 +101,7 @@ document, your searches, or your settings.**
 | `ssl.gstatic.com` (Google) | Google's standard add-on stylesheet | Every sidebar and dialog |
 | `fonts.googleapis.com`, `fonts.gstatic.com` (Google) | The page's display fonts, and the fonts its previews are drawn in: the font you pick from the add-on's list, or the font your document uses when it is one of the Google Fonts the add-on knows (Hebrew fonts, Crimson Text, EB Garamond, Roboto). The request names the font, and nothing else from your document. | Windows that use them |
 | `www.sefaria.org` | The Sefaria logo in the sidebar footer | Sidebar |
-| `sefaria.formstack.com` | Sefaria's feedback form, embedded in the dialog | Only when you open **Send Feedback**; anything you type into that form goes to Sefaria under their policy |
+| `sefaria.formstack.com` | Sefaria's feedback form, embedded in the dialog | Only when you open **Feedback** (at the foot of the sidebar); anything you type into that form goes to Sefaria under their policy |
 
 Links in Help and Release Notes (GitHub, Wikipedia, Sefaria's Help
 Center) open only if you click them.
@@ -128,7 +129,10 @@ settings to your `PropertiesService` storage; the file is not kept. In Everythin
 
 **Sidebar session state** — the temporary choices you make in a single
 sidebar session — is stored in Google's `CacheService` and expires
-automatically within 6 hours.
+automatically within 6 hours. Public Sefaria data the add-on looks up
+(reference details, which translations a passage has, the title catalogue)
+is cached there too, for up to 6 hours, to make later lookups faster; none of
+it comes from your document.
 
 **Your sidebar history** — the Session Library (sources, source sheets and
 dictionary words you inserted or pinned), recent searches, and recent Lexicon
@@ -187,7 +191,9 @@ without any of that data.
 Apart from the browser-side sidebar history described in §3, the add-on
 retains only your preference settings. **Preferences → Details → Reset
 options** replaces saved settings in the selected scope. Uninstalling the
-add-on removes its `PropertiesService` storage.
+add-on stops it from running; Google may keep its per-user
+`PropertiesService` settings, which a reinstall picks up. Use Reset options
+first to clear them.
 
 Cached sidebar session state expires on its own within 6 hours, and the
 Session Library window's hand-off (§3) is deleted when the sidebar collects it
@@ -202,9 +208,9 @@ children under 13.
 ## 8. Changes to this policy
 
 Material changes will be recorded in `docs/CHANGELOG.md` and reflected in the
-"Last updated" date above. The current version of this policy always lives at
-the URL linked from the add-on's Preferences screen and its Marketplace
-listing.
+"Last updated" date above. The policy users see is Sefaria's, linked from
+the add-on's Preferences, its Help and its Marketplace listing; this technical
+account is kept at `docs/PRIVACY.md` in the source repository.
 
 ## 9. Contact
 

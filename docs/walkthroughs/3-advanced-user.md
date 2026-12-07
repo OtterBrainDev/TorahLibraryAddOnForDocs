@@ -72,11 +72,12 @@ the same for the citation.
   keep their words and source emphasis, and a malformed Silverstein verse
   stays whole. Help → Insertion Options lists every supported edition (the
   Kehot Chumash and Silverstein's Mishnah with Bartenura among them). The help under Commentary identifies the current convention.
-  **Advanced** under it maps bold to something else, such as blue text
-  without bold. The sidebar's Insertion Options has the same control for one
-  session. It applies to the translation only; the Hebrew always keeps its
+  **Advanced: how the kept bold and italics look**, just above Commentary
+  (Everything only), maps bold to something else, such as blue text without
+  bold. The sidebar's Insertion Options has Commentary for one session, but
+  not this mapping. It applies to the translation only; the Hebrew always keeps its
   own bold and italics.
-- **Notes** (top of Insertion Defaults → Texts): **Separate / Inline / Omit**, independently of
+- **Notes** (just below Commentary in Insertion Defaults → Texts): **Separate / Inline / Omit**, independently of
   Commentary. Separate is the default and collects labelled notes below the
   passage, or below each line with Line by line. Inline includes marked source
   footnotes in parentheses. Omit leaves them out, in either language.
@@ -149,8 +150,6 @@ Open **Texts** and press <kbd>/</kbd> to jump to the search box. Try:
   results stay listed while they are checked. **Rel. ▾** sorts. **❌** hides a whole group, and **⤦ Restore Corpus**
   brings it back.
 - Click into an empty search box to see recent searches.
-- **‹ Prev / Next ›** on the selected source move to the neighbouring passage.
-  Useful for building a sequence.
 
 ---
 
@@ -239,7 +238,8 @@ searches, and each tab keeps its results and what you'd selected.
 - **Voices:** Sefaria's public source sheets, grouped by topic (Torah
   Portions, Shabbat & Holidays, Halakhah…). A topic chip, or a group's **❌**,
   hides it for this search. Pick a sheet, and under **What to insert** choose
-  **Citation**, **Text** or **Both**; a **Transliteration** puts each Hebrew
+  **Citation**, **Text** or **Both**; with Text or Both, a **Transliteration**
+  (hidden for Citation) puts each Hebrew
   passage's transliteration after it in parentheses. **Add Sheet**. It's a
   quick way to borrow someone's sheet structure.
 - **Lexicon:** type a Hebrew or Aramaic word (or an English one for a reverse
@@ -292,7 +292,7 @@ This works on a document you wrote yourself, full of citations you typed.
 - **Just link and report a count**, with **Insert text after linking** as an
   option. Good for a document you've linked before.
 - **Document scanning → Whole document** if the report says some citations
-  *could not be placed*.
+  *fell across a gap in the partial scan*.
 
 Run it again later on the same document: anything already linked is left
 alone.
@@ -323,7 +323,7 @@ alone.
 | <kbd>/</kbd> | Search box |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Move through and pick results |
 | <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> | Add Source |
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Session Library |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Open the Session Library |
 | <kbd>Esc</kbd> | Close Insertion Options, the Session Library or the keyboard |
 
 ## Things worth knowing
@@ -334,7 +334,7 @@ alone.
 - **Vowels: Tanakh** (Insertion Options, or Preferences → Insertion for
   good) keeps niqqud in Tanakh and drops it everywhere else, as the original
   add-on did.
-- Saving in Preferences shows *Saving preferences…* over the dialog until it's
+- Saving in Preferences shows *Saving This Document…* (or the profile's name) over the dialog until it's
   done, and the change reaches an open sidebar. A setting you changed for the
   session in Insertion Options keeps its session value until **↺ Revert**.
 - The Session Library is kept in your browser, so it doesn't follow you to

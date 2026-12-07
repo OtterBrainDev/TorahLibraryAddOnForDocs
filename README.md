@@ -280,7 +280,8 @@ Read the full policy: **[`docs/PRIVACY.md`](./docs/PRIVACY.md)**.
 **Link Texts with Sefaria** sends text to Sefaria to detect citations. By
 default it sends candidate passages. **Insert Source from Selection**
 submits the selected text for reference detection. See *Preferences →
-Linking → Privacy & Document Scanning* and §2.1 of the policy.
+Linking → Privacy & Document Scanning* (the Linking tab shows in the
+Everything interface) and §2.1 of the policy.
 
 To report a security issue, see the [security policy](SECURITY.md).
 
@@ -421,7 +422,7 @@ deliberate behavior changes and pending live checks.
 
 The add-on supports:
 
-- **Insert Sefaria link** for inserted content,
+- **Link title to Sefaria** for inserted content (the source and translation titles each have their own switch),
 - **Open on Sefaria** for the currently selected result,
 - **Link Texts with Sefaria** as a document-level action for turning recognizable references in the current Doc into Sefaria hyperlinks.
 
@@ -438,7 +439,7 @@ with CSS only, so nothing is lost. In either one, **Preferences → Sidebar**
 leaves out the Voices or Lexicon tab, Quick Actions buttons and (Everything)
 Insertion Options controls. Explicitly disabled Voices and Lexicon stay off
 when switching interfaces. Everything also keeps **profiles**, named sets of
-how sources look (one per class). **Import/Export (⇅)** beside Interface is
+how sources look (one per class). **Import/Export (⇅)** in Preferences → Details is
 available in both modes: Simple uses the active preferences; Everything lets
 you choose a profile without switching to it. Shared account-wide settings
 are an explicit opt-in for named-profile transfers.
@@ -456,7 +457,7 @@ Persistent user preferences include:
 
 ### Structural-node handling
 
-When a selected result is a non-leaf or structural node rather than directly insertable text, the sidebar explains why and keeps insertion disabled until a text-bearing node is selected.
+A bare book opens at its first section. When a selected result is a section heading with no text of its own, the sidebar says so, removes it from the list and returns to the results, so you can pick a chapter or verse instead.
 
 ## Coming from version 1.0
 
@@ -484,7 +485,7 @@ substantially expands it, including:
 - **Familiar first steps, more control when needed:** choose Simple or Everything. Display, Arrangement, Line by line and Transliteration are immediately accessible when applicable; other insertion choices fold into Text and notes, References and numbering, and Fonts and appearance.
 - **Your choices, remembered:** use saved defaults and profiles, or change insertion settings for the current sidebar session. Revert and Save as defaults wait for pending saves.
 - **Choose exact editions:** selected editions survive formatting changes. With Translation only or bilingual Stacked output, Ctrl/Cmd-click to pick individual translations or Shift-click for a range; insertion follows selection order. The preview lists multiple selections by name.
-- **Flexible source sheets:** insert original text, translation or both, side by side or stacked, with aligned verses, line numbers, transliteration and separate title links. Missing text keeps its place in aligned rows.
+- **Flexible layouts:** insert original text, translation or both, side by side or stacked, with aligned verses, line numbers, transliteration and separate title links. Missing text keeps its place in aligned rows. Source sheets (Voices) go in as their citation, their text, or both, with optional transliteration.
 - **Commentary and Notes:** Default, Combine and Drop recognize verified conventions in Davidson's English Talmud and Silverstein's Rashi Chumash and Rashi Ketuvim; unknown conventions preserve the words. Independently choose Separate (default), Inline or Omit for marked notes. Separate creates a Notes text section, not native Docs footnotes.
 - **Faithful retrieval and credits:** current Sefaria Texts v3 preserves the selected edition's identity and credits; partial editions retain their gaps instead of borrowing text from another edition. A requested language with no text cannot create an empty inserted block.
 - **Appearance and Hebrew text:** choose vowels, cantillation, punctuation, divine-name mappings, transliteration styles, typography and citation styling.

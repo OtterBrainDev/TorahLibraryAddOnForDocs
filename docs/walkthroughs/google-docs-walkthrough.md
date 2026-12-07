@@ -194,8 +194,7 @@ Result tools:
 - <kbd>↑</kbd> / <kbd>↓</kbd> from the search box move through results;
   <kbd>Enter</kbd> picks one.
 
-The selected-source card has **‹ Prev** / **Next ›** to step to the
-neighbouring passage and **Open on Sefaria**. Book and section headings with no
+The selected-source card has **Open on Sefaria**. Book and section headings with no
 text of their own (*Mishneh Torah*) can't be inserted — the sidebar says so and
 keeps **Add Source** disabled until you pick a specific passage. Searching for
 *Genesis* on its own shows its table of contents when Sefaria provides section
@@ -351,7 +350,8 @@ Insertion** (each opens its font's settings in place), and default to
 **Match the document** — the font and size of the text where you insert.
 Titles can be set to Heading 1–6 (Layout → **Title style**) so they appear in
 the outline and table of contents. Sefaria's own bold and italics are kept;
-change how they look under **Commentary → Advanced** in Insertion Defaults.
+change how they look under **Advanced: how the kept bold and italics look**,
+just above Commentary in Insertion Defaults → Translation (Everything only).
 **Auto-Scale Hebrew** (Preferences → Insertion → Layout, shown while the
 Hebrew font and size are both left to match the document) enlarges Hebrew
 letters where needed to balance nearby Latin text, in fonts whose letter
@@ -395,10 +395,12 @@ leave out.
 
 Pick a sheet, then under **What to insert** choose **Citation** (the
 reference), **Text** (the sheet's text) or **Both** (the text, titled with a
-link to the sheet), and optionally a **Transliteration**: each Hebrew passage
+link to the sheet); with Text or Both, optionally a **Transliteration**
+(hidden for Citation): each Hebrew passage
 is then followed by its transliteration in parentheses; the English and
 comments are not transliterated. The Voices transliteration is its own
-setting, separate from Texts'. Click **Add Sheet**. Defaults live in
+setting, separate from Texts'. Click **Add Sheet**; **‹ Prev** / **Next ›**
+step to the previous or next sheet in the results. Defaults live in
 **Preferences → Insertion → Insertion Defaults → Voices**. The starting
 choices are Citation and transliteration None.
 
@@ -433,8 +435,9 @@ are pins now). Recent lookups show as chips under the search box.
   such as *Genesis 1:1* isn't looked up in the Lexicon. The number on each tab
   counts its results for what's in the search box.
 - **Switching tabs never searches.** Each tab keeps its results, what you hid
-  and what you had selected, and the search box keeps its text. A tab with no
-  results for that text offers **Search Voices for “…”**.
+  and what you had selected, and the search box keeps its text. A tab that hasn't
+  searched that text yet offers **Search <tab> for “…”** (e.g. *Search
+  Lexicon for “…”*).
 
 ## Session Library (📜)
 
@@ -488,7 +491,8 @@ without this filter.
    the source's text below the paragraph, both, or neither. A citation on a
    line of its own is **replaced** by its source (titled with the citation,
    still linked), like Insert from Selection; one inside a sentence stays.
-4. Optional: **📰 Customize this insertion**, under the table, has the
+4. Optional: once a row is ticked **Insert**, **📰 Customize this insertion**
+   appears under the table. It has the
    Insertion Options settings, arranged as Layout and the detailed Source and
    Translation sections, plus **Replace a citation on its own line**.
    It reads *Your defaults* until you change
@@ -585,9 +589,9 @@ preview for the current sidebar session.
 **Preferences → Sidebar**, in Simple and Everything, leaves out what you don't
 use. Save applies it, and an open sidebar follows at once.
 
-- **Search tabs:** the Voices and Lexicon tabs. Texts is always there. A tab
-  switched off can still be opened from its menu item, and shows while you're
-  in it.
+- **Search tabs:** the Voices and Lexicon tabs. Texts is always there. Switching
+  a tab off also removes its menu item; with both off, Texts is called **Add
+  Sources with Sefaria**.
 - **Quick Actions:** which buttons the 🏃 panel offers. The menu is arranged
   separately, in Menu Bar.
 - **Insertion Options** (Everything): which controls 📰 Insertion Options
@@ -636,7 +640,7 @@ shorter menu (see *Simple or Everything*).
 | <kbd>Enter</kbd> | Search, or pick the highlighted result |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Move through results |
 | <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> | Add Source |
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Open/close the Session Library |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Open the Session Library (close it with **Done**) |
 | <kbd>Esc</kbd> | Close Insertion Options, the Session Library, or the Hebrew keyboard |
 
 ## Getting help

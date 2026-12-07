@@ -163,6 +163,20 @@ search, not repairs.
 These update the repository's documents and the add-on's Help text; nothing
 else in the add-on changes.
 
+- **Help, the walkthroughs and the policy brought back in line with the
+  add-on.** Help no longer gives the Texts card ‹ Prev / Next › (they step
+  through Voices results), and lists Unlink Sources in the Simple menu,
+  Versions above the Preview, Notes just below Commentary in Preferences,
+  both IPA styles, the Link Texts report's real wording ("fell across a gap
+  in the partial scan", "could not be matched"), *Saving your defaults…*,
+  the Quick Actions Sidebar menu path and the sidebar's Profile list (two or
+  more profiles). Preferences opens on This Document, and Help now says so.
+  The release notes say Notes starts on Separate. The walkthroughs drop the
+  claim that a switched-off tab opens from its menu, and say the Voices
+  Transliteration hides for Citation. `docs/PRIVACY.md` adds the cache of
+  public Sefaria data, corrects what uninstalling keeps, and names the policy
+  users see (Sefaria's). The Slides Help and guide describe the two titles
+  and when the length warning asks.
 - **README: setting up.** *Try it before it is published* starts with the
   commands to download the code (`git clone`, or the ZIP). A new
   *Development tools* section lists every tool the README and the

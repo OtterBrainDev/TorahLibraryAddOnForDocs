@@ -149,7 +149,7 @@ WHAT YOU CAN DO
 Each selected edition supplies its own text. If it covers only part of a passage, its gaps are not filled from another edition. The preview follows your text choices; final fonts, numbering and page layout are checked in the document.
 
 YOUR DOCUMENT AND YOUR PRIVACY
-Sefaria for Google Docs can open only the document you are using it in — never your Drive or your other documents. It has no server, no account, and no analytics. Sefaria receives what you search for and the references you choose. "Link Texts with Sefaria" sends text from your document to Sefaria so it can find citations; by default only passages that look like they contain a citation are sent, and you are asked before the first time. The full privacy policy explains exactly what is sent and when.
+Sefaria for Google Docs can open only the document you are using it in — never your Drive or your other documents. It has no server, no account, and no analytics. Sefaria receives what you search for and the references you choose. "Link Texts with Sefaria" sends text from your document to Sefaria so it can find citations; by default only passages that look like they contain a citation are sent. "Insert Source from Selection" sends the text you highlight. You are asked before the first time either one sends text. The full privacy policy explains exactly what is sent and when.
 
 ABOUT
 Sefaria for Google Docs is open source. Texts and translations carry their own licenses, shown on sefaria.org.
@@ -207,12 +207,13 @@ side by side"*).
 - [ ] Every `UrlFetchApp` call still targets `sefaria.org`:
 
       ```bash
-      grep -rn "UrlFetchApp.fetch" apps-script/          # 10 call sites
+      grep -rn "UrlFetchApp.fetch" apps-script/          # every call site, fetchAll included
       grep -rn "url = 'https\|url = \`https" apps-script/  # every base URL
       ```
 
-      Four pass a literal URL; the other six pass a variable assigned a line or
-      two above, so a single grep for the host **under-reports**. Check both.
+      Some pass a literal URL; others pass a variable assigned a line or two
+      above, or built by a `sefaria*Url_` helper, so a single grep for the host
+      **under-reports**. Check every call site and the helpers.
 - [ ] `apps-script/appsscript.json` lists exactly the four scopes in §1
 - [ ] Every external host the add-on's pages load is listed in `PRIVACY.md`
       §2.2 — `grep -rhoE "(src|href)=[\"']https?://[^\"' ]+" apps-script --include=*.html`

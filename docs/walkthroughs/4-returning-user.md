@@ -67,6 +67,10 @@ then choose to keep current preferences or reset active defaults.
 
 ## 3. What's new that you'll actually use (5 min)
 
+The 1.0 preset from section 2 keeps the menu short. To try everything below,
+switch **Preferences → Interface** to **Everything** (for the Linking tab and
+Gematriya Count) and turn Voices and Lexicon on in **Preferences → Sidebar**.
+
 - **Saved defaults.** Choose once in **⚙︎ Preferences** how sources go in —
   Hebrew, translation or both; arrangement; vowels; fonts — instead of for
   every source. **📰 Insertion Options** changes them for this sidebar

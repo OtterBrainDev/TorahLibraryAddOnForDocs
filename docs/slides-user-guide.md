@@ -59,11 +59,12 @@ slides first.
 
 One text box holds the whole source, as paragraphs:
 
-1. the title, linked to the passage on Sefaria;
+1. the source title, linked to the passage on Sefaria if its link switch is on;
 2. the Hebrew, set right to left;
 3. its transliteration, if you turned one on;
-4. the translation;
-5. the editions' credits and the citation, if they are on.
+4. the translation title, linked if its own switch is on;
+5. the translation;
+6. the editions' credits and the citation, if they are on.
 
 With *Source* or *Translation* only, the other is left out. Text in a box the
 add-on made for the source is 14 pt unless Insertion Options sets a size.
@@ -76,8 +77,9 @@ missing.
 
 ## Long sources
 
-A slide holds much less than a page. Before inserting a source that is likely
-to run past the bottom of the place it is going, the add-on asks first. The
+A slide holds much less than a page. Before inserting a source estimated to
+fill more of the place it is going than Preferences allows, the add-on asks
+first. The
 dialog gives the number of characters, an estimate of the lines, and how much
 of the height they would take:
 
@@ -140,7 +142,7 @@ Everything else is set in the sidebar's Insertion Options.
 - Side-by-side tables and *Line by line*
 - Link Texts, Transform Divine Names, Insert Source from Selection and
   Surprise Me
-- The Session Library
+- The Session Library window
 - Feedback from inside the add-on
 
 ## Privacy
