@@ -690,7 +690,7 @@ function readEmphasisMapping_(userProperties, prefix, fallbackStyle) {
 /**
  * Default / Combine / Drop keep their historical stored values. The shared
  * source reader applies the verified edition's convention: bold base text
- * for Davidson, brackets for Silverstein. Unknown editions are preserved.
+ * or brackets (SOURCE_COMMENTARY_EDITIONS_). Unknown editions are preserved.
  * Legacy preserve_source_emphasis booleans still normalize as before.
  */
 var SOURCE_EMPHASIS_MODES_ = ["keep", "discard", "only"];

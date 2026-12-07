@@ -24,15 +24,37 @@
 //     onToggleAlignedRows: function () { /* optional: flip "Line by line";
 //                              getState().alignedRows reads it. Without it the
 //                              "Line by line" button stays hidden. */ },
-//     hideInapplicable: true   // optional: hide Layout unless both languages,
+//     hideInapplicable: true,  // optional: hide Layout unless both languages,
 //                              // the card's Hebrew-only parts for a
 //                              // translation-only insert, and its
 //                              // transliteration Position unless side by side
+//     getMissingRoles: function () { /* optional (the sidebar): a language the
+//                              previewed passage has no text in, as
+//                              { he, en, message }. With Both, that language's
+//                              controls are hidden as if it were not displayed,
+//                              and the message says why. */ }
 //   });
 //
 // Then call updateInsertionOptions() any time the host's state changes.
 
 var _ioConfig = null;
+
+// The languages the insert will actually have: the Display choice, less a
+// language the previewed passage has no text in (Both inserts the other one
+// alone). Only a host with getMissingRoles that hides inapplicable controls
+// (the sidebar) narrows it; the Display choice itself is never changed.
+function ioMissingRoles_() {
+  if (!_ioConfig || _ioConfig.hideInapplicable === false || typeof _ioConfig.getMissingRoles !== 'function') return {};
+  return _ioConfig.getMissingRoles() || {};
+}
+
+function ioShownOutputMode_(mode) {
+  var missing = ioMissingRoles_();
+  if (mode !== 'both') return mode;
+  if (missing.en && !missing.he) return 'he';
+  if (missing.he && !missing.en) return 'en';
+  return mode;
+}
 
 function initInsertionOptions(config) {
   _ioConfig = config;
@@ -92,6 +114,8 @@ function updateInsertionOptions() {
   // Preferences keeps everything visible: each is still the default for an
   // insert that picks another display.
   var hide = _ioConfig.hideInapplicable !== false;
+  // Below, what applies follows the languages the insert will have.
+  mode = ioShownOutputMode_(mode);
   $root.find('.bilingual-layout-wrapper').toggle(!hide || mode === 'both');
 
   // "Line by line" pairs each line with its translation, so it needs both
@@ -243,11 +267,18 @@ function updateGroupedInsertionOptions() {
   if (!root || !_ioConfig || typeof _ccConfig === 'undefined' || !_ccConfig) return;
   var layout = _ioConfig.getState() || {};
   var state = _ccConfig.getState() || {};
-  var mode = layout.outputMode || 'both';
+  var mode = ioShownOutputMode_(layout.outputMode || 'both');
   var hasSource = mode !== 'en';
   var hasTranslation = mode !== 'he';
   var sidebar = root.closest('.unified-sidebar');
   var hidden = ((sidebar && sidebar.getAttribute('data-options-hidden')) || '').split(/\s+/);
+
+  var missingNote = root.querySelector('.io-missing-note');
+  if (missingNote) {
+    var missingMessage = mode !== (layout.outputMode || 'both') ? String(ioMissingRoles_().message || '') : '';
+    missingNote.textContent = missingMessage;
+    missingNote.hidden = !missingMessage;
+  }
 
   Array.prototype.forEach.call(root.querySelectorAll('[data-io-role]'), function (row) {
     var applies = row.getAttribute('data-io-role') === 'he' ? hasSource : hasTranslation;
@@ -257,7 +288,8 @@ function updateGroupedInsertionOptions() {
   // Do not use :visible here: every row in a closed <details> is invisible.
   // Availability depends only on its own feature/applicability/hidden flags.
   function available(row) {
-    if (row.hidden || row.classList.contains('io-inapplicable') || row.style.display === 'none') return false;
+    if (row.hidden || row.classList.contains('io-inapplicable') || row.classList.contains('io-unavailable') ||
+        row.style.display === 'none') return false;
     var controls = (row.getAttribute('data-sidebar-control') || '').split(/\s+/);
     return !controls.some(function (id) { return id && hidden.indexOf(id) >= 0; });
   }
@@ -273,17 +305,26 @@ function updateGroupedInsertionOptions() {
   var notes = { omit: 'Notes omitted', inline: 'Notes inline', separate: 'Notes below text' };
   var commentary = { keep: 'Default commentary', discard: 'Commentary combined', only: 'Commentary dropped' };
   var marks = { never: 'off', always: 'on', tanakh: 'Tanakh', torah: 'Torah' };
-  var textParts = [notes[state.notesMode] || notes.separate];
-  if (hasTranslation) textParts.push(commentary[state.emphasisMode] || commentary.keep);
+  // A choice the displayed text gives no effect (io-unavailable) is not
+  // summarized: the summary describes what this insert will do.
+  function shown(selector) {
+    var control = root.querySelector(selector);
+    var row = control && (control.closest('.cc-row') || control);
+    return !!row && !row.classList.contains('io-unavailable');
+  }
+  var textParts = [];
+  if (shown('#cc-notes-toggle')) textParts.push(notes[state.notesMode] || notes.separate);
+  if (hasTranslation && shown('#cc-emphasis-toggle')) textParts.push(commentary[state.emphasisMode] || commentary.keep);
   if (hasSource) {
-    textParts.push('Vowels ' + (marks[state.vowelsMode] || 'on'));
-    textParts.push('Cantillation ' + (marks[state.cantillationMode] || 'Tanakh'));
+    if (shown('#cc-vowels-toggle')) textParts.push('Vowels ' + (marks[state.vowelsMode] || 'on'));
+    if (shown('#cc-cantillation-toggle')) textParts.push('Cantillation ' + (marks[state.cantillationMode] || 'Tanakh'));
     if (state.hebrewPunctuationOn === false) textParts.push('Hebrew punctuation off');
   }
   if (hasTranslation && state.translationPunctuationOn === false) textParts.push('Translation punctuation off');
   root.querySelector('#io-text-state').textContent = textParts.join(' · ');
 
-  var refParts = [state.detailsOn ? 'Credits on' : 'Credits off', state.linesOn ? 'Line numbers on' : 'Line numbers off'];
+  var refParts = [state.detailsOn ? 'Credits on' : 'Credits off'];
+  if (shown('#cc-lines-toggle')) refParts.push(state.linesOn ? 'Line numbers on' : 'Line numbers off');
   var links = [];
   if (hasSource) links.push(!!state.hebrewLinkOn);
   if (hasTranslation) links.push(!!state.linkOn);

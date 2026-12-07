@@ -730,7 +730,17 @@
           });
 
           refreshCustomize();
-          byId('customize-insertion').hidden = false;
+          customizeReady = true;
+          syncCustomizeVisibility();
+        }
+
+        // Shown only while some row is ticked for Insert: with none, nothing
+        // would be inserted for it to apply to. Hiding it keeps every choice
+        // made in it for this pass; ticking a row brings it back as it was.
+        var customizeReady = false;
+        function syncCustomizeVisibility() {
+          var panel = byId('customize-insertion');
+          panel.hidden = !customizeReady || countChecked('insertCb') === 0;
         }
 
         // The panel needs the stored defaults to start from. If they can't be
@@ -1076,6 +1086,7 @@
           if (toInsert) label.push((toLink ? 'insert ' : 'Insert ') + toInsert);
           byId('apply-btn').disabled = !toLink && !toInsert;
           byId('apply-btn').textContent = label.length ? label.join(' & ') : 'Apply';
+          syncCustomizeVisibility();
         }
 
         function syncMasterCheckboxes() {

@@ -193,9 +193,13 @@ alone prove that words are commentary.
 
 | Edition and scope | Default | Combine | Drop |
 | --- | --- | --- | --- |
-| `William Davidson Edition - English`, Babylonian Talmud | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
+| `William Davidson Edition - English`, Babylonian Talmud and Mishnah (categories exactly `Mishnah`, `Seder …`) | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
 | `The Rashi chumash by Rabbi Shraga Silverstein`, the five Torah books | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | `The Rashi Ketuvim by Rabbi Shraga Silverstein`, Tanakh / Writings | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
+| `The Kehot Chumash; Chabad House Publications, Los Angeles`, the five Torah books | Keep bold verse and plain interpolated commentary | Keep all words; remove source bold, retain italics | Keep the bold verse |
+| `Rut; Based on Malbim. Trans. M Atlas, 2026`, `Esther; Based on Malbim. Trans. Moshe Atlas, 2026`, `Song of Songs; Based on Malbim. Trans. M Atlas, 2026`, each its own book | Keep bold verse and Malbim's plain reading | Keep all words; remove source bold, retain italics | Keep the bold verse |
+| `The Sefaria Sulam, 2023`, Kabbalah / Baal HaSulam: Preface to Zohar, Introduction to Sulam Commentary, Petichah LeChokhmat HaKabbalah, Talmud Eser HaSefirot | Keep Ashlag's bold words and plain elucidation | Keep all words; remove source bold, retain italics | Keep Ashlag's bold words |
+| `The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein`, a Mishnah tractate (categories exactly `Mishnah`, `Seder …`) | Keep bracketed Bartenura | Keep Bartenura's words, removing the square brackets | Remove the bracketed Bartenura |
 | Other editions or unmatched metadata | Keep text and source emphasis | Keep text and source emphasis | Keep text and source emphasis |
 
 Sefaria's [publication introducing the Silverstein library](https://sefariaproject.wordpress.com/2015/10/12/the-shraga-silverstein-library/)
@@ -203,6 +207,64 @@ explicitly documents brackets for both the Chumash and Ketuvim. Current v3
 responses confirm those conventions and the exact edition titles. The
 compact live examples in `test/tests/fixtures/commentary-editions.json`
 record their URLs, licenses, metadata and any excerpting.
+
+The Davidson Mishnah was added on 2026-12-06 from that evidence. Sefaria
+serves the Mishnah of each Bavli tractate (Berakhot 1:1, Shabbat 7:2, Bava
+Metzia 2:1, Sanhedrin 10:1) under the same exact title and the same Koren
+`versionSource`, with bold Mishnah words and plain explanation. Tractates
+without a Bavli (Peah, Avot, Kelim, Middot, Yadayim) default to Mishnah Yomit,
+which uses no bold. Only a tractate's own categories (`Mishnah`, `Seder …`)
+qualify, so a commentary such as Bartenura, filed deeper, stays unregistered.
+
+#### The 2026-12-06 corpus survey
+
+The full survey, with every language and Notes as well, is in
+[`edition-survey.md`](edition-survey.md); this section keeps the Commentary
+figures.
+
+No metadata marks an edition as carrying inline commentary, and bold or
+brackets mean different things in different editions, so there is no general
+detector. Instead every English edition of every base text was read: the
+1,148 works in Sefaria's table of contents that are not commentaries (plus
+Midrash and Targum), each at its first and last section, every English
+edition of each (347 editions, 1,788 passages; 5 fetch errors). Editions
+whose passages mix bold and plain words, or carry many bracketed words, were
+read by hand, and each candidate then across its whole work:
+
+- **Registered, bold base text.** Kehot Chumash (every sixth chapter of the
+  Torah: 1,124 verses, every one with bold, 1,007 mixed; its version notes say
+  "With an interpolated translation and commentary"); Atlas's Malbim-based
+  Ruth, Esther and Song of Songs (every chapter: 369 verses, none without
+  bold); The Sefaria Sulam (every fourth to fifteenth section of the four works
+  Sefaria has translated: no passage without bold).
+- **Registered, brackets.** Silverstein's Mishnah with Bartenura (all 233
+  chapters of its 29 tractates: 1,904 passages with brackets, 214 of them
+  unbalanced by slips in the data, which the processor keeps whole).
+- **Same look, not registered:** `Jonah; Based on Malbim. Trans. M Atlas,
+  2026` and `Lamentation; Trans. by M. Carte, 2026`, marked "Unpublished",
+  with no license and not locked: drafts that may still change.
+- **A different convention, not registered:** `Metsudah Chumash … [with
+  Onkelos translation]` puts Onkelos's rendering in bold inside brackets
+  (`[<b>was spread</b>]`), beside plain supplied words (`[When]`) and
+  parenthesized glosses. Leaving out a parallel Targum is a different choice
+  from leaving out commentary.
+- **Bold or brackets that are not commentary:** C. M. M. Brady's Targum to
+  Lamentations (bold marks the verse inside the Targum's own expansion);
+  Silverstein's Chofetz Chaim and Shmirath Halashon, Mishnah Yomit, Touger's
+  Mishneh Torah, Soncino and Sola–Raphall (brackets supply words); Midrash
+  Rabbah, Guggenheimer's Yerushalmi and others (bold headings, lemmas or
+  "MISHNAH:" labels).
+
+Davidson was also checked for `<span class="gemarra-regular">`, which
+Sefaria's stylesheet draws in bold: in every Mishnah chapter and every tenth
+Bavli folio (606 passages) it occurs once, Mishnah Berakhot 9:1, inside
+`<strong>`. Non-English editions were not surveyed: Commentary profiles are
+English-only.
+
+To add an edition, repeat its whole-work read, add an entry to
+`SOURCE_COMMENTARY_EDITIONS_` in `server/source-text.gs`, a captured case to
+`test/tests/fixtures/commentary-editions.json`, a live case to
+`tools/check-sefaria-v3.js`, and a row here and in Help.
 
 Bracket handling respects nesting and each original source segment. A
 segment with an unmatched opening or closing bracket stays whole, even in

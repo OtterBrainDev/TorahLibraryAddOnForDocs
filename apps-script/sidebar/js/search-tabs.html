@@ -127,6 +127,8 @@ function createSearchRun(mode, query, options) {
     loading: true,
     done: false,
     failed: false,
+    // Texts: a translation check is out (checkTextsTranslationLanguages_).
+    checkingLanguages: false,
     count: 0,
     background: !!options.background,
     afterSearch: null,
@@ -148,6 +150,45 @@ function isShownSearchRun(run) {
 function shownSearchRun() {
   var state = searchTabState[appMode];
   return state && isShownSearchRun(state.run) ? state.run : null;
+}
+
+// What the shown tab's search is still doing, '' once it has finished: its
+// first answers ('search'), Sefaria's next page ('more'), or the translation
+// check that decides which rows the language filter keeps ('languages').
+// A Texts search lists its parts as they answer, and rows can still be added,
+// reordered or filtered out until it finishes, so until then the lists are
+// covered (syncSearchBusyState) and nothing in them can be picked.
+var SEARCH_BUSY_LABELS = {
+  search: 'Searching Sefaria…',
+  more: 'Loading more results…',
+  languages: 'Checking translations…'
+};
+
+function searchRunBusyKind(run) {
+  if (!run || !run.query) return '';
+  if (run.more && run.more.loading) return 'more';
+  if (run.checkingLanguages) return 'languages';
+  return run.done ? '' : 'search';
+}
+
+function searchResultsBusy() {
+  return !!searchRunBusyKind(shownSearchRun());
+}
+
+// The card over the result lists (.results-busy in sidebar.html), drawn from
+// the shown run. The search box above stays usable: typing starts a new
+// search. While the skeleton rows say "Searching Sefaria…" there is nothing
+// to cover. The lists are made inert, so neither a click nor Tab reaches a row.
+var SEARCH_BUSY_LISTS = '.library-results, .search-results, .search-tab-prompt';
+
+function syncSearchBusyState() {
+  var kind = searchRunBusyKind(shownSearchRun());
+  var covering = !!kind && !resultsLoading;
+  if (covering) keyboardResultIndex = -1;
+  $('.results-body').toggleClass('is-busy', covering);
+  $(SEARCH_BUSY_LISTS).prop('inert', covering);
+  $('.results-busy').prop('hidden', !covering).attr('data-kind', kind || 'search');
+  $('.results-busy-label').text(SEARCH_BUSY_LABELS[kind] || SEARCH_BUSY_LABELS.search);
 }
 
 // The text in the search box, tidied as every tab searches it.
@@ -236,6 +277,7 @@ function finishSearchRun(run, failed) {
   } else {
     run.hooksPending = true;
   }
+  syncSearchBusyState();
   syncSearchTabBadges();
 }
 

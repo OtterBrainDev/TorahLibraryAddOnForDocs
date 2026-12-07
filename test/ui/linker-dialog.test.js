@@ -106,3 +106,17 @@ test('linker dialog: a match found by another spelling says which', () => {
   assert.match(html, /if \(match\.recoveredFrom\) \{/);
   assert.match(html, /note\.textContent = 'Found by searching “' \+ match\.recoveredFrom \+ '”'/);
 });
+
+// "Customize this insertion" applies to the sources ticked for Insert: with
+// none ticked it has nothing to apply to, so it is hidden, and it comes back,
+// with the choices made in it, as soon as one is ticked.
+test('linker dialog: "Customize this insertion" shows only while a source is ticked for Insert', () => {
+  const sync = html.match(/function syncCustomizeVisibility\(\) \{[\s\S]*?\n {8}\}/)[0];
+  assert.match(sync, /panel\.hidden = !customizeReady \|\| countChecked\('insertCb'\) === 0;/);
+  const count = html.match(/function updateSelectionCount\(\) \{[\s\S]*?\n {8}\}/)[0];
+  assert.match(count, /syncCustomizeVisibility\(\);/);
+  assert.match(html, /customizeReady = true;\s*syncCustomizeVisibility\(\);/);
+  // Nothing else shows it, and hiding it resets nothing.
+  assert.doesNotMatch(html, /byId\('customize-insertion'\)\.hidden = false/);
+  assert.doesNotMatch(sync, /custom\s*=|refreshCustomize|revert/i);
+});

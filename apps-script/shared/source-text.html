@@ -4,6 +4,58 @@
 // ordinary include, and source-text.test.js rejects drift between the copies.
 // The processor emits escaped text and its own b/i/sup/sub/br tags only.
 
+/**
+ * Every edition whose inline commentary Commentary may filter, and where. An
+ * entry is evidence about that edition, never about bold or brackets alone:
+ * its exact title, English, and the works it was checked in. Before adding
+ * one, read the edition across its works (docs/sefaria-api-migration.md §C
+ * records each survey) and add a captured fixture to
+ * test/tests/fixtures/commentary-editions.json.
+ *
+ * `bold-base`: the source's own words in bold, explanation woven in plain.
+ * `bracketed`: the translation plain, commentary in square brackets.
+ */
+var SOURCE_COMMENTARY_EDITIONS_ = [
+  // Koren / Steinsaltz.
+  { title: 'William Davidson Edition - English', profile: 'bold-base', corpus: 'bavli' },
+  { title: 'William Davidson Edition - English', profile: 'bold-base', corpus: 'mishnah' },
+  // "With an interpolated translation and commentary" (its version notes).
+  { title: 'The Kehot Chumash; Chabad House Publications, Los Angeles', profile: 'bold-base',
+    categories: ['Tanakh', 'Torah'], books: ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'] },
+  // Malbim's reading woven around the bold verse.
+  { title: 'Rut; Based on Malbim. Trans. M Atlas, 2026', profile: 'bold-base',
+    categories: ['Tanakh', 'Writings'], books: ['Ruth'] },
+  { title: 'Esther; Based on Malbim. Trans. Moshe Atlas, 2026', profile: 'bold-base',
+    categories: ['Tanakh', 'Writings'], books: ['Esther'] },
+  { title: 'Song of Songs; Based on Malbim. Trans. M Atlas, 2026', profile: 'bold-base',
+    categories: ['Tanakh', 'Writings'], books: ['Song of Songs'] },
+  // Sefaria's own Steinsaltz-style translation of Rabbi Ashlag.
+  { title: 'The Sefaria Sulam, 2023', profile: 'bold-base', categories: ['Kabbalah', 'Baal HaSulam'],
+    books: ["Baal HaSulam's Preface to Zohar", 'Introduction to Sulam Commentary',
+      'Petichah LeChokhmat HaKabbalah', 'Talmud Eser HaSefirot'] },
+  // Silverstein: Rashi, or Bartenura, in brackets.
+  { title: 'The Rashi chumash by Rabbi Shraga Silverstein', profile: 'bracketed',
+    categories: ['Tanakh', 'Torah'], books: ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'] },
+  { title: 'The Rashi Ketuvim by Rabbi Shraga Silverstein', profile: 'bracketed', categories: ['Tanakh', 'Writings'],
+    books: ['Psalms', 'Proverbs', 'Job', 'Song of Songs', 'Ruth', 'Lamentations',
+      'Ecclesiastes', 'Esther', 'Daniel', 'Ezra', 'Nehemiah', 'I Chronicles', 'II Chronicles'] },
+  { title: 'The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein', profile: 'bracketed', corpus: 'mishnah' }
+];
+
+/** Whether a work's categories and title are where an edition was checked. */
+function sourceCommentaryEditionFits_(entry, categories, book) {
+  if (entry.corpus === 'bavli') {
+    return categories[0] === 'Talmud' && categories[1] === 'Bavli' && categories.indexOf('Commentary') < 0;
+  }
+  // A Mishnah tractate's categories are exactly ['Mishnah', 'Seder …'];
+  // commentaries on it (Bartenura, Rambam…) are filed deeper.
+  if (entry.corpus === 'mishnah') {
+    return categories.length === 2 && categories[0] === 'Mishnah' && /^Seder /.test(String(categories[1]));
+  }
+  return categories[0] === entry.categories[0] && categories[1] === entry.categories[1] &&
+    entry.books.indexOf(book) >= 0;
+}
+
 /** An edition profile is evidence about that edition, never about bold alone. */
 function sourceCommentaryProfile_(data) {
   if (!data) return 'none';
@@ -14,18 +66,11 @@ function sourceCommentaryProfile_(data) {
   var family = String(version.languageFamilyName || data.languageFamilyName || '').toLowerCase();
   if (actual ? actual !== 'en' : family !== 'english') return 'none';
   var categories = Array.isArray(data.categories) ? data.categories : [];
-  if (title === 'William Davidson Edition - English' && categories[0] === 'Talmud' && categories[1] === 'Bavli' &&
-      categories.indexOf('Commentary') < 0) return 'bold-base';
-  if (title === 'The Rashi chumash by Rabbi Shraga Silverstein' &&
-      categories[0] === 'Tanakh' && categories[1] === 'Torah' &&
-      ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'].indexOf(String(data.indexTitle || data.book || '')) >= 0) {
-    return 'bracketed';
+  var book = String(data.indexTitle || data.book || '');
+  for (var i = 0; i < SOURCE_COMMENTARY_EDITIONS_.length; i++) {
+    var entry = SOURCE_COMMENTARY_EDITIONS_[i];
+    if (entry.title === title && sourceCommentaryEditionFits_(entry, categories, book)) return entry.profile;
   }
-  if (title === 'The Rashi Ketuvim by Rabbi Shraga Silverstein' &&
-      categories[0] === 'Tanakh' && categories[1] === 'Writings' &&
-      ['Psalms', 'Proverbs', 'Job', 'Song of Songs', 'Ruth', 'Lamentations',
-        'Ecclesiastes', 'Esther', 'Daniel', 'Ezra', 'Nehemiah', 'I Chronicles', 'II Chronicles']
-        .indexOf(String(data.indexTitle || data.book || '')) >= 0) return 'bracketed';
   return 'none';
 }
 
@@ -140,11 +185,21 @@ function sourceTextPlainToken_(token) {
   return token && token.kind === 'text' && !sourceTextDecode_(token.value).trim();
 }
 
-/** Extract complete semantic note bodies, preserving ordinary sup/sub text. */
-function sourceTextExtractNotes_(tokens) {
+/**
+ * Extract complete semantic note bodies, preserving ordinary sup/sub text.
+ * `dropNoteEnds` also leaves out sup.endFootnote: JPS 1985 closes the span a
+ * note covers with one ("-a"), which means something only beside the note's
+ * own label, so it is kept for Separate alone.
+ */
+function sourceTextExtractNotes_(tokens, dropNoteEnds) {
   var main = [], notes = [], malformed = false;
   for (var i = 0; i < tokens.length; i++) {
     var token = tokens[i];
+    if (dropNoteEnds && token.kind === 'tag' && !token.closing && token.name === 'sup' &&
+        token.end !== undefined && sourceTextHasClass_(token, 'endfootnote')) {
+      i = token.end;
+      continue;
+    }
     var body = null, bodyIndex = -1, markerTokens = [];
     if (token.kind === 'tag' && !token.closing && token.name === 'sup' && token.end !== undefined) {
       var next = token.end + 1;
@@ -408,7 +463,7 @@ function processSourceText_(html, options) {
   var mode = options.commentaryMode === 'only' || options.commentaryMode === 'discard' ? options.commentaryMode : 'keep';
   var profile = options.commentaryProfile || 'none';
   var notesMode = options.notesMode === 'inline' || options.notesMode === 'separate' ? options.notesMode : 'omit';
-  var extracted = sourceTextExtractNotes_(sourceTextTokens_(input));
+  var extracted = sourceTextExtractNotes_(sourceTextTokens_(input), notesMode !== 'separate');
   var chars = sourceTextReadTokens_(extracted.tokens, !!options.extendedGemara);
   var malformed = extracted.malformed, hasCommentary = false;
   if (profile === 'bold-base' && !extracted.malformed) {
@@ -438,13 +493,18 @@ function processSourceText_(html, options) {
   function plain(value, bold) {
     for (var i = 0; i < value.length; i++) rendered.push(sourceTextChar_(value[i], { bold: !!bold }));
   }
-  chars.forEach(function (ch) {
+  chars.forEach(function (ch, index) {
     if (ch.note === undefined) { rendered.push(ch); return; }
     var note = notes[ch.note];
     if (notesMode === 'inline') {
-      plain(' (');
+      // One space on each side: a note before a word (JPS 1985's span
+      // notes) read "and  (note)rise" with " (" and nothing after.
+      var before = rendered.length ? rendered[rendered.length - 1].ch : '';
+      plain(before && !/\s/.test(before) ? ' (' : '(');
       rendered = rendered.concat(note.chars);
       plain(')');
+      var after = chars[index + 1];
+      if (after && after.note === undefined && /[\p{L}\p{N}]/u.test(after.ch)) plain(' ');
     } else if (notesMode === 'separate') plain('[' + note.label + ']');
   });
   if (notesMode === 'separate' && notes.length) {

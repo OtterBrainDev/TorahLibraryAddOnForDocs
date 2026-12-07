@@ -28,6 +28,20 @@ function preview(options = {}) {
     box.appendChild(doc.createElement('button'));
     doc.body.append(tip, box);
   }
+  for (const id of ['cc-vowels-toggle', 'cc-cantillation-toggle']) {
+    const row = doc.createElement('div');
+    row.className = 'cc-row';
+    const group = doc.createElement('div');
+    group.id = id;
+    row.appendChild(group);
+    doc.body.append(row);
+  }
+  for (const id of ['cc-lines-toggle', 'layout-rows-toggle']) {
+    const row = doc.createElement('button');
+    row.className = 'cc-row';
+    row.id = id;
+    doc.body.append(row);
+  }
   const saves = [];
   const run = {
     withSuccessHandler(callback) { return {
@@ -288,7 +302,12 @@ test('clearing the preview discards a pending transliteration', () => {
 
 test('preview disables Commentary and Notes independently and keeps them available when several translations need inspection', () => {
   const { ctx, doc, state, render } = preview({ transliteration: false });
-  const disabled = (id) => doc.querySelector('#' + id + ' button').disabled;
+  // A disabled control is also hidden (io-unavailable), never one alone.
+  const disabled = (id) => {
+    const off = doc.querySelector('#' + id + ' button').disabled;
+    assert.equal(doc.querySelector('#' + id).classList.contains('io-unavailable'), off, id);
+    return off;
+  };
   render();
   assert.equal(disabled('cc-emphasis-toggle'), true, 'ordinary JPS edition has no commentary rule');
   assert.equal(disabled('cc-notes-toggle'), false, 'JPS translation contains marked notes');
@@ -305,6 +324,87 @@ test('preview disables Commentary and Notes independently and keeps them availab
   ctx.orderedTranslationVersions = [];
   render({ ...payload(), versionTitle: 'The Rashi chumash by Rabbi Shraga Silverstein', text: ['Plain [commentary] source'] });
   assert.equal(disabled('cc-emphasis-toggle'), false);
-  assert.match(doc.querySelector('#io-commentary-tip').textContent, /Silverstein/);
+  assert.match(doc.querySelector('#io-commentary-tip').textContent, /marks its commentary with brackets/);
   assert.equal(disabled('cc-notes-toggle'), true);
+  ctx.updateSidebarTextOptionsAvailability(null);
+  assert.equal(disabled('cc-notes-toggle'), false, 'nothing previewed: both shown');
+  assert.equal(disabled('cc-emphasis-toggle'), false);
+});
+
+// Vowels, Cantillation, Line numbers and Line by line are hidden in the
+// sidebar when the previewed text gives them nothing to do, and shown again
+// when nothing is previewed or it is not known.
+test('Hebrew marks and line options the previewed text cannot use are hidden', () => {
+  const { ctx, doc, state, render } = preview({ transliteration: false });
+  const hidden = (id) => {
+    const node = doc.querySelector('#' + id);
+    return (node.closest('.cc-row') || node).classList.contains('io-unavailable');
+  };
+  const all = () => ({ vowels: hidden('cc-vowels-toggle'), cantillation: hidden('cc-cantillation-toggle'),
+    lines: hidden('cc-lines-toggle'), lineByLine: hidden('layout-rows-toggle') });
+
+  // Torah with vowels and cantillation, two verses: everything applies.
+  render({ ...payload(), heTransliterationSource: ['בְּרֵאשִׁ֖ית', 'וְהָאָ֗רֶץ'] });
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: false, lineByLine: false });
+
+  // Vowels but no cantillation (Sefaria's Talmud and Mishnah).
+  render({ ...payload(), heTransliterationSource: ['בְּרֵאשִׁית', 'וְהָאָרֶץ'] });
+  assert.deepEqual(all(), { vowels: false, cantillation: true, lines: false, lineByLine: false });
+
+  // Neither (Sefaria's Shulchan Arukh): both go. What was fetched decides, not what the
+  // filters left: `he` here is already stripped either way.
+  render({ ...payload(), heTransliterationSource: ['בראשית ברא', 'והארץ'] });
+  assert.deepEqual(all(), { vowels: true, cantillation: true, lines: false, lineByLine: false });
+
+  // A single segment: nothing to number or pair.
+  render({ ...payload(), ref: 'Genesis 1:1', he: 'ראשון', text: 'First verse.', heTransliterationSource: 'בְּרֵאשִׁ֖ית' });
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: true, lineByLine: true });
+
+  // A translation-only display does not judge the Hebrew; an older reply
+  // without the fetched Hebrew is unknown, and shows them.
+  state.output = 'en';
+  render({ ...payload(), heTransliterationSource: ['בראשית', 'והארץ'] });
+  assert.equal(hidden('cc-vowels-toggle'), false);
+  state.output = 'both';
+  render(payload());
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: false, lineByLine: false });
+
+  render({ ...payload(), heTransliterationSource: ['בראשית', 'והארץ'] });
+  ctx.updateSidebarTextOptionsAvailability(null);
+  assert.deepEqual(all(), { vowels: false, cantillation: false, lines: false, lineByLine: false }, 'nothing previewed: all shown');
+});
+
+test('an empty translation column says whether an option removed the words or Sefaria sent none', () => {
+  const { ctx } = preview({ transliteration: false });
+  const none = ctx.renderPreviewHTML({ ...payload(), text: ['', ''] }, 'Genesis 1:1-2', []);
+  assert.match(none, /No translation text for this passage\./);
+  assert.doesNotMatch(none, /remains with these options/);
+});
+
+// With Both displayed, a passage whose reply has no translation text inserts
+// the Hebrew alone: the sidebar tells the Insertion Options tray, which hides
+// the translation's controls and says why (insertion-options-grouping.test.js).
+test('a passage with no translation, or no Hebrew, is reported to the Insertion Options tray', () => {
+  const { ctx, state, render } = preview({ transliteration: false });
+  const missing = () => JSON.parse(JSON.stringify(ctx.sidebarMissingRoles));
+  render();
+  assert.deepEqual(missing(), {});
+  render({ ...payload(), text: [], versionTitle: '', translationVersion: null });
+  assert.equal(missing().en, true);
+  assert.match(missing().message, /Sefaria has no translation of this passage, so Add Source inserts the Hebrew alone/);
+  render({ ...payload(), he: ['', ''] });
+  assert.equal(missing().he, true);
+  assert.match(missing().message, /no Hebrew for this passage/);
+  // Original or Translation alone: the Display choice already says what is inserted.
+  state.output = 'he';
+  render({ ...payload(), text: [] });
+  assert.deepEqual(missing(), {});
+  state.output = 'both';
+  // Several translations: this preview reads only the first, so nothing is missing.
+  ctx.orderedTranslationVersions = ['One', 'Two'];
+  render({ ...payload(), text: [] });
+  assert.deepEqual(missing(), {});
+  ctx.orderedTranslationVersions = [];
+  ctx.updateSidebarTextOptionsAvailability(null);
+  assert.deepEqual(missing(), {}, 'nothing previewed');
 });

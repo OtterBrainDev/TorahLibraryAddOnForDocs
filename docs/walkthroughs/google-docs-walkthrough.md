@@ -51,7 +51,7 @@ them like any other text.
 for the one-step familiar preset; **Help → Re-run Setup Wizard** to revisit
 setup); arrangement, vowels, cantillation, punctuation,
 transliteration, fonts and heading titles; **Commentary** for supported
-Davidson Talmud and Silverstein Tanakh editions; separate **Notes** choices
+Davidson, Kehot, Silverstein and other editions; separate **Notes** choices
 for marked footnotes; Insert Source from Selection; Voices, Lexicon and the
 Session Library; several translations at once; settings files (Preferences → Import/Export ⇅) and profiles, one look per class.
 
@@ -332,8 +332,9 @@ unmeasured fonts and text inserted into Hebrew are never changed.
 
 | Edition | Default | Combine | Drop |
 | --- | --- | --- | --- |
-| **William Davidson Edition - English**, Babylonian Talmud | Bold base translation, plain explanation | All words without source bold | Bold base translation |
-| **The Rashi chumash by Rabbi Shraga Silverstein**, Torah; **The Rashi Ketuvim by Rabbi Shraga Silverstein**, Writings | Additions in square brackets | All words without those brackets | Balanced bracketed additions removed |
+| **William Davidson Edition - English**, Babylonian Talmud and Mishnah | Bold base translation, plain explanation | All words without source bold | Bold base translation |
+| **The Kehot Chumash**, Torah; Atlas's Malbim-based **Ruth**, **Esther** and **Song of Songs**; **The Sefaria Sulam** | Bold base translation, plain explanation | All words without source bold | Bold base translation |
+| **The Rashi chumash by Rabbi Shraga Silverstein**, Torah; **The Rashi Ketuvim by Rabbi Shraga Silverstein**, Writings; **The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein**, Mishnah | Additions in square brackets | All words without those brackets | Balanced bracketed additions removed |
 | Other editions | Words and source emphasis retained | Words and source emphasis retained | Words and source emphasis retained |
 
 Retained words keep their italics. In Davidson, a line with no bold is

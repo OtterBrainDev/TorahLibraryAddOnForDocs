@@ -1,0 +1,28 @@
+{
+  "_note": "Editions read by hand after the survey (docs/edition-survey.md). An edition registered in SOURCE_COMMENTARY_EDITIONS_ (server/source-text.gs) needs no entry here; summarize.py reads that table. Keys are exact edition titles.",
+  "commentary": {
+    "Jonah; Based on Malbim. Trans. M Atlas, 2026": "Bold verse, plain explanation, as Atlas's registered books, but marked Unpublished, with no license and not locked: a draft. Left out for now.",
+    "Lamentation; Trans. by M. Carte, 2026": "Bold verse, plain explanation, but marked Unpublished, with no license and not locked: a draft. Left out for now.",
+    "Metsudah Chumash, Metsudah Publications, 2009 [with Onkelos translation]": "A different convention: Onkelos's rendering in bold inside brackets, beside plain supplied words in brackets and glosses in parentheses. Left out: dropping a parallel Targum is not dropping commentary.",
+    "Translated by C. M. M. Brady": "Targum to Lamentations: bold marks the verse inside the Targum's own expansion. Both are the Targum's text; not commentary.",
+    "Chofetz Chaim, Silverstein translation": "Brackets hold the translator's supplied words, not commentary.",
+    "Shmirath Halashon by Rabbi Shraga Silverstein": "Brackets hold the translator's supplied words, not commentary.",
+    "The Sefaria Midrash Rabbah, 2022": "Bold is the verse heading a section; brackets give the Hebrew word translated.",
+    "The Jerusalem Talmud, translation and commentary by Heinrich W. Guggenheimer. Berlin, De Gruyter, 1999-2015": "Bold is the MISHNAH: / HALAKHAH: label; commentary is in marked footnotes (Notes).",
+    "Tzav veZiruz translation by Aubrey Glazer, 2025": "Bold is each section's heading; brackets supply words.",
+    "Pri Etz Hadar, Aharon N. Varady (transcription) and Miles Krassen": "Bold is section headings.",
+    "138 Openings of Wisdom, translated by Rabbi Avraham Greenbaum. The Azamra Institute, 2005": "Bold quotes the opening being explained (a lemma).",
+    "Rabbi Francis Nataf, 2021": "Bold quotes the verse being explained (a lemma).",
+    "Mishnah Yomit by Dr. Joshua Kulp": "Brackets supply words the translation needs; explanation is in separate passages.",
+    "Mishneh Torah, trans. by Eliyahu Touger. Jerusalem, Moznaim Pub. c1986-c2007": "Brackets supply words the translation needs.",
+    "Sefaria Community Translation": "Many translators, no single convention.",
+    "Eighteen Treatises from the Mishna": "Brackets supply words or give verse references.",
+    "Open Mishnah": "Brackets supply words the translation needs.",
+    "Tosefta online": "Brackets supply words the translation needs.",
+    "Ben Ish Chai  by Yosef Chayim, translated by Wikisource": "Bold emphasizes names and words (\"Ben Ish Chai\", \"crown\").",
+    "Ceremony & Celebration Family Edition, Maggid Books, 2023": "Bold is headings and lead sentences.",
+    "On Resurrection of the Dead, English translation by Walter Hilliger. Shehakol Inc., 2021": "Bold emphasizes words in the translator's introduction.",
+    "Tales of Rabbi Nachman -- Wikisource": "Bold is the tale's title and its bracketed section headings.",
+    "The Soul of Life, translated by Leonard Moskowitz, Teaneck, NJ 2012 [Rev. 1.5]": "Bold \"Annotation:\" introduces the translator's annotations, which run on in plain text. A label, not bold base text; only its introduction was sampled. Not registered: it would need a whole-work read and a profile of its own."
+  }
+}

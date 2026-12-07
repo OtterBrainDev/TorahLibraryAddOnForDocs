@@ -24,6 +24,12 @@ $('.input').on('keydown', function (event) {
     }
     runUnifiedQuery();
   }
+  // The rows can't be reached while the search is still answering
+  // (syncSearchBusyState covers them): the arrows wait for it.
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && searchResultsBusy()) {
+    event.preventDefault();
+    return;
+  }
   if (event.key === 'ArrowDown') {
     event.preventDefault();
     focusResultByIndex(keyboardResultIndex + 1);
@@ -64,6 +70,8 @@ $('.results-panel').on('click keydown', '.result-item', function (event) {
   if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
   if ($(event.target).closest('.result-sefaria-btn').length) return;
   event.preventDefault();
+  // Covered and inert while the search answers; this holds where inert isn't.
+  if (searchResultsBusy()) return;
 
   var key = $(this).attr('data-key');
   var item = queryState.libraryMatches.concat(queryState.searchResults).find(function (result) { return result.key === key; });

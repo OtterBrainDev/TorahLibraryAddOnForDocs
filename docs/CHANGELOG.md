@@ -39,6 +39,15 @@ search, not repairs.
   at a time, and more when you ask for more results. A result is hidden only
   when Sefaria answers that the passage has no translation in the language.
   If a check cannot be completed, the unchecked results stay listed.
+- **Enhanced: you can tell when a search has finished.** Results are listed
+  as they arrive, but until the search has finished they are covered by a
+  *Searching Sefaria…* card, like the one an insert shows, and can't be
+  picked: rows could still be added, or removed by the language filter, after
+  you had chosen one. The card says *Checking translations…* while the
+  language filter checks results, and *Loading more results…* after **Show
+  more results**. It covers the list only: the search box and the filter and
+  sort tools stay usable, and typing starts a new search. The arrow keys wait
+  for it too.
 - **Enhanced: traditional citations.** "Hil. Shabbat 1:1" is looked up under
   the title Sefaria files the section by, "Mishneh Torah, Sabbath 1:1", from
   a list of all 88 sections built from Sefaria's own title variants
@@ -89,6 +98,65 @@ search, not repairs.
   Insertion → Divine Name Mappings), JPS's small-capital G<small>OD</small>
   (Psalms 23: "GOD is my shepherd") was left as it was. It is now replaced as
   *GOD* is (G-D, or your replacement in capitals).
+- **Commentary in the Davidson Mishnah.** The William Davidson Edition -
+  English of the Mishnah (Berakhot 1:1, Sanhedrin 10:1) marks the Mishnah's
+  own words in bold and Rabbi Steinsaltz's explanation in plain text, as the
+  same edition's Talmud does, but Commentary recognised the convention only
+  in the Talmud, so Combine and Drop changed nothing there. They now work
+  for the Mishnah too. The Mishnah's other English editions (Mishnah Yomit)
+  and commentaries on the Mishnah keep their words as before.
+- **Commentary in more editions.** The English editions of the texts in
+  Sefaria's library were surveyed for a commentary convention, and those
+  that follow one throughout are now recognized. Bold text with plain
+  explanation: **The Kehot Chumash**; Moshe Atlas's translations based on
+  Malbim of **Ruth**, **Esther** and **Song of Songs**; **The Sefaria
+  Sulam** (four works of Rabbi Ashlag). Bartenura in square brackets:
+  **The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein**. Other
+  editions still keep their words. Help → Insertion Options lists them all,
+  and the ⓘ beside Commentary describes the convention of the edition
+  shown.
+- **Notes and Commentary show only when they can do something.** In the
+  sidebar's Insertion Options, Commentary is hidden for an edition without a
+  recognized commentary convention, and Notes for a passage without marked
+  footnotes. They used to show greyed out. Your choice is kept, and applies
+  again when you pick a text that has notes or a recognized edition. With
+  several translations chosen both stay, and Preferences always shows both.
+- **Vowels, Cantillation, Line numbers and Line by line show only when they
+  can do something.** Like Notes and Commentary, the sidebar hides Vowels
+  and Cantillation when the Hebrew Sefaria sent has no such marks (its
+  Shulchan Arukh has neither; its Talmud and Mishnah have vowels but no
+  cantillation), and Line
+  numbers and Line by line for a single verse or segment. Each click on them
+  fetched the passage again to change nothing. The choice is kept, and they
+  are left out of the summary while hidden.
+- **A passage with no translation says so, and hides the translation's
+  settings.** With Display on Both, a passage Sefaria has no translation of
+  (many commentaries, Hebrew-only works) is inserted in Hebrew alone, but
+  Insertion Options still offered the translation's punctuation, Commentary,
+  title link and fonts, Arrangement and Line by line, none of which could
+  change anything. They are now hidden, and a note under Display says why
+  and what will be inserted. A passage with no Hebrew is handled the same
+  way. Display itself stays on Both.
+- **Voices: Transliteration is hidden while What to insert is Citation.** A
+  citation has no Hebrew to transliterate; the picker comes back, with your
+  scheme, for Text or Both.
+- **Link Texts: Customize this insertion shows only while a source is ticked
+  for Insert.** With none ticked it had nothing to apply to. Unticking them
+  all keeps what you set in it.
+- **Restore Corpus (⤦) appears only when there is a group to restore.** It
+  used to sit beside the sort menu, faint and unlabelled, doing nothing.
+- **"No translation text remains with these options"** was said of a passage
+  that has no translation at all, as if an option had removed it. The preview
+  now says "No translation text for this passage."
+- **A stray "-a" after a JPS 1985 note.** *Tanakh: The Holy Scriptures,
+  published by JPS* marks the passage a note explains: the note's letter
+  before its first word and "-a" after its last (Exodus 1:10). With Notes
+  set to Omit or Inline, the "-a" was left in the text, a superscript with
+  no note to close. It now goes with its note; Separate keeps it beside the
+  note's [a], as JPS prints it.
+- **Inline notes spaced like words.** A note placed before a word read
+  "and  (Meaning perhaps…)rise", two spaces before and none after. It now
+  reads "and (Meaning perhaps…) rise".
 
 ### Documentation updates and improvements
 

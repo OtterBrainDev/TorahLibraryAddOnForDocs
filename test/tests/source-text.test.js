@@ -27,7 +27,7 @@ test('the browser include is generated from the same complete server implementat
 
 test('only verified exact English editions and base corpora get commentary profiles', () => {
   for (const entry of fixture.cases) {
-    const expected = entry.name.startsWith('silverstein-') ? 'bracketed' : entry.name === 'davidson-bold-base' ? 'bold-base' : 'none';
+    const expected = entry.name.startsWith('silverstein-') ? 'bracketed' : entry.name.endsWith('-bold-base') ? 'bold-base' : 'none';
     assert.equal(server.sourceCommentaryProfile_(dataFor(entry)), expected, entry.name);
   }
   const davidson = dataFor(sample('davidson-bold-base'));
@@ -39,6 +39,19 @@ test('only verified exact English editions and base corpora get commentary profi
     { translationVersion: { ...davidson.translationVersion, actualLanguage: 'fr' } },
     { translationVersion: { versionTitle: davidson.versionTitle } },
   ]) assert.equal(server.sourceCommentaryProfile_({ ...davidson, ...changed }), 'none');
+  // The same edition's Mishnah (the Mishnah of a Bavli tractate), not its commentaries.
+  const mishnah = dataFor(sample('davidson-mishnah-bold-base'));
+  for (const categories of [['Mishnah', 'Seder Zeraim'], ['Mishnah', 'Seder Tahorot']]) {
+    assert.equal(server.sourceCommentaryProfile_({ ...mishnah, categories }), 'bold-base', categories.join('/'));
+  }
+  for (const changed of [
+    { versionTitle: mishnah.versionTitle + ' ' },
+    { categories: ['Mishnah'] },
+    { categories: ['Mishnah', 'Rishonim on Mishnah', 'Bartenura', 'Seder Nezikin'] },
+    { categories: ['Mishnah', 'Commentary'] },
+    { categories: ['Tosefta', 'Seder Nezikin'] },
+    { translationVersion: { ...mishnah.translationVersion, actualLanguage: 'fr' } },
+  ]) assert.equal(server.sourceCommentaryProfile_({ ...mishnah, ...changed }), 'none', JSON.stringify(changed));
   const silverstein = dataFor(sample('silverstein-torah-brackets'));
   assert.equal(server.sourceCommentaryProfile_({ ...silverstein, indexTitle: 'Rashi on Genesis' }), 'none');
   assert.equal(server.sourceCommentaryProfile_({ ...silverstein, categories: ['Tanakh', 'Commentary', 'Torah'] }), 'none');
@@ -179,6 +192,72 @@ test('notes remain controlled by Notes even if their commentary anchor is droppe
   assert.doesNotMatch(out.mainText, /commentary|Quoted/);
   assert.match(out.text, /\[a\]/);
   assert.match(out.text, /Notes\n\[a\] Quoted gloss/);
+});
+
+test('each registered edition holds only for the works it was checked in', () => {
+  const kehot = dataFor(sample('kehot-bold-base'));
+  assert.equal(server.sourceCommentaryProfile_({ ...kehot, indexTitle: 'Joshua', categories: ['Tanakh', 'Prophets'] }), 'none');
+  assert.equal(server.sourceCommentaryProfile_({ ...kehot, indexTitle: 'Deuteronomy' }), 'bold-base');
+  const atlas = dataFor(sample('atlas-malbim-bold-base'));
+  // One title per book: Atlas's Ruth is not his Esther.
+  assert.equal(server.sourceCommentaryProfile_({ ...atlas, indexTitle: 'Esther' }), 'none');
+  for (const [title, book] of [['Esther; Based on Malbim. Trans. Moshe Atlas, 2026', 'Esther'], ['Song of Songs; Based on Malbim. Trans. M Atlas, 2026', 'Song of Songs']]) {
+    assert.equal(server.sourceCommentaryProfile_({ ...atlas, indexTitle: book, versionTitle: title, translationVersion: { ...atlas.translationVersion, versionTitle: title } }), 'bold-base', title);
+  }
+  // Unpublished drafts with the same look are not registered.
+  for (const [title, book] of [['Jonah; Based on Malbim. Trans. M Atlas, 2026', 'Jonah'], ['Lamentation; Trans. by M. Carte, 2026', 'Lamentations']]) {
+    assert.equal(server.sourceCommentaryProfile_({ ...atlas, indexTitle: book, versionTitle: title, translationVersion: { ...atlas.translationVersion, versionTitle: title } }), 'none', title);
+  }
+  const sulam = dataFor(sample('sefaria-sulam-bold-base'));
+  assert.equal(server.sourceCommentaryProfile_({ ...sulam, indexTitle: 'Talmud Eser HaSefirot' }), 'bold-base');
+  assert.equal(server.sourceCommentaryProfile_({ ...sulam, indexTitle: 'Zohar', categories: ['Kabbalah', 'Zohar'] }), 'none');
+  const bartenura = dataFor(sample('silverstein-mishnah-bartenura-brackets'));
+  assert.equal(server.sourceCommentaryProfile_({ ...bartenura, indexTitle: 'Pirkei Avot', categories: ['Mishnah', 'Seder Nezikin'] }), 'bracketed');
+  assert.equal(server.sourceCommentaryProfile_({ ...bartenura, categories: ['Mishnah', 'Rishonim on Mishnah', 'Bartenura', 'Seder Zeraim'] }), 'none');
+});
+
+test('the newly registered editions, as captured: Drop keeps the base text, Combine every word', () => {
+  const run = (name, commentaryMode) => {
+    const entry = sample(name);
+    return process(entry.text, { commentaryMode, commentaryProfile: server.sourceCommentaryProfile_(dataFor(entry)) });
+  };
+  assert.equal(run('kehot-bold-base', 'only').html, '<b>in the beginning of God’s creating</b>');
+  assert.equal(run('atlas-malbim-bold-base', 'only').text,
+    'Once upon a time, when the judged their judges a famine befell the land one nobleman left Bethlehem in Judah to dwell temporarily in the fields of Mo\'av. He his wife and two sons');
+  assert.equal(run('sefaria-sulam-bold-base', 'only').html,
+    '<b>I have addressed this topic in my books</b> <b><i>Panim Masbirot</i></b> <b>and</b> <b><i>Talmud Eser HaSefirot</i></b><b>. I will review</b> <b>here in brief.</b>');
+  const bartenura = run('silverstein-mishnah-bartenura-brackets', 'only').text;
+  assert.match(bartenura, /the tcheleth \(blue\) and the white\. R\. Eliezer says: Between tcheleth and leek-green\. And the time/);
+  assert.doesNotMatch(bartenura, /\[|strands|leeks/);
+  for (const name of ['kehot-bold-base', 'atlas-malbim-bold-base', 'sefaria-sulam-bold-base']) {
+    assert.equal(run(name, 'discard').text, run(name, 'keep').text, name);
+    assert.doesNotMatch(run(name, 'discard').html, /<b>/, name);
+  }
+});
+
+test('the Davidson Mishnah: Drop keeps the bold Mishnah, Combine keeps every word unbolded', () => {
+  const entry = sample('davidson-mishnah-bold-base');
+  const commentaryProfile = server.sourceCommentaryProfile_(dataFor(entry));
+  const keep = process(entry.text, { commentaryProfile, commentaryMode: 'keep' });
+  assert.equal(keep.hasCommentary, true);
+  assert.equal(process(entry.text, { commentaryProfile, commentaryMode: 'only' }).html, '<b>All of the Jewish people,</b>');
+  const combined = process(entry.text, { commentaryProfile, commentaryMode: 'discard' });
+  assert.equal(combined.text, keep.text);
+  assert.doesNotMatch(combined.html, /<b>/);
+});
+
+test('a JPS 1985 note span: its end mark goes with the note, and Inline spaces the note like a word', () => {
+  const { text } = sample('jps1985-note-span-end');
+  const out = (notesMode) => process(text, { notesMode });
+  assert.match(out('omit').text, /fighting against us and rise from the ground\.”$/);
+  assert.match(out('inline').text, /fighting against us and \(Meaning perhaps from their wretched condition, cf\. Hos\. 2\.2; or “gain ascendancy over the country\.” Others “get them up out of the land\.”\) rise from the ground\.”$/);
+  for (const mode of ['omit', 'inline']) assert.doesNotMatch(out(mode).html, /-a|<sup>/, mode);
+  // Separate: the label opens the span and the end mark closes it, as JPS prints them.
+  assert.match(out('separate').html, /and \[a\]rise from the ground\.”<sup>-a<\/sup><br><br><b>Notes<\/b><br>\[a\] Meaning perhaps/);
+  // Only a note's own end mark: an ordinary superscript stays in every mode.
+  for (const mode of ['omit', 'inline', 'separate']) assert.match(process('E = mc<sup>2</sup>.', { notesMode: mode }).html, /mc<sup>2<\/sup>/, mode);
+  assert.equal(process('day.<sup class="footnote-marker">c</sup><i class="footnote">One.</i>', { notesMode: 'inline' }).text, 'day. (One.)');
+  assert.equal(process('<sup class="footnote-marker">c</sup><i class="footnote">Up.</i>the labors', { notesMode: 'inline' }).text, '(Up.) the labors');
 });
 
 test('balanced and nested Silverstein commentary drops, including across style tags', () => {

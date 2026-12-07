@@ -45,6 +45,7 @@ function harness(grouped = true) {
     return api;
   }
   const changes = [];
+  const missing = {};
   const layout = { outputMode: 'both', layout: 'he-right', alignedRows: true, transliterationOn: false };
   const state = { vowelsMode: 'always', cantillationMode: 'tanakh', notesMode: 'omit', emphasisMode: 'keep',
     detailsOn: true, linesOn: true, linkOn: true, hebrewLinkOn: true, fonts: {} };
@@ -55,7 +56,8 @@ function harness(grouped = true) {
     root: '#layout-tray', getState: () => layout,
     onSelectDisplay: (mode) => { layout.outputMode = mode; changes.push(['display', mode]); },
     onSelectLayout: (value) => { layout.layout = value; changes.push(['layout', value]); },
-    onToggleAlignedRows: () => { layout.alignedRows = !layout.alignedRows; changes.push(['lines']); }
+    onToggleAlignedRows: () => { layout.alignedRows = !layout.alignedRows; changes.push(['lines']); },
+    getMissingRoles: () => missing
   });
   // The feature filtering that initCompositionCard performs before grouping.
   document.querySelectorAll('[data-cc-feature]').forEach((node) => {
@@ -70,7 +72,7 @@ function harness(grouped = true) {
     node.dispatchEvent(event);
     return event;
   }
-  return { document, window, context, controls, state, layout, changes, key, get: (selector) => document.querySelector(selector) };
+  return { document, window, context, controls, state, layout, missing, changes, key, get: (selector) => document.querySelector(selector) };
 }
 
 test('grouping preserves every shared interactive node and keeps Line by line and Transliteration outside details', needsDom, () => {
@@ -136,6 +138,92 @@ test('closed groups stay available and expose consequential values without savin
   });
   assert.equal(JSON.stringify({ state: h.state, layout: h.layout }), before);
   assert.deepEqual(h.changes, []);
+});
+
+test('Notes and Commentary the previewed text gives nothing to do are hidden, left out of the summary, and kept', needsDom, () => {
+  const h = harness();
+  Object.assign(h.state, { notesMode: 'inline', emphasisMode: 'only' });
+  const row = (id) => h.get(id).closest('.cc-row');
+  // updateSidebarTextOptionsAvailability marks the rows; see preview-source-notes.test.js.
+  row('#cc-notes-toggle').classList.add('io-unavailable');
+  row('#cc-emphasis-toggle').classList.add('io-unavailable');
+  h.context.updateInsertionOptions();
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Notes|Commentary/);
+  assert.match(h.get('#io-text-state').textContent, /Vowels on/);
+  assert.equal(h.get('#io-text-group').hidden, false, 'the source controls remain');
+  // Translation only, its punctuation switched off in Preferences: nothing is left to show.
+  h.layout.outputMode = 'en';
+  h.get('.unified-sidebar').setAttribute('data-options-hidden', 'translation_punctuation');
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('#io-text-group').hidden, true);
+  row('#cc-notes-toggle').classList.remove('io-unavailable');
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('#io-text-group').hidden, false);
+  assert.match(h.get('#io-text-state').textContent, /Notes inline/);
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Commentary/);
+  assert.deepEqual([h.state.notesMode, h.state.emphasisMode], ['inline', 'only'], 'hiding never changes a choice');
+  assert.deepEqual(h.changes, []);
+  // Hidden by CSS in any host that sets the class (only the sidebar does).
+  assert.match(readAppScriptFile('shared/insertion-options/css.html'), /\.cc-row\.io-unavailable\s*\{\s*display:\s*none !important;/);
+  assert.doesNotMatch(readAppScriptFile('preferences/js.html') + readAppScriptFile('linker-results.html'), /io-unavailable/);
+});
+
+test('Vowels, Cantillation and Line numbers the previewed text cannot use leave the summary too', needsDom, () => {
+  const h = harness();
+  const row = (id) => h.get(id).closest('.cc-row') || h.get(id);
+  h.context.updateInsertionOptions();
+  assert.match(h.get('#io-text-state').textContent, /Vowels on · Cantillation/);
+  assert.match(h.get('#io-references-state').textContent, /Line numbers/);
+  // A Shulchan Arukh segment (no vowels, no cantillation, one segment): see preview-source-notes.test.js.
+  row('#cc-vowels-toggle').classList.add('io-unavailable');
+  row('#cc-cantillation-toggle').classList.add('io-unavailable');
+  row('#cc-lines-toggle').classList.add('io-unavailable');
+  h.context.updateInsertionOptions();
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Vowels|Cantillation/);
+  assert.doesNotMatch(h.get('#io-references-state').textContent, /Line numbers/);
+  assert.match(h.get('#io-references-state').textContent, /^Credits/);
+  assert.deepEqual(h.changes, []);
+});
+
+// A passage with no translation, Both displayed: the insert is the Hebrew
+// alone (Both's fallback), so the translation's controls, Arrangement and Line
+// by line go, and a note under Display says why. Display keeps Both.
+test('a language the previewed passage lacks hides its controls and says why', needsDom, () => {
+  const h = harness();
+  const shown = (selector) => {
+    const node = h.get(selector);
+    return !node.closest('[hidden], .io-inapplicable') && node.closest('.bilingual-layout-wrapper, #layout-rows-toggle, .cc-row, .display-choice-detail')?.style.display !== 'none' && !node.hidden;
+  };
+  assert.equal(h.get('.io-missing-note').hidden, true);
+  assert.equal(shown('#cc-title-toggle'), true);
+  assert.equal(shown('.bilingual-layout-wrapper'), true);
+
+  Object.assign(h.missing, { en: true, message: 'Sefaria has no translation of this passage, so Add Source inserts the Hebrew alone.' });
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('.io-missing-note').hidden, false);
+  assert.match(h.get('.io-missing-note').textContent, /no translation of this passage/);
+  for (const selector of ['#cc-title-toggle', '#cc-translation-punct-toggle', '#cc-emphasis-toggle', '.bilingual-layout-wrapper', '#layout-rows-toggle']) {
+    assert.equal(shown(selector), false, selector);
+  }
+  assert.equal(shown('#cc-vowels-toggle'), true, 'the Hebrew controls stay');
+  assert.doesNotMatch(h.get('#io-text-state').textContent, /Translation punctuation/);
+  assert.equal(h.get('.mode-card[data-mode="both"]').getAttribute('aria-checked'), 'true', 'Display still says Both');
+  assert.equal(h.layout.outputMode, 'both');
+  assert.deepEqual(h.changes, []);
+
+  // Hebrew missing instead: the Hebrew side goes.
+  delete h.missing.en;
+  Object.assign(h.missing, { he: true, message: 'Sefaria has no Hebrew for this passage.' });
+  h.context.updateInsertionOptions();
+  assert.equal(shown('#cc-vowels-toggle'), false);
+  assert.equal(shown('#cc-title-toggle'), true);
+
+  // Original displayed: nothing is missing from what it inserts, and no note.
+  delete h.missing.he; delete h.missing.message;
+  h.layout.outputMode = 'he';
+  Object.assign(h.missing, { en: true, message: 'x' });
+  h.context.updateInsertionOptions();
+  assert.equal(h.get('.io-missing-note').hidden, true);
 });
 
 test('explicitly hidden controls suppress empty groups without hiding an available primary control or changing settings', needsDom, () => {

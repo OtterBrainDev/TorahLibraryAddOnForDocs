@@ -239,11 +239,24 @@
       </div>
     </div>
 
-    <div class="search-tab-prompt" hidden></div>
-    <ul class="result-list library-results"></ul>
-    <div class="result-group-label text-mode-only search-results-label" style="display:none;">Search results</div>
-    <ul class="result-list search-results"></ul>
-    <p class="results-hint" aria-live="polite"></p>
+    <div class="results-body">
+      <div class="search-tab-prompt" hidden></div>
+      <ul class="result-list library-results"></ul>
+      <div class="result-group-label text-mode-only search-results-label" style="display:none;">Search results</div>
+      <ul class="result-list search-results"></ul>
+      <p class="results-hint" aria-live="polite"></p>
+      <!-- Over the lists while the search is still answering (syncSearchBusyState). -->
+      <div class="results-busy" data-kind="search" role="status" aria-live="polite" hidden>
+        <div class="busy-card results-busy-card">
+          <div class="busy-emblem" aria-hidden="true">
+            <span class="busy-ring"></span>
+            <span class="open-sefaria-icon busy-logo"></span>
+          </div>
+          <p class="busy-label results-busy-label">Searching Sefaria…</p>
+          <span class="search-busy-lens results-busy-lens" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -296,6 +309,9 @@
                 <span class="icon-mode-card-label">Both</span>
               </button>
             </div>
+            <!-- Hidden while What to insert is Citation: a citation has no Hebrew
+                 to transliterate (syncVoicesTransliterationUi). -->
+            <div id="voices-translit-section">
             <div class="compact-section-label" id="voices-translit-label" style="margin-top:8px;">Transliteration</div>
             <div class="cc-translit-wrap" style="margin-top:4px;">
               <button type="button" class="cc-translit-button is-none" id="voices-translit-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="voices-translit-label">None &#x25be;</button>
@@ -316,6 +332,7 @@
                  parentheses after each Hebrew passage (server/sheets.gs). Drawn by
                  syncVoicesTransliterationUi (sidebar/js/search-controller). -->
             <p class="voices-translit-sample" id="voices-translit-sample" hidden><bdi class="voices-translit-sample-he" lang="he" dir="rtl">הַסֵּפֶר כָל־הָעָם</bdi> <span class="voices-translit-sample-latin" id="voices-translit-sample-latin"></span></p>
+            </div>
             <div class="voices-insertion-summary" aria-live="polite">Will insert: Citation only</div>
           </div>
           <div class="voices-fetch-loading preview-loading" style="display:none;" aria-live="polite" aria-label="Fetching sheet contents">

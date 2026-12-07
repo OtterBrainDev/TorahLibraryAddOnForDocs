@@ -75,8 +75,9 @@ then choose to keep current preferences or reset active defaults.
   (Off / Tanakh / On) and **Cantillation** (Off / Tanakh / Torah);
   **Punctuation** for each language; **Transliteration** in several styles;
   fonts that match your document; titles as Headings, so they show in the
-  outline; **Commentary** for the Davidson English Talmud and Silverstein's
-  Rashi Chumash and Rashi Ketuvim (keep, combine or drop their explanation).
+  outline; **Commentary** for the Davidson English Talmud, Silverstein's
+  Rashi Chumash and the other editions Help lists (keep, combine or drop
+  their explanation).
   Other editions keep their words. **Notes** separately omits marked source
   footnotes, puts them inline, or collects them under the passage.
 - **Link Texts with Sefaria** shows what it linked, asks when a citation
