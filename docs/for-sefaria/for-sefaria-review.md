@@ -32,7 +32,7 @@ in the README.
 | | A. As the next version of *Sefaria for Google Docs* | B. As a new listing |
 | --- | --- | --- |
 | How | `clasp push` this code into the **Apps Script project behind the existing listing**, freeze a version, point the listing's Marketplace SDK → App Configuration at it | New script project, new Cloud project, new listing, new review |
-| Today's users | **Upgraded in place.** They get it the next time they open a document. Nothing to install, no prompt, no way to stay on 1.0 | Nothing changes for them until they find and install the new add-on; both then sit side by side under **Extensions** |
+| Today's users | **Upgraded in place.** They get it the next time they open a document. Nothing to install and no way to stay on 1.0; because 2.0 adds one permission, each user is asked once to authorize it (below) | Nothing changes for them until they find and install the new add-on; both then sit side by side under **Extensions** |
 | Their settings | Kept from then on (stored per user, per script project) | Start fresh |
 | Google's review | A new script version normally needs none. Changed scopes or changed listing text do | Full review, including OAuth verification if Google asks for it |
 | Rollback | Point App Configuration back at the previous version number | Unpublish |
@@ -114,10 +114,12 @@ document text that *Link Texts with Sefaria* sends.
   and Unlink Sources work on text 1.0 inserted.
 
 The live test checklist (`docs/live-test-checklist-2.0.0.md`) covers a 1.0
-user who installs a test deployment of this build *beside* 1.0 (its "Account C"). **It has no
-in-place upgrade run.** Before path A goes to users, push this code to a copy
-of the 1.0 project's state, open a document as a user who has only ever had
-1.0, and confirm the bullets above.
+user who installs a test deployment of this build *beside* 1.0 (its
+"Account C"), and, in its **section U**, the in-place upgrade itself: a user
+who authorized a copy of the 1.0 project, which then has this code pushed into
+it (its "Account D"). Section U needs access to the 1.0 script project, so
+only Sefaria can run it, and **it has not been run yet**. Its last part is
+done on the real listing right after release.
 
 ---
 
@@ -198,7 +200,8 @@ links. Finish with `npm ci && npm test` (0 failing, **0 skipped**) and
       does nothing until both exist
 - [ ] `clasp push` to the project's HEAD, then **Deploy → Test deployments**
 - [ ] `docs/live-test-checklist-2.0.0.md` run against that test deployment,
-      plus the in-place upgrade run described in section 1
+      including section U, the in-place upgrade from a copy of the 1.0
+      project (section 1)
 - [ ] In particular, checklist N (v3 and edition identity), O (selection,
       Commentary and Notes), and P (launch compatibility and defaults)
       verified against the reviewed HEAD. The updated
@@ -215,6 +218,8 @@ links. Finish with `npm ci && npm test` (0 failing, **0 skipped**) and
 - [ ] `clasp version "v2.0.0"`, then that version number in Marketplace SDK →
       App Configuration → **Save**. This is the moment users get it
 - [ ] The previous version number written down, for rollback
+- [ ] Right after **Save**: the checklist's *After release* checks in
+      section U, with an account that has 1.0 from the Marketplace
 
 `docs/for-sefaria/marketplace-listing.md` has every console field and the release
 procedure in full.
