@@ -21,7 +21,7 @@ with the odd cursor positions, slow networks and accidents a real user will
 eventually hit; run it once this checklist passes. Check ids are a letter and a
 number (C4, J14) so they can't be mistaken for a version.
 
-Three accounts' worth of setup matters, because most of the risk is in what
+Four accounts' worth of setup matters, because most of the risk is in what
 a user has before they open 2.0.0:
 
 - **Account A — upgrading tester.** Had a development build of this add-on
@@ -34,8 +34,15 @@ a user has before they open 2.0.0:
   it does not run `onInstall`.
 - **Account C — version 1.0 user.** Has the published
   *Sefaria for Google Docs* 1.0 installed, and a document it inserted sources
-  into. That add-on stores no settings, so C meets this one as a new user. Most
-  Marketplace users will take this path.
+  into. That add-on stores no settings, so C meets this one as a new user.
+  C installs 2.0 *beside* 1.0, so C alone does not show what an in-place
+  upgrade does.
+- **Account D — in-place upgrade from 1.0 (section U).** Has authorized a
+  copy of the 1.0 project, which then has this code pushed into it. This is
+  what the existing listing's users get if Sefaria publishes 2.0 as the next
+  version of *Sefaria for Google Docs*, including the one-time request for the
+  new permission. It needs access to Sefaria's 1.0 script project, so only
+  Sefaria can run it.
 
 A test document with a few paragraphs of prose, a two-cell table, a header and
 a footnote serves every section below.
@@ -471,6 +478,61 @@ remain separate from source/test verification.
 
 ---
 
+## U. In-place upgrade from version 1.0 — account D (pending)
+
+Run this before the release that replaces 1.0 on the existing listing
+([`for-sefaria/for-sefaria-review.md`](for-sefaria/for-sefaria-review.md)
+§1, path A). Accounts A–C cannot stand in for it: a test deployment of this
+build asks for all four permissions at once, so it never shows a 1.0 user
+whose authorization covers 1.0's permissions but not the new one
+(`script.storage`). The expected results are read from the code
+(`onOpen` in `apps-script/triggers.gs`); none has been seen live yet.
+
+**Setup** — needs an account that can edit Sefaria's 1.0 script project
+(script ID `1gPEx6tjQrXtEkXkPDplyGINPRlVwLMPj74SHR0_jcnsWe5cfXF_ZnYbU`).
+Never push to that project itself.
+
+1. Open the 1.0 project in the Apps Script editor; on its **Overview** page
+   choose **Make a copy**. Settings are stored per script project, and 1.0
+   stores none, so the copy starts where a 1.0 user does.
+2. In the copy, ⚙ **Project Settings** → **Show "appsscript.json" manifest
+   file in editor**, and record its `oauthScopes`. This is the check
+   `for-sefaria-review.md` §1 says is still open.
+3. **Account D** (an editor of the copy that has never authorized it):
+   **Deploy → Test deployments → Editor Add-on**, version *Latest Code*,
+   config *Installed and enabled*, a test document. **Execute**, authorize,
+   and insert `Genesis 1:1` with 1.0, as an existing user would have.
+4. From a checkout of this build, put the copy's script ID in `.clasp.json`
+   (the README's *Try it before it is published*, step 6), run
+   `bash pre_clasp_qc.sh apps-script`, then `npx --prefix tools/clasp clasp push -f`.
+   Reload the editor: only this build's files should be left. A 1.0 `.gs`
+   file left behind would share the global scope and could replace `onOpen`.
+5. As account D, **Execute** the same test deployment again and open the
+   document 1.0 inserted into.
+
+| # | Check | Expected |
+| --- | --- | --- |
+| U1 | Before authorizing anything new, open **Extensions → Sefaria for Google Docs** | A menu is there, not an empty or missing one: the starter menu, **Add Sources with Sefaria**, **Link Texts with Sefaria**, **Transform Divine Names**, then **Preferences** and **Help**. No error toast |
+| U2 | Choose **Add Sources with Sefaria** | Google asks for authorization before the add-on runs. Record the permissions it lists: the new one is storage for the add-on's own data; the address and profile permissions should not be listed (unless the step-2 manifest showed 1.0 never asked for them) |
+| U3 | Cancel the authorization; choose the item again | Nothing in the document changes; Google asks again |
+| U4 | Authorize | The item runs: the sidebar opens, with the first-run setup (*Step 1 of 3*), whose screen 1 offers **I've used Sefaria for Google Docs 1.0** |
+| U5 | Choose the 1.0 preset; Continue; reload the document | Setup completes as in A5. After the reload the menu is the preset's (**Add Sources with Sefaria** first) and *Help → About* reads **Current line: 2.0** |
+| U6 | Insert `Genesis 1:1`, then a passage with יהוה | As A6: Hebrew on the right, the source's divine-name spelling kept, a credit line under it |
+| U7 | On the text 1.0 inserted in step 3: **Transform Divine Names**, **Link Texts with Sefaria**, **Unlink Sources** | As A8 |
+| U8 | Close the document and **Execute** the test deployment again | The preset's menu at once; no authorization request and no setup |
+
+**After release, on the real listing.** A test deployment cannot show the
+Marketplace step itself. Right after **Save** in App Configuration, with an
+account that installed 1.0 from the Marketplace, open a document and repeat
+U1, U2 and U4, then open a second document (U8); record how long the new version took to appear. If Sefaria
+has a Google Workspace domain where 1.0 was installed by an administrator,
+open a document there too and record what the user and the administrator are
+asked. Neither can be rehearsed before release.
+
+Record U results with account **D** in the Results table.
+
+---
+
 ## Reporting back
 
 For anything that fails, the useful report is:
@@ -479,7 +541,8 @@ For anything that fails, the useful report is:
 2. What you saw versus what the table says
 3. **Browser console output** — most of the failure modes here (SRI, CSP,
    `google.script.run`) show there and nowhere else
-4. Which account (A upgrading / B fresh / C from version 1.0), the
+4. Which account (A upgrading / B fresh / C beside version 1.0 / D upgraded
+   in place from version 1.0), the
    interface (Simple / Everything) and the scan mode in effect
 
 State the version too: **2.0.0, schema 36**, and the exact tested commit. "It broke" is not checkable
@@ -492,7 +555,7 @@ later; the version and the check id are.
 Record each run here and commit it with the release, so there is evidence the
 checklist was run against the code that shipped.
 
-| Date | Tester | Account (A/B/C) | Apps Script version / commit | Result | Failures (check ids) |
+| Date | Tester | Account (A/B/C/D) | Apps Script version / commit | Result | Failures (check ids) |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
 
