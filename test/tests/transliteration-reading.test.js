@@ -75,7 +75,13 @@ test('a sh\'va is spoken where it opens a syllable, silent where it closes one',
   assert.equal(tr('חֵטְא'), 'khet'); // before a final silent aleph
   assert.equal(tr('וְשָׂבָ֣עְתָּ'), "vesava'ta"); // a hard בגדכפת after it closes the syllable
   assert.equal(tr('וַיְהִי'), 'vayehi'); // vayyiqtol's yod
-  assert.equal(tr('לַיְלָה'), 'laylah'); // a diphthong
+  assert.equal(tr('לַיְלָה'), 'laylah'); // a diphthong after patach
+  assert.equal(tr('הָיְתָה'), 'hayetah'); // after kamatz, a long vowel: ha-ye-tah, three syllables
+  // After the conjunction וּ today's reading closes the syllable: uv-nei, two syllables.
+  assert.equal(tr('וּבְנֵי'), 'uvnei');
+  assert.equal(tr('וּבְכָל'), 'uvkhol');
+  assert.equal(tr('וּשְׁמוֹ'), 'ushmo');
+  assert.equal(tr('וּלְלַמֵּד'), 'ulelamed'); // but spoken before the same letter
   assert.equal(tr('הַמְבָרֵךְ'), 'hamevarekh'); // after the article
 });
 
@@ -86,10 +92,10 @@ test('a kamatz katan is "o": marked, or by its closed unstressed syllable', () =
   assert.equal(tr('חָכְמָה'), 'khokhmah');
   assert.equal(tr('קָדְשְׁךָ'), 'kodshekha');
   assert.equal(tr('צָהֳרַיִם'), 'tsohorayim'); // before a hataf kamatz
-  // Gadol: open, stressed, or before a diphthong.
+  // Gadol: open, stressed, or before a yod with sh'va.
   assert.equal(tr('שָׁמְרוּ'), 'shameru');
   assert.equal(tr('הָרְשָׁעִים'), "haresha'im");
-  assert.equal(tr('הָיְתָה'), 'haytah');
+  assert.equal(tr('הָיְתָה'), 'hayetah');
   assert.equal(tr('שָׁ֣מְרָה'), 'shamerah'); // the accent marks the stress
   assert.equal(tr('שָֽׁמְרָה'), 'shamerah'); // and so does a meteg
 });
@@ -368,4 +374,23 @@ test('the sidebar preview reads the active session and document transliteration 
   };
   const result = ctx.previewTransliterationWithOverrides(['שַׁבָּת', 'יְהוָה'], 'simple_english', 'open-preview');
   assert.deepEqual(Array.from(result), ['Shabbat', 'Adonai']);
+});
+
+// The sh'va after the conjunction וּ: traditions differ. Today's pronunciation
+// closes the syllable (uv-nei); the Masoretic (Tiberian) one speaks the sh'va
+// (u-v'nei). The two Tiberian-based styles speak it; every other is silent.
+test('the sh\'va after the conjunction וּ follows the style\'s tradition', () => {
+  const spoken = { academic_full: 'ûvənê', ipa_tiberian: 'uːvəneː' };
+  const silent = { simple_english: 'uvnei', traditional: 'uvnei', modern_israeli: 'uvnei', ashkenazi: 'uvnei', ala_lc: 'u-vne', bgn_pcgn: 'uvne', ipa_modern: 'uvnej' };
+  for (const [scheme, want] of Object.entries(Object.assign({}, spoken, silent))) {
+    assert.equal(tr('וּבְנֵי', scheme), want, scheme);
+  }
+  // Every style is one or the other: a new style must choose.
+  const keys = JSON.parse(JSON.stringify(ctx.TRANSLITERATION_SCHEME_OPTIONS.map((option) => option.key)));
+  assert.deepEqual(keys.slice().sort(), Object.keys(spoken).concat(Object.keys(silent)).sort());
+  for (const key of keys) {
+    assert.equal(!!ctx.TRANSLITERATION_READINGS[key].conjunctionShevaSpoken, key in spoken, key);
+  }
+  // Spoken or silent, the conjunction's own u is the same.
+  assert.equal(tr('וּבָנִים', 'academic_full'), 'ûvānîm');
 });

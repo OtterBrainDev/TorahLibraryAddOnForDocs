@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1274 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1275 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -413,7 +413,10 @@ and fix it before touching the feature you came to change.
   pointed keys match `pointedKey_`; a maqaf is a plain hyphen.
 - `transliteration-reading.test.js` — a pointed word is read before it is
   written: vowel letters (וּ *u*, וֹ *o*, a silent yod, he or aleph), spoken and
-  silent sh'va, kamatz katan (Sefaria's U+05C7 trusted, and in the Tanakh;
+  silent sh'va (spoken after a kamatz before a yod, *hayetah*; after the
+  conjunction וּ silent, *uvnei*, except in the Tiberian-based Academic and
+  IPA (Tiberian-ish), *ûvənê*: `conjunctionShevaSpoken`, which every style
+  must state), kamatz katan (Sefaria's U+05C7 trusted, and in the Tanakh;
   else a closed unstressed syllable, *kol*), a shin dot's holam, the furtive
   patach, dagesh chazak doubled only with "Double dagesh chazak"
   (`transliteration_biblical_dagesh_mode`, every text, read once a passage);
