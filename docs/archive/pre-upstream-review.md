@@ -1,17 +1,17 @@
-# Pre-upstream review — Torah Library Add-On
+# Engineering review, August 2026
 
-Review performed 2026-08-28, ahead of proposing this fork to the upstream
-owner. Scope: (1) Sefaria API currency, (2) OAuth scope minimality,
+Review performed 2026-08-28, before the add-on was offered for publication.
+Scope: (1) Sefaria API currency, (2) OAuth scope minimality,
 (3) a full code review at the standard of "this ships to tens of thousands
 of users", (4) security.
 
-Verification note: `developers.sefaria.org` is unreachable from the review
-environment (egress-blocked), as is `www.sefaria.org` itself — so **no live
+Verification note: `developers.sefaria.org` could not be reached when this
+review was done, nor could `www.sefaria.org` itself — so **no live
 API call was made**. Every API claim below is instead taken from Sefaria's
 own source of truth: a fresh clone of `Sefaria/Sefaria-Project`, reading
 `sefaria/urls_shared.py` (the routing table), `reader/views.py`, `api/views.py`,
 and `helm-chart/sefaria/conf/nginx.template.conf.tpl`. That is stronger
-evidence than the docs site for *what exists*, but it does not tell us
+evidence than the docs site for *what exists*, but it does not show
 Sefaria's deprecation **timeline**. Before acting on §1.2, confirm against
 the developer portal from a machine that can reach it.
 
@@ -34,9 +34,9 @@ the developer portal from a machine that can reach it.
 >
 > - **0.1 deploy workflow** — **resolved.** Both jobs are gated on the
 >   repository variable `CLASP_SCRIPT_ID` (first on `github.repository`; changed
->   so the workflow names no repository), so a fork or an upstream repository
->   that has not set it skips the deploy entirely rather than pushing into this
->   fork's script project. A `verify` job now runs `npm ci`, `npm test` and `pre_clasp_qc.sh`,
+>   so the workflow names no repository), so any repository that has not set
+>   it skips the deploy entirely rather than pushing into another project's
+>   script. A `verify` job now runs `npm ci`, `npm test` and `pre_clasp_qc.sh`,
 >   and the deploy job `needs` it. `@google/clasp` is pinned, the token goes
 >   through `env:`, and a missing `CLASP_TOKEN` fails with a clear message.
 > - **0.2 privacy policy** — **resolved in the repo.** `docs/PRIVACY.md` is
@@ -47,18 +47,18 @@ the developer portal from a machine that can reach it.
 >   **Still outstanding, and not repo work:** pasting the published policy URL
 >   into the OAuth consent screen and the Marketplace SDK listing.
 
-The original findings follow, unedited.
+The original findings follow.
 
-## 0. Blockers — resolve before pushing upstream
+## 0. Blockers — resolve before publication
 
-### 0.1 `.github/workflows/deploy.yml` must not go upstream as-is
+### 0.1 `.github/workflows/deploy.yml` must not ship as-is
 
 This is the single highest-risk item in the diff, and it is not a code bug.
 
 ```yaml
 on:
   push:
-    branches: [master, claude/appscript-github-sync-EOqjD]
+    branches: [master, <a personal working branch>]
 ...
 - run: clasp push -f
 ```
@@ -69,21 +69,19 @@ Three problems, in ascending severity:
    the `test` workflow. A red `master` pushes straight to production. Note
    that `master` was in fact red when this review started (§3.6).
 2. **A personal, stale branch name is a production deploy trigger.** Anyone
-   who can push `claude/appscript-github-sync-EOqjD` deploys to the live
-   Apps Script project.
-3. **`.clasp.json` pins `scriptId: 1XwzPFFHwcNdTIlCkQa5zxPwDfur4XWQPfSYUMlm0-CYOw33dr0TL_PlL`
-   — this fork's own Apps Script project.** If the upstream owner merges this
-   PR, they inherit a workflow that, on every push to *their* `master`, tries
-   to `clasp push -f` *their* code into *this fork's* script project. It will
-   fail on the missing `CLASP_TOKEN` secret rather than succeed — but it is a
-   confusing, wrong-by-default artifact to hand a maintainer, and if they ever
-   add a `CLASP_TOKEN` of their own it silently starts deploying to the wrong
-   place.
+   who can push to that branch deploys to the live Apps Script project.
+3. **`.clasp.json` pins the `scriptId` of one particular Apps Script
+   project.** Any other repository that takes this code inherits a workflow
+   that, on every push to *its* `master`, tries to `clasp push -f` its code
+   into *that* script project. It will fail on the missing `CLASP_TOKEN`
+   secret rather than succeed — but it is a confusing, wrong-by-default
+   artifact to hand on, and if a `CLASP_TOKEN` is ever added there it
+   silently starts deploying to the wrong place.
 
-**Recommendation:** drop `deploy.yml` and `.clasp.json` from the upstream PR
-entirely, or gate the deploy on `if: github.repository == 'OtterBrainDev/TorahLibraryAddOnForDocs'`.
-Deployment wiring is fork-local infrastructure, not a feature contribution.
-Separately, for this fork: add `needs: test`, remove the personal branch, and
+**Recommendation:** leave `deploy.yml` and `.clasp.json` out of any copy of
+the code handed on, or gate the deploy on the repository it belongs to.
+Deployment wiring is per-deployment infrastructure, not a feature.
+Separately: add `needs: test`, remove the personal branch, and
 pass the secret via `env:` rather than interpolating `${{ secrets.CLASP_TOKEN }}`
 into a shell line.
 
@@ -166,7 +164,7 @@ would genuinely benefit from:
    `data.he` and `data.text` — insertion, preview, transliteration,
    divine-name replacement, Hebrew display filters — reads the v1 shape.
 
-**Recommendation:** worth doing, but as its own PR *after* the upstream merge,
+**Recommendation:** worth doing, but as its own change, later,
 behind an adapter that normalizes a v3 response into the existing v1-shaped
 object. Do not bundle it with this change set.
 
@@ -229,7 +227,7 @@ Ordered by value-to-effort:
 | `GET /api/texts/translations/{lang}` | Enumerate available translations per language | Would let `preferred_translation_language` present real choices instead of a fixed LUT. |
 | `GET /api/v3/texts/...?version=…&version=…` | Multi-version in one request | See §1.2. |
 
-None of these are required for the upstream push. §1.5 is a roadmap, not a
+None of these are required for publication. §1.5 is a roadmap, not a
 blocker.
 
 ---
@@ -255,12 +253,12 @@ All four are load-bearing, and each is the narrowest scope that does its job:
 | `script.storage` | 16 `PropertiesService` call sites | No. |
 
 **The de-AI scope cleanup is complete and verified.** `userinfo.email` was
-dropped with the AI feature; there is no `Session.getActiveUser()`,
-`getEffectiveUser()`, or `getEmail()` anywhere in `apps-script/`. The
-`reference/ai-lesson/` tree is excluded from deployment by `.claspignore`,
-and `migrateToV3_` actively deletes the 13 stale `ai_*` UserProperties keys —
+dropped with the AI feature, which is not part of the add-on; there is no
+`Session.getActiveUser()`, `getEffectiveUser()`, or `getEmail()` anywhere in
+`apps-script/`. None of the AI feature's code is deployed, and `migrateToV3_`
+actively deletes the 13 stale `ai_*` UserProperties keys —
 including three that had held plaintext API keys — on first open after upgrade.
-That is genuinely good hygiene and worth calling out to the upstream owner.
+That is genuinely good hygiene.
 
 **One latent scope risk, now fixed:** `releaseNotesPopup()` called
 `SpreadsheetApp.getUi()` in a Docs-only add-on (`menu.gs:163`). It is dead
@@ -278,7 +276,7 @@ the only session state.
 ## 3. Code review
 
 Findings are ordered by severity. **[fixed]** means this review changed it;
-**[documented]** means it needs a decision I should not make unilaterally.
+**[documented]** means it needs a decision outside the scope of this review.
 
 ### 3.1 [fixed] Unvalidated third-party URLs became live hyperlinks — *medium*
 
@@ -297,9 +295,9 @@ with no scheme check at all: `javascript:`, `data:text/html`, or a plain
 phishing URL. `insertSheetReferenceBlock_()` had the same issue with a
 client-supplied `sheetPayload.url`.
 
-Google Docs does its own link sanitization on click, which is why I rate this
-medium rather than high — but "the downstream renderer probably saves us" is
-not a control, and a link the user did not choose landing in their document is
+Google Docs does its own link sanitization on click, which is why this is
+rated medium rather than high — but "the downstream renderer probably catches
+it" is not a control, and a link the user did not choose landing in their document is
 the actual defect.
 
 Both now route through a new `safeLinkUrl_()`: `http:` / `https:` / `mailto:`
@@ -329,7 +327,7 @@ fidelity):** run `dataIn.he` / `dataIn.text` through a small allowlist
 sanitizer before rendering — permit `b, i, em, strong, sup, sub, br, span, small`
 with no attributes except a fixed `class` — and drop everything else. This
 preserves every formatting feature Sefaria actually uses and closes the sink.
-I did not apply it because it changes preview rendering and deserves a visual
+It was not applied because it changes preview rendering and deserves a visual
 check against real footnoted texts (Talmud, Rashi) before it ships.
 
 ### 3.3 [fixed] The `.innerHTML` guardrail had a hole the size of jQuery
@@ -372,8 +370,8 @@ existing users who turned it off, which is the mirror image of the original
 regression. The schema version is now stamped.
 
 **One user-visible consequence, called out deliberately:** new installs now get
-12pt translation/transliteration text instead of 11pt. I converged on the
-documented defaults rather than preserving the drift. If 11pt was intentional,
+12pt translation/transliteration text instead of 11pt. The documented
+defaults were adopted rather than preserving the drift. If 11pt was intentional,
 move it into `getFreshInstallPreferenceOverrides_()`.
 
 Separately, `experimental_features_enabled` is listed in `SETTINGS` and read by
@@ -395,7 +393,7 @@ one mechanism whose entire job is protecting existing users through upgrades,
 `from < N` comparisons; unparseable/absent version means "oldest", so
 everything runs.
 
-### 3.6 [fixed] `npm test` was red on the branch
+### 3.6 [fixed] `npm test` was red
 
 `test/ui/template-snapshots.test.js` failed on `preferences.html`. Root cause:
 the snapshot was **hand-edited** (`4a58f3f`, +17 lines) instead of being
@@ -408,10 +406,10 @@ Fixed by restoring the Hebrew line to its NFC form (reverting churn that was
 not intentional) and regenerating the snapshot properly. Net diff: two lines.
 47/47 now pass.
 
-Worth noting for the process: `CLAUDE.md` says "Expected: 30 passing" — it is
-47. The doc also references `Code.gs`, which no longer exists (split into
+Related: the contributor guide (`AGENTS.md`) said "Expected: 30 passing" — it
+was 47. It also referenced `Code.gs`, which no longer exists (split into
 `server/*.gs`), and `docs/regression-log.md` cites `test/tests/migrations.test.js`
-and two others as if they were aspirational, when all three exist and pass.
+and two others as if they were aspirational, when all three existed and passed.
 Minor, but a contributor guide that misstates the test count is a guide people
 stop trusting.
 
@@ -453,20 +451,19 @@ who rely on current behavior. Flagging rather than fixing:
 
 ### 3.9 Things that are genuinely good
 
-Worth saying explicitly, because the upstream owner will want to know what
-they are getting:
+Worth recording explicitly:
 
 - The guardrail set — `rpc-surface.json` enforced **bidirectionally**,
   selector contracts, include-graph-aware duplicate detection, byte-for-byte
   template snapshots — is better than most production codebases of this size,
   and `docs/regression-log.md` is a genuinely unusual artifact in the right way.
-- The AI detachment was done *properly*: scope dropped, code excluded from
-  deploy, **and** a migration that actively deletes the stale plaintext keys
+- The AI feature's removal was done *properly*: scope dropped, code excluded
+  from deployment, **and** a migration that actively deletes the stale plaintext keys
   from existing users' storage.
 - `documents.currentonly` over `documents` is the right call and is the single
   best thing on the consent screen.
 - `unlinkSefariaSources()`'s host regex correctly rejects `notsefaria.org` and
-  `evil.com@sefaria.org` — someone thought about it.
+  `evil.com@sefaria.org`, as it should.
 - The comment on `resolveSafeSelectionInsertionIndex` explaining why
   `getType()` is used instead of reference equality (Apps Script proxy objects
   for the same Body are not `===`) is exactly the kind of comment that saves
@@ -496,12 +493,12 @@ they are getting:
 
 ## 4. Suggested sequencing
 
-**Before the upstream PR**
+**Before publication**
 
 1. Resolve §0.1 — drop or gate `deploy.yml` / `.clasp.json`.
 2. Resolve §0.2 — privacy policy, and disclose the linker upload.
 3. Decide §3.2 — sanitize preview HTML, or accept and document the risk.
-4. Correct the stale numbers in `CLAUDE.md` / `AGENTS.md` (§3.6).
+4. Correct the stale numbers in the contributor guide (§3.6).
 
 **Cheap wins, any time**
 
@@ -509,7 +506,7 @@ they are getting:
 6. Size guard + honest error on the linker upload (§3.7).
 7. Decide the `yaw_replace` boundary question (§3.8).
 
-**Follow-up PRs, after the merge**
+**Follow-up changes**
 
 8. `/api/bulktext` for insert-after-linking; random endpoints for Surprise Me (§1.5).
 9. v3 texts behind a response adapter (§1.2).

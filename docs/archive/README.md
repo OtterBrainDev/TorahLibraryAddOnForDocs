@@ -1,9 +1,9 @@
 # Archive
 
 Planning documents from earlier stages of this add-on, kept for the record.
-They were written when it was called Torah Library, and they describe plans
-and intentions at their dates, not the code as it is now. Nothing in the
-current documentation depends on them.
+They were written under an earlier working name of the add-on, and they
+describe plans and intentions at their dates, not the code as it is now. The
+current documentation cites only the engineering review, by section number.
 
 | File | What it was |
 | --- | --- |
