@@ -153,14 +153,19 @@ however many editions of it matched; its row shows the passage (*Genesis
 1:3*), where it sits in the library (*Tanakh › Torah*), the languages that
 matched (*EN*) and the words found. A line under the list says how many
 passages are shown, and **Show more results** adds the next page when Sefaria
-has more.
+has more. Results appear as they arrive, under a *Searching Sefaria…* card
+(*Checking translations…* during the **A א** check, *Loading more results…*
+after Show more results). Until the card goes, rows can't be picked; the
+search box and the tools above the list still work, and typing starts a new
+search.
 
 Result tools:
 
 - **A א** — show only passages with a translation in a given language.
   Results stay listed while they are checked.
 - **Rel. ▾** — sort by relevance, A–Z, Z–A, category, or most recent.
-- **❌** on a result group hides that group; **⤦ Restore Corpus** brings it back.
+- **❌** on a result group hides that group; **⤦ Restore Corpus**, shown once a
+  group is hidden, brings it back.
 - <kbd>↑</kbd> / <kbd>↓</kbd> from the search box move through results;
   <kbd>Enter</kbd> picks one.
 
@@ -267,6 +272,16 @@ closing it does not change values or fetch the passage again.
 
 Source-specific controls disappear for Translation; translation-specific
 controls disappear for Original. Notes remains available in either case.
+A control the previewed text can't use is hidden as well, and left out of the
+group's summary; its choice is kept for the next text: **Commentary** for an
+edition with no recognized convention, **Notes** for text with no marked
+footnotes, **Vowels** or **Cantillation** for Hebrew without those marks, and
+**Line numbers** and **Line by line** for a single verse or segment. With
+**Both** displayed and a passage that has no translation on Sefaria (or no
+Hebrew), Add Source inserts the available language alone, so the missing
+language's controls, Arrangement and Line by line are hidden and a note under
+Display says so; Display stays on Both for the next passage. Preferences and
+Link Texts set defaults and always show every control.
 Controls you explicitly hide stay hidden without changing their current
 value, including an earlier session override. Use **Revert** to restore saved
 defaults before hiding a control if that is the intended starting point.
@@ -367,7 +382,8 @@ Pick a sheet, then under **What to insert** choose **Citation** (the
 reference), **Text** (the sheet's text) or **Both** (the text, titled with a
 link to the sheet), and optionally a **Transliteration**: each Hebrew passage
 is then followed by its transliteration in parentheses; the English and
-comments are not transliterated. The Voices transliteration is its own
+comments are not transliterated (the picker is hidden while **Citation** is
+chosen, its choice kept). The Voices transliteration is its own
 setting, separate from Texts'. Click **Add Sheet**. Defaults live in
 **Preferences → Insertion → Insertion Defaults → Voices**. The starting
 choices are Citation and transliteration None.
@@ -458,9 +474,10 @@ without this filter.
    the source's text below the paragraph, both, or neither. A citation on a
    line of its own is **replaced** by its source (titled with the citation,
    still linked), like Insert from Selection; one inside a sentence stays.
-4. Optional: **📰 Customize this insertion**, under the table, has the
-   Insertion Options settings, arranged as Layout and the detailed Source and
-   Translation sections, plus **Replace a citation on its own line**.
+4. Optional: **📰 Customize this insertion**, under the table while at least
+   one row is ticked for **Insert**, has the Insertion Options settings,
+   arranged as Layout and the detailed Source and Translation sections, plus
+   **Replace a citation on its own line**.
    It reads *Your defaults* until you change
    something, then *Customized for this pass*. The choices apply to this pass's
    inserts only; **↺ Revert to defaults** undoes them and **💾 Save as

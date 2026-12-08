@@ -76,10 +76,14 @@ attribution.gs, gematriya.gs, transliteration.gs   pure, Node-testable helpers
 3. `onInstall` then calls `onOpen(e)` itself, because `onOpen` doesn't fire
    for the document you install from. Before this fix, the menu only appeared
    after a reload.
-4. `onOpen` has two failure guards. In `AuthMode.NONE`, before the user has
-   authorised, reading `PropertiesService` isn't allowed, so it builds the
-   default menu with `installDefaultMenu_()`. If a migration or a preference
-   read throws, it logs the error and still builds a menu.
+4. `onOpen` never ends without a menu. In `AuthMode.NONE`, before the user
+   has authorised, reading `PropertiesService` isn't allowed, so it builds the
+   starter menu with `installStarterMenu_()` (`triggers.gs`, from
+   `FACTORY_PREFERENCE_VALUES_`). In `AuthMode.LIMITED` (a shared document
+   whose editor hasn't granted the add-on's scopes) it checks authorisation
+   and builds the same starter menu if it isn't granted. If a migration
+   throws, it logs the error and carries on; if building the user's own menu
+   throws, it logs that and installs the starter menu.
 5. Back in `onInstall`, `maybeShowFirstRunSetup_()` (`server/first-run.gs`)
    opens `first-run-setup.html` if `first_run_setup` is `"pending"`, and
    otherwise the release notes. Seeding writes `pending` only for a user with

@@ -232,6 +232,11 @@ and fix it before touching the feature you came to change.
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
   rewrites the search box.
+- `reference-normalization.test.js` — `normalizeReferenceInput` makes
+  characters consistent and never loses meaning: gershayim (רמב״ם), the space
+  after an English title's colon and ordinary references are kept, bidi
+  controls removed, a numeric range tightened; stripping Hebrew numeral marks
+  (`stripHebrewNumeralMarks_`) is an extra candidate, never the query.
 - `non-insertable-results.test.js` — a book or section heading with no text
   of its own is never listed as a direct match; picking one anyway returns to
   the results (entry removed, nothing selected) after a short notice, unless the
@@ -253,6 +258,12 @@ and fix it before touching the feature you came to change.
   secondary text; its languages are those of the editions that matched (never
   "Single version"); the arrow-key target is dropped with the results it
   pointed into. Fixture: `fixtures/search-hits.json`, Sefaria's own answers.
+- `search-corpus-order.test.js` — the Texts result groups: Library first
+  (never excluded), close matches next, then the library's order, unknown
+  corpora last; a stored `search_corpus_order` loses unknown and duplicate keys
+  and gains missing ones; a group in `search_corpus_excluded` is left out and
+  can be restored for one search; neither applies outside Texts; both keys are
+  in SETTINGS, default to "[]" and have a migration.
 - `search-translation-filter.test.js` — the server's translation check:
   `family|all` selectors and `text_only`, `checked` lists every ref that got
   an answer (a ref left out is unknown, not absent), and a batch Sefaria
@@ -286,6 +297,11 @@ and fix it before touching the feature you came to change.
   The review dialog's "Customize this insertion" overrides reach the insert
   and the fetch (vowels are stripped at fetch time), filtered by key and
   value, and are never stored.
+- `selection-workflows.test.js` — work on a selection: a whole selected
+  paragraph is read, and of two identical citations the selected one is mapped
+  by position; a selection scan uploads only the selected slice and maps its
+  offsets back to the body; a decision never moves to another identical
+  occurrence after an edit.
 - `sanitize-source-html.test.js` — the Sefaria-HTML allowlist sanitizer.
   linkedom cannot reproduce browser mutation XSS; verify sanitizer
   changes in headless Chromium as well.
@@ -499,6 +515,9 @@ and fix it before touching the feature you came to change.
 - `transform-scope.test.js` — Transform Divine Names asks first, naming its
   scope (the open tab's body, not the selection; not headers, footers,
   footnotes or other tabs) and the rules, and says how many it replaced.
+- `unlink-sources.test.js` — Unlink Sources asks first (naming every tab,
+  header, footer and footnote), changes nothing if declined, then removes
+  Sefaria links from every tab and section and says how many.
 - `preview-emphasis.test.js` — the shared source processor gives preview
   and insertion the same words, bold and italics; JPS notes cannot become a
   bold-only base text, unknown editions keep supplied words, and intentionally

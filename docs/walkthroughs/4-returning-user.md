@@ -78,8 +78,9 @@ then choose to keep current preferences or reset active defaults.
   outline; **Commentary** for the Davidson English Talmud, Silverstein's
   Rashi Chumash and the other editions Help lists (keep, combine or drop
   their explanation).
-  Other editions keep their words. **Notes** separately omits marked source
-  footnotes, puts them inline, or collects them under the passage.
+  Other editions keep their words. **Notes** separately collects marked
+  source footnotes under the passage (Separate, the default), puts them
+  inline, or omits them.
 - **Link Texts with Sefaria** shows what it linked, asks when a citation
   could mean more than one text, and tells you what it couldn't link. Tick
   **Insert** on a row to put the source's text in as well; **📰 Customize this

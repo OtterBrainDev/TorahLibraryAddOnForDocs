@@ -197,6 +197,19 @@ else in the add-on changes.
   starts on Omit, as did the draft upgrade notice and a comment beside the
   default in `preferences.gs`. They now say Separate, the default since
   2026-11-25, and describe Separate, Inline and Omit. Nothing else changes.
+- **Documents caught up with the 2026-12-06 sidebar work.** The README and
+  the Google Docs walkthrough say which controls the sidebar hides when the
+  previewed text can't use them, what happens with Both and a passage missing
+  a language, that results can't be picked under the *Searching Sefaria…*
+  card, that the Voices transliteration hides with Citation and that Link
+  Texts' Customize this insertion shows while a row is ticked for Insert. The
+  README, the store listing copy and this release's highlights list the
+  Commentary editions Help lists, and name Separate as the Notes default.
+- **Smaller corrections.** Paths to the documents moved into
+  `docs/for-sefaria/`; the developer walkthrough's account of `onOpen`'s
+  fallbacks (`installStarterMenu_`, and the shared-document check); the AI
+  design note's pointer to the session-state helpers; four test files missing
+  from `CLAUDE.md` / `AGENTS.md`.
 
 ### A Slides add-on is started (not released, not yet run in Google Slides)
 
@@ -477,8 +490,9 @@ below marked *Migration* say what each schema step changes.
 - **Formatting.** Vowels Off / Tanakh / On; Cantillation Off / Tanakh / Torah;
   Punctuation for each language; transliteration in several styles (*HaShem*,
   capitalized names); Commentary Default / Combine / Drop for the Davidson
-  English Babylonian Talmud and Silverstein's Rashi Chumash and Ketuvim;
-  Notes Omit / Inline / Separate for marked footnotes; fonts that match the document; colour and
+  English Talmud and Mishnah, the Kehot Chumash, Silverstein's Rashi Chumash,
+  Ketuvim and Mishnah with Bartenura, and the other editions Help lists;
+  Notes Separate (the default) / Inline / Omit for marked footnotes; fonts that match the document; colour and
   highlight; separate source and translation titles; a citation style;
   formatting by translation language; cantillation marks a font lacks are
   borrowed from Noto Hebrew instead of showing as boxes.
