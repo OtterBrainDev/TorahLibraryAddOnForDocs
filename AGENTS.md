@@ -990,3 +990,43 @@ different repo.
 - The Import/Export modal is available in both modes. Simple targets the active preferences; Everything selects a profile, defaulting to its text/layout/appearance keys. Shared search/linking/menu/sidebar settings require explicit opt-in and checked import groups. Active export includes valid unsaved form values; inactive export uses the saved snapshot. Inactive-only imports never activate that profile or reload the active form. Target-aware RPCs verify the mode and active profile identity before writes; import does not change the interface. Preserve older RPC signatures for already-open clients. No new persistent schema key.
 
 - Linker occurrence identity is the document span, not the canonical ref. Repeat recovery must stay inside scanned segments, require an independently verified fully addressed same ref, and never copy ambiguous/context-only citations or overwrite existing links. Do not log document text.
+
+## Working rules (from the maintainer's repeated corrections)
+
+These come from corrections the maintainer has had to make again and again across sessions. Where a rule elsewhere in this guide is more specific, that rule wins.
+
+### Scope and regressions
+- Change only what was asked. No redesigns, refactors, restyling or moved sections unless they were requested. If something else looks wrong, say so and ask; don't fix it in the same patch.
+- Before finishing, check that features which worked before still work. This matters most for features near the change (multi-select of versions and translations, insert-from-selection, accordions, selectors). A fix that brings back an old bug is not done.
+- Reuse existing components, styles and patterns. When a control already exists elsewhere in the UI, use the same one so screens stay consistent; don't build a new variant.
+- Prefer a small, sturdy fix to a clever, brittle one. Remove dead or commented-out code that the change leaves behind.
+- Split large tasks into smaller steps rather than attempting everything in one pass.
+
+### Git and pull requests
+- Before starting, and again before opening or updating a PR, fetch and sync with the default branch. Resolve merge conflicts yourself before handing back for review.
+- Before creating a branch or PR, check whether one already exists for this work.
+- Push only to this repository's `origin`. If a push is refused, stop and report it. Don't try other remotes or upstream repositories.
+
+### Verify; don't assume
+- Never say something is fixed, committed or pushed without checking (`git status`, `git log`, the actual output). Say plainly what was tested and what still needs a manual check, such as a live Google Doc or a WordPress site.
+- Don't invent commands, flags, API fields or behavior. Check the docs, `--help`, or a real API response first, and say so when unsure.
+- Read the details already given in the conversation and in the repo docs (secrets already configured, README sections, etc.) before asking for them again.
+
+### Docs travel with the code
+- In the same change, update everything the change affects: Help and tutorial pages, walkthroughs, CHANGELOG/release notes, tests, and this agent guide (if CLAUDE.md and AGENTS.md both exist, keep them in sync).
+- Label changes accurately: an enhancement is not a bug fix.
+
+### Honest, plain-language output for users
+- No silent failures and no dead ends: tell the user what happened and what they can do next.
+- Never quietly fill in, substitute or alter source text. Accuracy matters for academic and research use.
+- UI and docs wording must match actual behavior (including PRIVACY.md and similar files).
+- Keep the UI light: short labels and tooltips, with the explanation and design reasoning in the Help docs.
+- No developer jargon or unexplained placeholders in user-facing text, or in replies to the maintainer. If an instruction involves a tag, token or placeholder, say exactly what it is and where it goes.
+- When upgrading, keep existing users' preferences and formatting by default.
+
+### Versioning
+- Follow the repository's version convention. Don't bump the minor or major version unless asked.
+
+### Bold & Italics (B&I)
+- Emphasis options act on the translation only, never on the Hebrew or other source text.
+- Italics are not commentary. Bold and brackets are interpreted only through a verified edition profile (hard rule 10).
