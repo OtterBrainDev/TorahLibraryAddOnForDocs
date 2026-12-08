@@ -5,7 +5,7 @@ All notable changes to Sefaria for Google Docs are documented here, newest first
 The version and the preference-schema number live in
 [`docs/VERSION.json`](VERSION.json); the policy for numbering them is
 [`docs/versioning.md`](versioning.md): every release is the next **2.0.X**
-build until the owner asks for 2.1. New work goes under an `## Unreleased`
+build. New work goes under an `## Unreleased`
 heading until the next build consolidates it under its own `## v2.0.X` heading.
 
 ## Unreleased
@@ -240,10 +240,10 @@ else in the add-on changes.
   Commentary editions Help lists, and name Separate as the Notes default.
 - **Smaller corrections.** Paths to the documents moved into
   `docs/for-sefaria/`; the developer walkthrough's account of `onOpen`'s
-  fallbacks (`installStarterMenu_`, and the shared-document check); the AI
-  design note's pointer to the session-state helpers; four test files missing
-  from `CLAUDE.md` / `AGENTS.md`; the regression log's install-seeding row,
-  which named a function that no longer exists and said no test held it.
+  fallbacks (`installStarterMenu_`, and the shared-document check); four test
+  files missing from `CLAUDE.md` / `AGENTS.md`; the regression log's
+  install-seeding row, which named a function that no longer exists and said
+  no test held it.
 - **Walkthroughs reconciled with the code (2026-12-08).** The developer
   walkthrough no longer says the Session Library list never reaches the
   server: while its window is open the list passes through Apps Script and a
@@ -294,7 +294,7 @@ its permissions are as they were.
   and privacy. [`docs/slides-user-guide.md`](slides-user-guide.md) says the
   same at length. The README's *Try the Slides add-on* installs it as a test
   deployment, and [`docs/slides-addon.md`](slides-addon.md) proposes a path
-  to 1.0 for the owner to decide on.
+  to 1.0.
 
 ### Preference schema 36: two settings for the Slides add-on
 
@@ -454,8 +454,8 @@ below include fixes found during development of the candidate.
   gaps remain gaps instead of being filled from a different edition, so the
   credit names the text actually used. Search, sheets, dictionaries and the
   citation linker keep their current supported endpoints. The API migration
-  and separate commentary/notes follow-up are recorded in the
-  [project handoff](sefaria-api-migration.md).
+  and the separate commentary and notes work are described in
+  [`docs/sefaria-api-migration.md`](sefaria-api-migration.md).
 - **Selected editions survive Insertion Options changes.** Refreshing vowels,
   cantillation, punctuation or other options keeps the selected translation,
   Hebrew edition and ordered multiple translations. The preview and edition
@@ -494,15 +494,13 @@ The first release published in the Google Workspace Marketplace, for people
 who use *Sefaria for Google Docs* 1.0, and for new users.
 It is the whole add-on as described in this file: the Unreleased changes above
 are planned for 2.0.0 together with the sections below, back to the 2026-04
-cleanup pass. At release, consolidate the pending notes under this heading
-following the versioning policy. The next release is 2.0.1.
+cleanup pass. The next release is 2.0.1.
 
 **Name and links.** The add-on is named *Sefaria for Google Docs* throughout:
 the manifest, the setup dialog, Help and the release notes. Support goes to
 Sefaria's Help Center, and the privacy and terms links to
 `sefaria.org/privacy-policy` and `sefaria.org/terms`. The Help topic for
-people who used 1.0 is *Coming from version 1.0*. Sections below were written
-while the add-on was called Torah Library and keep that name. A settings file
+people who used 1.0 is *Coming from version 1.0*. A settings file
 is still marked `torah-library-settings`, so files exported earlier import;
 its suggested file name is now `sefaria-google-docs-settings.json`.
 
@@ -592,7 +590,7 @@ The rest of this entry is the development record, newest first.
   written. It is independent of Divine Name Mappings, which change the
   Hebrew. The insert, the sidebar preview, Link Texts and Voices read it.
 - **ALA-LC (Library of Congress)** and **BGN/PCGN 2018 (Hebrew Academy)**,
-  two new transliteration styles, from the tables attached to the request
+  two new transliteration styles, from the published tables
   (the Library of Congress Hebrew and Yiddish table, and the BGN/PCGN 2018
   agreement based on the Academy of the Hebrew Language's 2006/2011
   systems). ALA-LC: its letters (ʼ ṿ ḥ ṭ ḳ ś ʻ), an initial or vowel-marking
@@ -668,8 +666,8 @@ The rest of this entry is the development record, newest first.
   without it: כ → *ch* keeps כּ *k*.
 - **Help → Transliteration styles**: how the reading works, each style on one
   blessing, and how to come close to Mishkan T'filah, Siddur Lev Shalem,
-  Koren and ArtScroll with a style and Transliteration Mapping (Hadar and
-  Pardes publish no siddur transliteration we could find).
+  Koren and ArtScroll with a style and Transliteration Mapping (no published
+  siddur transliteration from Hadar or Pardes was found).
 - `test/tests/transliteration-reading.test.js`. No new preference, RPC or
   OAuth scope; `transliteration_is_biblical_hebrew` now means "trust the
   Tanakh's kamatz katan marks".
@@ -703,8 +701,8 @@ No code, preference or migration change.
   full version (or, marked `line`, the line as About shows it), and with the
   current schema where it names one. The stress test's reporting line names
   *2.0.0, schema 30*.
-- **`AGENTS.md` is `CLAUDE.md` again.** It had drifted (it still expected 248
-  passing tests and lacked rules added since); it is now a copy, and
+- **`AGENTS.md` is `CLAUDE.md` again.** It had drifted (an old expected test
+  count, and rules added since were missing); it is now a copy, and
   `test/ui/agent-guides.test.js` fails if the two differ. The developer
   walkthrough points at `CLAUDE.md` for the passing count instead of
   repeating it.
@@ -1020,8 +1018,8 @@ No new preference and no migration: no stored value changes meaning.
   only" meant.** Stored choices are unchanged (`keep`, `discard`, `only`).
   "Corpuses" is now "corpora" throughout.
 - **Setup: "I've used Sefaria for Google Docs".** Screen 1's last answer was
-  "I've used Torah Library before — Keep my settings as they are", which
-  nobody installing can truthfully pick. It is replaced by an answer for
+  "Keep my settings as they are", for people who had used this add-on before,
+  which nobody installing can truthfully pick. It is replaced by an answer for
   people coming from Sefaria for Google Docs, which starts screens 2 and 3 on
   that add-on's look (both languages, Hebrew on the right, Simple) and
   explains under *God's name* that it is now replaced as sources go in. "Keep
@@ -1178,8 +1176,7 @@ styles:
 
 ### Beta tutorial QA fixes (30 October 2026)
 
-No new preference, no migration. Found while recording the beta tutorials;
-each one is in `docs/regression-log.md` with the test that pins it. These
+No new preference, no migration. Each one is in `docs/regression-log.md` with the test that pins it. These
 change what an insert writes (the Hebrew credit) and how Transform Divine
 Names behaves; they ship in 2.0.0.
 
@@ -1209,8 +1206,7 @@ Names behaves; they ship in 2.0.0.
   one setting at a time, about 310 reads for a rerun; it is now one read per
   step, about 4. If the settings still can't be read, the dialog says that
   the document was not scanned and nothing was changed, and keeps Google's
-  message for a support report. (Which Google service refused is for the
-  Apps Script execution log to say; this does not claim to have found it.)
+  message for a support report.
 - **Session Library: a pin made in the dialog is no longer lost, and Library
   always reopens.** The dialog hands its changes back through a saved value
   the sidebar waits for. A failed save closed the dialog anyway, a failed
@@ -1848,7 +1844,7 @@ Names behaves; they ship in 2.0.0.
   background.** Google's add-on stylesheet styles every bare dropdown, button
   and text box, and some of its rules out-ranked ours, so its pattern showed
   through. Google's sheet now loads underneath everything the add-on writes
-  (a CSS cascade layer), so our styles win whatever Google changes.
+  (a CSS cascade layer), so the add-on's styles win whatever Google changes.
 - **The Session Library window no longer shows a stray "Search references"
   label** beside its search box. The search box is full width again.
 - **The sidebar's Texts / Voices / Lexicon tabs centre their labels.** The
@@ -2012,7 +2008,7 @@ Preference schema **13** — upgrading users are migrated on first open.
 #### Changed
 
 - **The "Open on Sefaria" icon is bundled into the add-on** instead of being
-  loaded from the-merkaz.org, so opening the sidebar contacts one host fewer.
+  loaded from another website, so opening the sidebar contacts one host fewer.
   It is the same Sefarrow mark, as a transparent 64 px image that stays sharp
   on high-density screens.
 - **Help and Release Notes are written for users.** The About tab and the
@@ -2026,10 +2022,10 @@ Preference schema **13** — upgrading users are migrated on first open.
   your document or your searches. The previous wording ("talks to exactly two
   parties") was not accurate.
 - **Links point at the publishing repository.** The privacy-policy links
-  (Preferences, Help → About) pointed at the OtterBrainDev fork, and the GitHub
-  links at the original `shelfgot/SefariaAddOnForDocs`. Both now point at
-  `TheMerkazDev/TorahLibraryAddOnForDocs`. Bug reports go to
-  help@the-merkaz.org, since that repository has Issues turned off.
+  (Preferences, Help → About) pointed at a development copy of the repository,
+  and the GitHub links at the original `shelfgot/SefariaAddOnForDocs`. Both now
+  point at the publishing repository. Bug reports went to an email address,
+  since that repository had Issues turned off.
 - **Text search uses Sefaria's current route**, `/api/search-wrapper/es8`,
   instead of the Elasticsearch 6 compatibility alias.
 
@@ -2048,16 +2044,16 @@ Preference schema **13** — upgrading users are migrated on first open.
 #### Removed
 
 - **The hidden AI Shiur interface.** The feature was detached earlier, but its
-  sidebar card, footer button and supporting code still shipped, hidden. It is
-  preserved on the OtterBrainDev `ai-shiur` branch.
+  sidebar card, footer button and supporting code still shipped, hidden. The
+  feature is not part of the add-on.
 
 #### Deployment
 
 - **The deploy workflow is no longer tied to one repository.** It pushes to the
   Apps Script project in the `CLASP_SCRIPT_ID` repository variable and is
-  skipped where that is unset, so it behaves correctly in both OtterBrainDev
-  and TheMerkazDev. **OtterBrainDev must set `CLASP_SCRIPT_ID` to keep
-  deploying** — it no longer comes from `.clasp.json`.
+  skipped where that is unset, so it behaves correctly in any repository that
+  holds the code. **A repository that deploys must set `CLASP_SCRIPT_ID`** — it
+  no longer comes from `.clasp.json`.
 - The deploy's `CLASP_TOKEN` may come from either clasp 2 or clasp 3's
   `clasp login` (it only accepted clasp 3's before), and
   `tools/clasp/README.md` walks through setting it up. Until it is set up, the
@@ -2115,7 +2111,7 @@ Preference schema **13** — upgrading users are migrated on first open.
 
 > **Behaviour change for existing users — migration v11.** *Insert Source from
 > Selection* replaces the selected citation with the inserted source again, as
-> it did before commit `fefe9b9` (2026-05) switched it, without a setting, to
+> it did before a change in May 2026 switched it, without a setting, to
 > keeping the selection. The new `insert_from_selection_replace` preference
 > (Preferences → Insertion → Insert from Selection) is written as `true` for every
 > upgrading user; turn it off to keep the selection and insert below it.
@@ -2266,10 +2262,9 @@ Preference schema **13** — upgrading users are migrated on first open.
 
 #### Fixed
 
-A pass over every normalization applied to raw user input, prompted by the
-sheva-apostrophe bug. It was not a one-off — the same shape appeared three more
-times, each failing silently, each looking like a gap in Sefaria's library
-rather than a bug here.
+Every normalization applied to typed references was checked after the
+sheva-apostrophe bug. Three more failed silently in the same way, each looking
+like a gap in Sefaria's library rather than a bug in the add-on.
 
 - **Hebrew abbreviations were destroyed.** `normalizeReferenceInput` stripped
   gershayim from anything between two Hebrew letters, so `רמב״ם` (Rambam)
@@ -2296,13 +2291,13 @@ rather than a bug here.
   preference-schema number, with `test/ui/version-manifest.test.js` enforcing
   it against `migrations.gs`, against the existence of every migration the
   schema claims, and against every user-facing surface that shows a version.
-  Apps Script has no version field of its own, so this is a fact the repository
-  asserts; a claim nothing checks is a claim that drifts.
+  Apps Script has no version field of its own, so the repository records it
+  here.
 - **`docs/versioning.md`** — what bumps what, and the coupling that matters: a
   new preference key needs a default, a migration, a schema bump, a manifest
   bump and a version bump, all in one commit. Includes a section for AI agents.
 - **`docs/live-test-checklist-2.0.0.md`** — the manual pass, covering what the
-  119 automated tests structurally cannot: sidebar rendering, the CSP, the
+  automated tests structurally cannot: sidebar rendering, the CSP, the
   upgrade path, and anything that needs a real `DocumentApp` or a live Sefaria
   request.
 
@@ -2452,10 +2447,9 @@ The codebase was audited for APIs removed between 1.9 and 3.x — `.andSelf`,
 widened that test rather than narrowing it, and the element it guards is a
 `<div>` with initial text, so it always has a layout box.
 
-**This one wants a real sidebar before the Marketplace push.** The audit is
-static; a 14-year version jump deserves the sidebar, preferences dialog, and
-Voices/Lexicon tabs each opened once. It is deliberately its own commit so it
-can be reverted independently of the sanitizer and CSP work.
+The audit was static: it did not open the sidebar, the Preferences dialog or
+the Voices and Lexicon tabs. The upgrade is separate from the sanitizer and CSP
+work, so it can be reverted on its own.
 
 ### Preview hardening (2026-09)
 
@@ -2480,7 +2474,8 @@ can be reverted independently of the sanitizer and CSP work.
   and a detached div still causes the browser to fetch any `<img src>` in the
   markup. It now parses into an inert `DOMParser` document.
 - **Content Security Policy** added to the shared head partial, restricting
-  `img-src` to sefaria.org, the-merkaz.org and Google's own hosts, plus
+  `img-src` to sefaria.org, Google's own hosts and the website that then
+  hosted the add-on's icon, plus
   `object-src 'none'` and `base-uri 'self'`. It deliberately does **not** set
   `default-src` or `script-src`: HtmlService injects its own bootstrap and the
   `google.script.run` bridge, and a script-src that missed one of them would
@@ -2596,22 +2591,21 @@ can be reverted independently of the sanitizer and CSP work.
   existing users (schema v6), because the previous flattening was a bug rather
   than a preference.
 - CI deploy workflow (`.github/workflows/deploy.yml`) rebuilt: the job is now
-  gated on `github.repository`, so a fork — including an upstream maintainer
-  merging from this one — never attempts to deploy into this fork's Apps
-  Script project. It also runs `npm test` and `pre_clasp_qc.sh` in a separate
+  gated on `github.repository`, so another repository holding the same code
+  never attempts to deploy into this one's Apps Script project. It also runs `npm test` and `pre_clasp_qc.sh` in a separate
   `verify` job before the deploy job runs, pins `@google/clasp` (the token
   conversion targets clasp 2.x, and "latest" silently moved to 3.x), passes
   the token via `env:`, adds a concurrency group, and fails with a clear
-  message when `CLASP_TOKEN` is unset. The stale personal branch trigger is
-  gone; `workflow_dispatch` replaces it.
+  message when `CLASP_TOKEN` is unset. A stale branch trigger is gone;
+  `workflow_dispatch` replaces it.
 - `test/tests/migrations.test.js` reads `PREFS_SCHEMA_CURRENT_` from the
   source instead of hardcoding it in five assertions.
 
-### Pre-upstream review pass (2026-08)
+### Code review pass (2026-08)
 
-A safety/sanity review ahead of proposing this fork upstream. No feature
-changes; the Sefaria API surface, OAuth scopes, and a full code review are
-summarized in `docs/pre-upstream-review.md`.
+A safety and correctness review. No feature changes; the Sefaria API surface,
+OAuth scopes, and a full code review are summarized in
+[`docs/archive/pre-upstream-review.md`](archive/pre-upstream-review.md).
 
 #### Fixed
 
@@ -2640,7 +2634,7 @@ summarized in `docs/pre-upstream-review.md`.
   sidebar but had no entry in `getDefaultPreferences()`, so it resolved to
   `undefined`. Added with an explicit `false`.
 - `test/ui/snapshots/preferences.html.snap` was stale (hand-edited rather than
-  regenerated), leaving `npm test` red on the branch. The Hebrew preview string
+  regenerated), leaving `npm test` failing. The Hebrew preview string
   in `preferences.html` was also accidentally de-normalized away from NFC;
   restored, and the snapshot regenerated.
 
@@ -2664,16 +2658,16 @@ summarized in `docs/pre-upstream-review.md`.
   `sefaria.org` or a true subdomain, over http/https only.
 - `pre_clasp_qc.sh` gained check **9b**: jQuery `$(sel).html(x)` is the same
   sink as `.innerHTML =` but check 9 never saw it. 9b applies the same
-  justification-comment standard to dynamic `.html()` writes. It reports at WARN
-  (16 pre-existing sites) so CI stays green while the count is burned down.
+  justification-comment standard to dynamic `.html()` writes. It reported at
+  WARN at first, for the 16 sites that existed then.
 
 ## Cleanup pass (2026-04)
 
-> Called "v1.0" internally at the time; never a published version. *Version
+> Called "v1.0" at the time; never a published version. *Version
 > 1.0* now means Sefaria for Google Docs 1.0, the Marketplace add-on this one
 > follows.
 
-Everything below is grouped under the one-shot cleanup that brought the rewrite branch to a shippable state. The eight stages were individually commits; see `git log --grep='^Stage '` for the commit history.
+Everything below is grouped under one cleanup, made in eight stages.
 
 ### Added (guardrails and contracts)
 
@@ -2685,7 +2679,7 @@ Everything below is grouped under the one-shot cleanup that brought the rewrite 
 - `apps-script/migrations.gs` — schema-versioned user-preference migrations (v2 restores divine-name substitution for upgraders; v3 scrubs detached-AI state).
 - `.github/workflows/test.yml` — `npm test` + `pre_clasp_qc.sh apps-script` on every push.
 - `pre_clasp_qc.sh` — now walks the nested `apps-script/` tree, is include-graph-aware for duplicate-function detection, and FAILs on `.innerHTML` writes without a justification comment.
-- `docs/ai-lesson/DESIGN.md` + `reference/ai-lesson/` — preserved design for the deferred AI lesson feature, with the Merkaz / CacheService / Sefaria-hosted routes documented.
+- Design notes and source files for an AI lesson feature, kept outside the add-on. The feature is not part of the add-on, and those files are no longer in the repository.
 
 ### Fixed (silent regressions, each with a pinning test)
 
@@ -2703,9 +2697,9 @@ Everything below is grouped under the one-shot cleanup that brought the rewrite 
 
 ### Removed
 
-- Cross-project Review Schema / ProvenanceRecord / Living Library / Commentary Builder / GOLEM pollution from README, CHANGELOG, and tests.
+- Text from unrelated projects (Review Schema / ProvenanceRecord / Living Library / Commentary Builder / GOLEM) in the README, CHANGELOG, and tests.
 - `testRef()` debug function and a commented-out `/* ---- test harness --- */` block inside `insertReference`.
-- AI lesson generator from the shipped add-on; preserved under `reference/ai-lesson/`. The `userinfo.email` OAuth scope is dropped with it.
+- AI lesson generator, from the add-on; the feature is not part of the add-on. The `userinfo.email` OAuth scope is dropped with it.
 
 ### Security
 
@@ -2716,7 +2710,7 @@ Everything below is grouped under the one-shot cleanup that brought the rewrite 
 ### Deferred
 
 - Hebrew misspelling tolerance (valid Hebrew-script refs are supported; typo correction is not implemented).
-- AI lesson generator (see `docs/ai-lesson/DESIGN.md` for the full rationale and the Sefaria-hosted route recommendation).
+- AI lesson generator: not part of the add-on.
 - Code.gs domain split (see `docs/architecture.md` for the starting-order checklist).
 
 ## Pre-cleanup — Fork enhancements
