@@ -10,21 +10,25 @@ heading until the next build consolidates it under its own `## v2.0.X` heading.
 
 ## Unreleased
 
-### Transliteration: two sh'va readings corrected
+### Transliteration: two sh'va readings
 
-These are fixes: the transliteration read two kinds of sh'va wrongly. Carl
-Sayres, who made the Hebrew Transliterator, pointed out both.
+Carl Sayres, who made the Hebrew Transliterator, pointed out both. The first
+is a fix; the second follows each style's tradition where readings differ.
 
 - **Fixed: a yod with sh'va after a kamatz is spoken.** הָיְתָה is
   *hayetah*, three syllables (ha-ye-tah); it was written *haytah*. A kamatz
   is a long vowel, so the sh'va after it opens a new syllable. After a
   patach the yod still closes the syllable: לַיְלָה is *laylah*.
-- **Fixed: the sh'va after the conjunction וּ is silent.** וּבְנֵי is
-  *uvnei* and וּבְכָל *uvkhol*, two syllables; they were *uvenei* and
-  *uvekhol*. The וּ is a short *u*, and the sh'va after it closes the
-  syllable. Before the same letter it is still spoken (וּלְלַמֵּד, *ulelamed*).
-- Both apply in every transliteration style, in Google Docs and in the Slides
-  add-on, which shares the engine. Help → Transliteration styles says so.
+- **Changed: the sh'va after the conjunction וּ follows the style's
+  tradition.** Readings differ here. Today's pronunciation closes the
+  syllable: וּבְנֵי *uvnei* and וּבְכָל *uvkhol*, two syllables. The Masoretic
+  (Tiberian) reading speaks the sh'va: *ûvənê*. Academic (full) and IPA
+  (Tiberian-ish) keep the spoken sh'va. Every other style now writes it
+  silent; they wrote *uvenei* and *uvekhol*. Before the same letter it is
+  spoken in every style (וּלְלַמֵּד, *ulelamed*).
+- Both apply in Google Docs and in the Slides add-on, which shares the
+  engine. Help → Transliteration styles explains both, and which styles follow
+  which reading.
 
 ### Search enhancements
 

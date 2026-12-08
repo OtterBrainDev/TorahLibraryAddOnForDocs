@@ -93,12 +93,16 @@ var TRANSLITERATION_SCHEME_OPTIONS = [
 //   initialAlef / initialAyin  the letter at the start of a word
 //   quietAlef    an aleph with no vowel of its own (bereshit, rosh)
 //   finalHe      the silent he at the end of a word (Torah)
+//   conjunctionShevaSpoken  the sh'va after the conjunction וּ is spoken
+//                (u-v'nei, the Masoretic reading) rather than silent (uv-nei,
+//                today's): traditions differ, so the two Tiberian-based
+//                styles speak it and the others do not
 var TRANSLITERATION_READINGS = {
   simple_english: { kamatzKatan: "o", shuruk: "u", holamMale: "o", hiriqYod: "i", tsereYod: "ei", segolYod: "e", yodGlide: "i", initialAlef: "", initialAyin: "", quietAlef: "", finalHe: "h" },
   traditional: { kamatzKatan: "o", shuruk: "u", holamMale: "o", hiriqYod: "i", tsereYod: "ei", segolYod: "e", yodGlide: "i", initialAlef: "", initialAyin: "ʿ", quietAlef: "", finalHe: "h" },
   modern_israeli: { kamatzKatan: "o", shuruk: "u", holamMale: "o", hiriqYod: "i", tsereYod: "ei", segolYod: "e", yodGlide: "i", initialAlef: "", initialAyin: "", quietAlef: "", finalHe: "h" },
   ashkenazi: { kamatzKatan: "o", shuruk: "u", holamMale: "o", hiriqYod: "i", tsereYod: "ei", segolYod: "e", yodGlide: "i", initialAlef: "", initialAyin: "", quietAlef: "", finalHe: "h" },
-  academic_full: { kamatzKatan: "o", shuruk: "û", holamMale: "ô", hiriqYod: "î", tsereYod: "ê", segolYod: "ê", yodGlide: "y", initialAlef: "ʾ", initialAyin: "ʿ", quietAlef: "ʾ", finalHe: "h" },
+  academic_full: { kamatzKatan: "o", shuruk: "û", holamMale: "ô", hiriqYod: "î", tsereYod: "ê", segolYod: "ê", yodGlide: "y", initialAlef: "ʾ", initialAyin: "ʿ", quietAlef: "ʾ", finalHe: "h", conjunctionShevaSpoken: true },
   // ALA-LC also hyphenates the article, the conjunction and the prepositions
   // that take the article (ha-, ṿe-, u-, ba-, mi-, she-), and puts a prime
   // between two letters that would otherwise read as one sound (hisʹhid).
@@ -106,7 +110,7 @@ var TRANSLITERATION_READINGS = {
   // BGN/PCGN: a dagesh chazak is always doubled (but not sh, ts or kh).
   bgn_pcgn: { kamatzKatan: "o", shuruk: "u", holamMale: "o", hiriqYod: "i", tsereYod: "e", segolYod: "e", yodGlide: "y", initialAlef: "", initialAyin: "\u2018", quietAlef: "", finalHe: "", alwaysDoubleDagesh: true },
   ipa_modern: { kamatzKatan: "o", shuruk: "u", holamMale: "o", hiriqYod: "i", tsereYod: "ej", segolYod: "e", yodGlide: "j", initialAlef: "ʔ", initialAyin: "ʔ", quietAlef: "", finalHe: "" },
-  ipa_tiberian: { kamatzKatan: "ɔ", shuruk: "uː", holamMale: "oː", hiriqYod: "iː", tsereYod: "eː", segolYod: "ɛː", yodGlide: "j", initialAlef: "ʔ", initialAyin: "ʕ", quietAlef: "", finalHe: "" }
+  ipa_tiberian: { kamatzKatan: "ɔ", shuruk: "uː", holamMale: "oː", hiriqYod: "iː", tsereYod: "eː", segolYod: "ɛː", yodGlide: "j", initialAlef: "ʔ", initialAyin: "ʕ", quietAlef: "", finalHe: "", conjunctionShevaSpoken: true }
 };
 
 var HEBREW_LETTER_RE = /[א-תךםןףץ]/;
@@ -417,7 +421,7 @@ function markDagesh_(clusters) {
 }
 
 /** Spoken or silent, for each sh'va (see above). */
-function markShevas_(clusters) {
+function markShevas_(clusters, reading) {
   var last = clusters.length - 1;
   clusters.forEach(function (c, i) {
     if (!c.hasSheva || c.vowel) return;
@@ -430,9 +434,10 @@ function markShevas_(clusters) {
     // The last letter but a silent aleph: chet.
     if (i + 1 === last && next.role === "quiet") { c.sheva = "silent"; return; }
     if (plainLetter_(next.base) === plainLetter_(c.base)) { c.sheva = "vocal"; return; }
-    // The conjunction וּ is a short u: the sh'va after it closes the syllable
-    // (uv-nei, uv-khol).
-    if (i === 1 && prev.role === "shuruk") { c.sheva = "silent"; return; }
+    // After the conjunction וּ readings differ: today's pronunciation closes
+    // the syllable (uv-nei, uv-khol); the Masoretic one speaks the sh'va
+    // (u-v'nei), as a sh'va after a long vowel (reading.conjunctionShevaSpoken).
+    if (i === 1 && prev.role === "shuruk" && !(reading && reading.conjunctionShevaSpoken)) { c.sheva = "silent"; return; }
     // A yod after patach closes a diphthong (lay-lah, chay-to), but the yod of
     // vayyiqtol keeps the sh'va of its lost dagesh (vayehi, vayevarekh). After
     // a kamatz, a long vowel, the yod's sh'va is spoken (ha-ye-tah).
@@ -525,7 +530,7 @@ function readWord_(clusters, scheme, reading, options, overrides, nameStarts) {
   markVowelLetters_(clusters);
   markKamatz_(clusters, options.explicitKamatz);
   markDagesh_(clusters);
-  markShevas_(clusters);
+  markShevas_(clusters, reading);
   var hyphens = reading.prefixHyphen ? prefixHyphens_(clusters) : {};
   var doubling = reading.alwaysDoubleDagesh || options.dageshMode !== "none";
   var out = "";
