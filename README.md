@@ -648,7 +648,7 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - [`docs/walkthroughs/`](./docs/walkthroughs/README.md) - The end-user guide ([`google-docs-walkthrough.md`](./docs/walkthroughs/google-docs-walkthrough.md)) and five scripts for live demos.
 - [`docs/live-test-checklist-2.0.0.md`](./docs/live-test-checklist-2.0.0.md) - The manual pre-release pass in a real Google Doc.
 - [`docs/PRIVACY.md`](./docs/PRIVACY.md) - Privacy policy. The add-on links to Sefaria's terms of service.
-- [`docs/for-sefaria/`](./docs/for-sefaria/README.md) - For Sefaria: the review notes and what is left to publish it under Sefaria's name, the Marketplace console package and release procedure, the draft upgrade notice, the pre-upstream review and the store assets.
+- [`docs/for-sefaria/`](./docs/for-sefaria/README.md) - For Sefaria: the review notes and what is left to publish it under Sefaria's name, the Marketplace console package and release procedure, the draft upgrade notice and the store assets.
 - [`docs/sefaria-api-migration.md`](./docs/sefaria-api-migration.md) - The Sefaria Texts v3 migration handoff.
 - [`docs/architecture.md`](./docs/architecture.md), [`docs/regression-log.md`](./docs/regression-log.md), [`docs/versioning.md`](./docs/versioning.md) - For contributors.
 - [`docs/slides-user-guide.md`](./docs/slides-user-guide.md) - Using the Slides add-on: the end-user guide behind its Help.

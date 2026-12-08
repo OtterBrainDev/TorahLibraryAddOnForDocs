@@ -30,7 +30,7 @@ the developer portal from a machine that can reach it.
 
 > **Update (2026-09):** both blockers below are resolved in code. What remains
 > is console work that cannot live in the repository —
-> see [`docs/for-sefaria/marketplace-listing.md`](marketplace-listing.md).
+> see [`docs/for-sefaria/marketplace-listing.md`](../for-sefaria/marketplace-listing.md).
 >
 > - **0.1 deploy workflow** — **resolved.** Both jobs are gated on the
 >   repository variable `CLASP_SCRIPT_ID` (first on `github.repository`; changed

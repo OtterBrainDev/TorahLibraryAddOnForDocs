@@ -1,5 +1,5 @@
 // Pins three fixes in apps-script/server/text-processing.gs, all reported in
-// the 2026-08 pre-upstream review (docs/for-sefaria/pre-upstream-review.md §3.8):
+// the 2026-08 pre-upstream review (docs/archive/pre-upstream-review.md §3.8):
 //
 //   1. The יה replacement matched inside words: יהודה became קהודה. It now
 //      matches יה only as a whole word.

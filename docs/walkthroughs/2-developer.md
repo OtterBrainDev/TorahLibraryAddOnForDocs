@@ -593,7 +593,7 @@ and the offset mapping) and `linker-classify.test.js`.
 
 | Feature | Endpoint | Note |
 | --- | --- | --- |
-| Voices search | `POST /api/search/sheet/_search` | Raw Elasticsearch DSL through an nginx allowlist. **Not a documented API**, and the most fragile dependency (`pre-upstream-review.md` §1.4). A good question to raise with Sefaria. Each sheet is filed client-side under the first of its topics that fits a category (`voices-topics.test.js`). |
+| Voices search | `POST /api/search/sheet/_search` | Raw Elasticsearch DSL through an nginx allowlist. **Not a documented API**, and the most fragile dependency (`docs/archive/pre-upstream-review.md` §1.4). A good question to raise with Sefaria. Each sheet is filed client-side under the first of its topics that fits a category (`voices-topics.test.js`). |
 | Sheet contents | `GET /api/sheets/{id}` | Sheets are user-generated. Every URL written into the Doc goes through `safeLinkUrl_` (http, https and mailto only). |
 | Lexicon | `GET /api/words/{word}`, plus the search wrapper filtered to `Reference/Dictionary` for English reverse lookup | `server/lexicon.gs` groups Sefaria's flat entry list into words by headword spelling and reads each dictionary's gloss its own way (`lexicon-words.test.js`, fixtures from Sefaria's real answers). |
 
