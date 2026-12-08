@@ -209,7 +209,8 @@ else in the add-on changes.
   `docs/for-sefaria/`; the developer walkthrough's account of `onOpen`'s
   fallbacks (`installStarterMenu_`, and the shared-document check); the AI
   design note's pointer to the session-state helpers; four test files missing
-  from `CLAUDE.md` / `AGENTS.md`.
+  from `CLAUDE.md` / `AGENTS.md`; the regression log's install-seeding row,
+  which named a function that no longer exists and said no test held it.
 
 ### A Slides add-on is started (not released, not yet run in Google Slides)
 
