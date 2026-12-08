@@ -139,7 +139,7 @@ WHAT YOU CAN DO
 • Control how Hebrew appears: show or hide niqqud and ta'amim, and choose how divine names are written in Hebrew and English.
 • Keep the source's own emphasis — for example, the Steinsaltz Talmud's bolding of the Talmud's words — and set fonts, sizes, colours, and highlights for every part of an inserted source.
 • Keep, combine or omit inline explanation in the William Davidson English Talmud and Mishnah, the Kehot Chumash, Silverstein's Rashi Chumash, Rashi Ketuvim and Mishnah with Bartenura, and other editions with a known convention. Other editions keep their words and source emphasis.
-• Choose separately whether marked source footnotes are omitted, included inline or collected in a Notes text section below the passage.
+• Choose separately whether marked source footnotes are collected in a Notes text section below the passage (the default), included inline or omitted.
 • Keep Display, Arrangement, Line by line and Transliteration close at hand, with other insertion settings in three folding groups.
 • Add a citation and a link back to Sefaria with each source.
 • Search Sefaria source sheets in Voices.

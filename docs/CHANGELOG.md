@@ -58,6 +58,19 @@ search, not repairs.
 
 ### Fixes
 
+- **Gematriya Count said *Entire document*** with nothing selected, though it
+  counts only the body of the tab you have open (not headers, footers,
+  footnotes or other tabs). Its dialog now says *This tab's body*, and *No
+  Hebrew letters found in the body of this tab.* when there are none. What it
+  counts is unchanged.
+- **Link Texts said it would scan "the whole document"** when you clear the
+  selection, and "No text in this document looks like a Sefaria reference"
+  with none. It scans the selection, or without one the body of the tab you
+  have open. Its messages, Preferences → Linking's note on *Whole document*,
+  Help and the release notes now say so; with no selection the message adds
+  that other tabs, headers, footers and footnotes are not scanned. What it
+  scans is unchanged. Stress-test rows 7.17h–7.17k and live-test checklist
+  items J21–J24 check each message, pending a live run.
 - **One verse could fill the result list.** The first 24 hits were cut to ten
   before they were merged by passage, so "let there be light" listed a single
   row, Genesis 1:3.
@@ -192,6 +205,39 @@ else in the add-on changes.
   smaller (or larger) than the English*, and About → New in 2.0 lists it.
 - **Schema number.** The live test checklist and the review notes named
   preference schema 34 as current; it is 35.
+- **Notes default in the release notes.** The release notes (*What's new*),
+  *What works differently from Sefaria for Google Docs*, still said Notes
+  starts on Omit, as did the draft upgrade notice and a comment beside the
+  default in `preferences.gs`. They now say Separate, the default since
+  2026-11-25, and describe Separate, Inline and Omit. Nothing else changes.
+- **Documents caught up with the 2026-12-06 sidebar work.** The README and
+  the Google Docs walkthrough say which controls the sidebar hides when the
+  previewed text can't use them, what happens with Both and a passage missing
+  a language, that results can't be picked under the *Searching Sefaria…*
+  card, that the Voices transliteration hides with Citation and that Link
+  Texts' Customize this insertion shows while a row is ticked for Insert. The
+  README, the store listing copy and this release's highlights list the
+  Commentary editions Help lists, and name Separate as the Notes default.
+- **Smaller corrections.** Paths to the documents moved into
+  `docs/for-sefaria/`; the developer walkthrough's account of `onOpen`'s
+  fallbacks (`installStarterMenu_`, and the shared-document check); the AI
+  design note's pointer to the session-state helpers; four test files missing
+  from `CLAUDE.md` / `AGENTS.md`; the regression log's install-seeding row,
+  which named a function that no longer exists and said no test held it.
+- **Walkthroughs reconciled with the code (2026-12-08).** The developer
+  walkthrough no longer says the Session Library list never reaches the
+  server: while its window is open the list passes through Apps Script and a
+  one-hour user-cache entry, as `PRIVACY.md` §3 says. Link Texts and Gematriya
+  Count are described as working on the selection or the open tab's body
+  (Help said "whole document" for Gematriya; for its dialog's label see
+  *Fixes*), and Unlink Sources as the one command that reaches every tab. The walkthroughs tell apart an unavailable edition that blocks
+  Add Source, a passage with gaps, and a translation skipped or omitted from a
+  multi-translation insert; describe a translation's right-to-left or
+  left-to-right direction; list all nine transliteration styles with
+  Transliteration Mapping, Double dagesh chazak and Write the Name as; and say
+  how a script-enabled preview copy, a test deployment and the coming
+  Marketplace release differ. New stress-test rows cover these, all pending a
+  live run. `test/ui/walkthrough-claims.test.js` holds the corrected facts.
 
 ### A Slides add-on is started (not released, not yet run in Google Slides)
 
@@ -320,7 +366,7 @@ its permissions are as they were.
   A stale mode or active-profile identity is rejected before writes. The 🖉
   rename action is above the profile list, with a tooltip and accessible label.
 
-- **Selection-aware actions.** Insert Source from Selection opens citation review even when Link Texts is set to quiet, including multiple selected citations. Unresolved selections can be searched in the Texts sidebar. Link Texts and Gematriya Count use highlighted text when present; clear it for the whole document body. Selected link placements are checked against the original document and text rather than guessed after edits.
+- **Selection-aware actions.** Insert Source from Selection opens citation review even when Link Texts is set to quiet, including multiple selected citations. Unresolved selections can be searched in the Texts sidebar. Link Texts and Gematriya Count use highlighted text when present; clear it for the body of the tab you have open. Selected link placements are checked against the original document and text rather than guessed after edits.
 - **Familiar setup and Help.** The 1.0 compatibility preset applies familiar active preferences in one step, turns Voices and Lexicon off and uses Add Sources with Sefaria. Other setup paths offer both optional tools. Help is a submenu with How to..., Support, About and Re-run Setup Wizard. Re-run can keep or reset active settings without deleting named profile snapshots.
 
 These changes are part of the pending 2.0.0 candidate, not a published
@@ -472,8 +518,9 @@ below marked *Migration* say what each schema step changes.
 - **Formatting.** Vowels Off / Tanakh / On; Cantillation Off / Tanakh / Torah;
   Punctuation for each language; transliteration in several styles (*HaShem*,
   capitalized names); Commentary Default / Combine / Drop for the Davidson
-  English Babylonian Talmud and Silverstein's Rashi Chumash and Ketuvim;
-  Notes Omit / Inline / Separate for marked footnotes; fonts that match the document; colour and
+  English Talmud and Mishnah, the Kehot Chumash, Silverstein's Rashi Chumash,
+  Ketuvim and Mishnah with Bartenura, and the other editions Help lists;
+  Notes Separate (the default) / Inline / Omit for marked footnotes; fonts that match the document; colour and
   highlight; separate source and translation titles; a citation style;
   formatting by translation language; cantillation marks a font lacks are
   borrowed from Noto Hebrew instead of showing as boxes.

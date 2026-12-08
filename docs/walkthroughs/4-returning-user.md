@@ -14,16 +14,18 @@ listed at the end, so you can say what changed before anyone runs into it.
 
 Version 2.0 is the same add-on, updated in place (it grew from Shlomi
 Helfgot's original code; see `LICENSE.md`). There is nothing to carry over:
-version 1.0 keeps no settings. Until 2.0 is released, a tester who has 1.0
-installed sees two **Sefaria for Google Docs** submenus under **Extensions**:
-the published 1.0 and the test deployment of 2.0.
+version 1.0 keeps no settings. Until 2.0 is released on the Marketplace, a
+tester who has 1.0 installed sees two **Sefaria for Google Docs** submenus
+under **Extensions**: the published 1.0, and 2.0 from a developer's test
+deployment or from a copy of the script-enabled preview document (which asks
+for authorization the first time you use its menu).
 
 ---
 
 ## 1. Where everything went (3 min)
 
-Open **Extensions → Sefaria for Google Docs**. In a test deployment, open the
-2.0 submenu next to the published 1.0 one.
+Open **Extensions → Sefaria for Google Docs**. Before release, open the 2.0
+submenu next to the published 1.0 one.
 
 | Version 1.0 | Version 2.0 |
 | --- | --- |
@@ -78,8 +80,9 @@ then choose to keep current preferences or reset active defaults.
   outline; **Commentary** for the Davidson English Talmud, Silverstein's
   Rashi Chumash and the other editions Help lists (keep, combine or drop
   their explanation).
-  Other editions keep their words. **Notes** separately omits marked source
-  footnotes, puts them inline, or collects them under the passage.
+  Other editions keep their words. **Notes** separately collects marked
+  source footnotes under the passage (Separate, the default), puts them
+  inline, or omits them.
 - **Link Texts with Sefaria** shows what it linked, asks when a citation
   could mean more than one text, and tells you what it couldn't link. Tick
   **Insert** on a row to put the source's text in as well; **📰 Customize this
@@ -124,9 +127,12 @@ likely to report as bugs if nobody warns them.
 2. **Link Texts tells you what it did.** It links the citations it is sure
    of, then shows a summary, asks when a citation could mean more than one
    text, and lists what it couldn't link. By default it sends Sefaria only the
-   passages that look like citations. **Preferences → Linking** can review
-   every match before linking, just link and report a count, or send the
-   whole document.
+   passages that look like citations. It scans the text you select, or with
+   nothing selected the body of the tab you have open, as Transform Divine
+   Names does; **Unlink Sources** is the one command that covers every tab,
+   header, footer and footnote. **Preferences → Linking** can review every
+   match before linking, just link and report a count, or send all of the
+   scanned text rather than the likely citations.
 3. **A credit line under each source.** Each insert ends with a small block
    naming the translation and Hebrew edition and their licenses, which many
    Sefaria texts require. Turn **Citation** off in **📰 Insertion Options** or
@@ -152,6 +158,8 @@ likely to report as bugs if nobody warns them.
    different edition in **Versions** if you need one that covers more of the
    passage. An unavailable edition needed for your Display shows a notice
    and keeps Add Source disabled until you choose an available edition.
+   With **Both**, a passage Sefaria has in one language only goes in in that
+   language, and the sidebar says so.
 9. **Commentary and Notes are separate.** Start with **Commentary: Default**
    and **Notes: Separate** when no choice was saved. Default keeps explanation
    and its markings. Separate keeps marked footnotes below the passage. A bold quotation in a JPS footnote is controlled by Notes, not
@@ -162,7 +170,9 @@ For the simplest workflow, leave Insertion Options closed after choosing
 Display and Arrangement. **Simple** shortens the menu and search tools; it
 does not reduce the options inside this panel. Its primary controls stay
 visible when applicable; **Text and notes**, **References and numbering**, and
-**Fonts and appearance** start folded and summarize current settings.
+**Fonts and appearance** start folded and summarize current settings. A
+control the text on screen can't use (Vowels for a text without them,
+Commentary for most editions) is hidden until it can, with your choice kept.
 In Everything, **Preferences → Sidebar** can hide controls you never use,
 then you can return to Simple. Hiding a control preserves its current value,
 including an existing session override; use **Revert** first if you want saved

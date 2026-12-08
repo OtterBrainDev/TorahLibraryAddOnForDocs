@@ -16,7 +16,25 @@ A Google Docs add-on that brings Sefaria-powered source finding, previewing, ins
 
 ## Try it before it is published
 
-This build is not on the Marketplace. To run it, push it to an Apps Script
+This build is not on the Marketplace yet. There are three ways to meet it,
+and they install different things:
+
+- **A script-enabled preview document**, for readers and reviewers: a Google
+  Doc that carries a bound copy of the add-on's script. Make a copy (File →
+  Make a copy) and use **Extensions → Sefaria for Google Docs** in the copy.
+  Google asks for authorization the first time, and may warn that the app is
+  unverified; some organizations' accounts don't allow unpublished scripts.
+  `onInstall` never runs in a bound copy, so preferences are seeded and the
+  setup shown when the sidebar first opens. Settings belong to your Google
+  account, not to the copied document.
+- **A test deployment**, for developers and testers: the steps below. It runs
+  only for editors of your own Apps Script project, and is what the
+  [live test checklist](./docs/live-test-checklist-2.0.0.md) is run against.
+- **The Marketplace release**, once Sefaria approves and publishes it: an
+  in-place update of the existing listing, installed like any add-on (see
+  [`docs/for-sefaria/`](./docs/for-sefaria/README.md)).
+
+To run a test deployment, push the code to an Apps Script
 project of your own and open it as a test deployment. It takes about ten
 minutes and needs a Google account and the tools in
 [Development tools](#development-tools) (Node.js 22 with npm and npx, Python
@@ -330,7 +348,10 @@ Every passage found is listed and a line under the list says how many. When
 Sefaria has more, **Show more results** fetches the next page. With a
 translation language selected in **A א**, results stay listed while their
 translations are checked and are removed only when Sefaria answers that the
-passage has none in that language.
+passage has none in that language. Until a search has finished (its
+translation check and **Show more results** included), a *Searching Sefaria…*
+card covers the result lists and their rows can't be picked; the search box
+stays usable, so typing starts a new search.
 
 A traditional citation of the Mishneh Torah (`Hil. Shabbat 1:1`) is looked up
 under the title Sefaria files the section by (`Mishneh Torah, Sabbath 1:1`).
@@ -386,6 +407,14 @@ Preferences and Link Texts retain their detailed **Layout**, **Source** and
 **Translation** sections using the same controls. Simple and Everything keep
 the sidebar grouping. Controls hidden in **Preferences → Sidebar** remain
 hidden; their current values, including session overrides, continue to apply.
+In the sidebar, a control the previewed text can't use is hidden too, its
+choice kept for the next text: Commentary for an edition with no recognized
+convention, Notes for text with no marked footnotes, Vowels or Cantillation
+for Hebrew without those marks, Line numbers and Line by line for a single
+segment. With Both displayed and a passage that has no translation (or no
+Hebrew), the missing language's controls are hidden and a note under Display
+says only the available language will be inserted. Preferences and Link Texts
+always show every control.
 **Revert** restores saved defaults, and **Save as defaults** keeps the current
 session choices for future sessions.
 
@@ -404,7 +433,14 @@ insertion is enabled.
 Passage content uses Sefaria Texts v3. The chosen edition supplies its own
 text: missing verses are not filled from a different edition under the same
 credit. A missing or mismatched edition needed for the chosen Display
-requires another choice.
+requires another choice, and Add Source stays disabled until then. With
+Both, a passage Sefaria has in one language only goes in in that language.
+When several translations are inserted, one with no text for the passage is
+skipped, named in a notice and marked unavailable; one emptied by the
+Commentary or Notes choices is omitted with its own notice and stays
+selectable. A translation runs in the direction Sefaria gives its edition
+(Yiddish or Persian right to left, a Latin-script Ladino edition left to
+right), in the preview and in every layout; its title stays left to right.
 The edition list reflects Sefaria's catalog for the requested passage and
 may differ between passages. A book name opens a bounded first section;
 the preview title says which passage will be inserted.
@@ -423,11 +459,11 @@ The add-on supports:
 
 - **Insert Sefaria link** for inserted content,
 - **Open on Sefaria** for the currently selected result,
-- **Link Texts with Sefaria** as a document-level action for turning recognizable references in the current Doc into Sefaria hyperlinks.
+- **Link Texts with Sefaria** for turning recognizable references in the selection, or the body of the tab you have open, into Sefaria hyperlinks.
 
 ### Selection actions and setup
 
-Insert Source from Selection reviews the highlighted citations independently of quiet linking preferences. Link Texts and Gematriya Count limit their work to highlighted text; clear the selection for document-body scope. The one-step 1.0 preset uses the familiar bilingual layout, quiet linking and Add Sources with Sefaria (Voices and Lexicon off). Other setup paths expose both optional search tools. Help → Re-run Setup Wizard offers keeping or resetting active preferences; named profile snapshots remain.
+Insert Source from Selection reviews the highlighted citations independently of quiet linking preferences. Link Texts and Gematriya Count limit their work to highlighted text; clear the selection to use the body of the tab you have open (Unlink Sources alone covers every tab, header, footer and footnote). The one-step 1.0 preset uses the familiar bilingual layout, quiet linking and Add Sources with Sefaria (Voices and Lexicon off). Other setup paths expose both optional search tools. Help → Re-run Setup Wizard offers keeping or resetting active preferences; named profile snapshots remain.
 
 ### Simple or Everything
 
@@ -485,7 +521,7 @@ substantially expands it, including:
 - **Your choices, remembered:** use saved defaults and profiles, or change insertion settings for the current sidebar session. Revert and Save as defaults wait for pending saves.
 - **Choose exact editions:** selected editions survive formatting changes. With Translation only or bilingual Stacked output, Ctrl/Cmd-click to pick individual translations or Shift-click for a range; insertion follows selection order. The preview lists multiple selections by name.
 - **Flexible source sheets:** insert original text, translation or both, side by side or stacked, with aligned verses, line numbers, transliteration and separate title links. Missing text keeps its place in aligned rows.
-- **Commentary and Notes:** Default, Combine and Drop recognize verified conventions in Davidson's English Talmud and Silverstein's Rashi Chumash and Rashi Ketuvim; unknown conventions preserve the words. Independently choose Separate (default), Inline or Omit for marked notes. Separate creates a Notes text section, not native Docs footnotes.
+- **Commentary and Notes:** Default, Combine and Drop recognize verified conventions in the William Davidson English Talmud and Mishnah, the Kehot Chumash, Silverstein's Rashi Chumash, Rashi Ketuvim and Mishnah with Bartenura, and the other editions Help lists; unknown conventions preserve the words. Independently choose Separate (default), Inline or Omit for marked notes. Separate creates a Notes text section, not native Docs footnotes.
 - **Faithful retrieval and credits:** current Sefaria Texts v3 preserves the selected edition's identity and credits; partial editions retain their gaps instead of borrowing text from another edition. A requested language with no text cannot create an empty inserted block.
 - **Appearance and Hebrew text:** choose vowels, cantillation, punctuation, divine-name mappings, transliteration styles, typography and citation styling.
 - **Document tools:** link existing citations, insert from a selected citation, revisit sources in the Session Library, transform divine names, unlink sources and count gematriya.

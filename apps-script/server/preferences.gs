@@ -183,8 +183,9 @@ function getDefaultPreferences() {
     // Verified profiles live in source-text.gs. Unknown editions keep all
     // words and formatting. Values retain their schema-v14 names.
     source_emphasis_mode: "keep",
-    // Marked Sefaria footnotes: omit preserves the previous inserted output.
-    // Preview and insertion now share this policy. Inline / Separate are new.
+    // Marked Sefaria footnotes: Separate (the default since 2026-11-25) keeps
+    // markers and adds a labelled Notes section; Inline / Omit are the
+    // alternatives. Preview and insertion share this policy.
     source_notes_mode: "separate",
     // Workflow defaults previously existed only in the controls' fallbacks.
     // Keep them here too so Reset, settings files and profiles agree.
