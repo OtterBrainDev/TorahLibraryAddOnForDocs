@@ -275,6 +275,12 @@ points to.
 
 So a release is:
 
+0. **Only if the release changes the OAuth scopes** (2.0.0 does, for an
+   upgrade of 1.0: it adds `script.storage` and drops the two `userinfo`
+   scopes; [`for-sefaria-review.md`](for-sefaria-review.md) §1): first make
+   the OAuth consent screen's scopes (§1) and the Marketplace SDK's scope list
+   (§2) match `appsscript.json`, and answer Google's verification if it asks
+   for it. A release that keeps the same scopes skips this step.
 1. Push to HEAD (the deploy workflow does this on `master`, after tests and QC).
 2. Install HEAD as a test deployment in a test document and run the live test
    checklist, including a fresh install and an upgrade.
