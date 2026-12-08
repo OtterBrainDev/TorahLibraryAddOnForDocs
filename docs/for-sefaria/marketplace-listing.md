@@ -207,12 +207,22 @@ side by side"*).
 - [ ] Every `UrlFetchApp` call still targets `sefaria.org`:
 
       ```bash
-      grep -rn "UrlFetchApp.fetch" apps-script/          # 10 call sites
-      grep -rn "url = 'https\|url = \`https" apps-script/  # every base URL
+      grep -rhoE "https?://[A-Za-z0-9.-]+" apps-script --include=*.gs | sort | uniq -c
       ```
 
-      Four pass a literal URL; the other six pass a variable assigned a line or
-      two above, so a single grep for the host **under-reports**. Check both.
+      ```bash
+      grep -rn "UrlFetchApp" apps-script/ --include=*.gs
+      ```
+
+      The first lists every host the server code names: `www.sefaria.org`,
+      plus `creativecommons.org`, `en.wikipedia.org` and `github.com`, which
+      are only license links written into a credit line and a comment, never
+      fetched. The second lists the calls (thirteen `fetch`, two `fetchAll`,
+      2026-12-08): some pass a URL in place, the rest a variable or a helper
+      such as `sefariaRefUrl_`, so follow each one back to a
+      `https://www.sefaria.org/` string. A new host in the first list, or a
+      call whose URL does not lead back to one, needs `PRIVACY.md` and the
+      `script.external_request` justification in §1 brought up to date.
 - [ ] `apps-script/appsscript.json` lists exactly the four scopes in §1
 - [ ] Every external host the add-on's pages load is listed in `PRIVACY.md`
       §2.2 — `grep -rhoE "(src|href)=[\"']https?://[^\"' ]+" apps-script --include=*.html`
@@ -230,9 +240,12 @@ side by side"*).
 ### Live
 
 - [ ] `docs/live-test-checklist-2.0.0.md` passed against a test deployment,
-      with all three accounts: a fresh install (the menu must appear without
-      reloading), a user of Sefaria for Google Docs, and an upgrade from a
+      with accounts A–C: a fresh install (the menu must appear without
+      reloading), a user of Sefaria for Google Docs 1.0, and an upgrade from a
       development build
+- [ ] For the release that replaces 1.0 on the existing listing: the
+      checklist's section U (account D), the in-place upgrade from a copy of
+      the 1.0 project, including the request for the new permission
 - [ ] Privacy policy and terms reachable at the console URLs, and current
 - [ ] The in-app privacy link (Preferences, Help → About) opens the same policy
 
@@ -275,9 +288,16 @@ points to.
 
 So a release is:
 
+0. **Only if the release changes the OAuth scopes** (2.0.0 does, for an
+   upgrade of 1.0: it adds `script.storage` and drops the two `userinfo`
+   scopes; [`for-sefaria-review.md`](for-sefaria-review.md) §1): first make
+   the OAuth consent screen's scopes (§1) and the Marketplace SDK's scope list
+   (§2) match `appsscript.json`, and answer Google's verification if it asks
+   for it. A release that keeps the same scopes skips this step.
 1. Push to HEAD (the deploy workflow does this on `master`, after tests and QC).
 2. Install HEAD as a test deployment in a test document and run the live test
-   checklist, including a fresh install and an upgrade.
+   checklist, including a fresh install and an upgrade, and, when the release
+   replaces 1.0, its section U.
 3. Freeze HEAD as a version, described with the add-on version so the two can
    be matched later:
 
@@ -299,8 +319,12 @@ What users experience:
   preference migrations (`apps-script/migrations.gs`) before building the menu.
 - **New scopes mean re-consent.** If a release adds an OAuth scope, users are
   asked to authorize again and the add-on does not run until they do — which
-  is why hard rule #6 in `CLAUDE.md` exists.
+  is why hard rule #6 in `CLAUDE.md` exists. Until then, `onOpen` still shows
+  a starter menu, and choosing an item brings up Google's request (read from
+  `apps-script/triggers.gs`; the live checklist's section U confirms it).
 - **Rollback** is step 4 pointed at the previous version number; it takes
   effect the same way.
+- **Check it reached users.** For the release that replaces 1.0, run the
+  *After release* checks at the end of the live checklist's section U.
 
 Record the version number next to the release in `docs/CHANGELOG.md`.
