@@ -1,5 +1,5 @@
 /*
-Copyright 2026 Austin Swafford
+Copyright 2026 Zev Swafford
 Licensed under the MIT License. See repository LICENSE.md.
 */
 

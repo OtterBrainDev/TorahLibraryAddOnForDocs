@@ -1,6 +1,6 @@
 /*
 Copyright 2014-2024 Shlomi Helfgot
-Modifications copyright 2026 Austin Swafford
+Modifications copyright 2026 Zev Swafford
 Licensed under the MIT License. See repository LICENSE.md.
 */
 
