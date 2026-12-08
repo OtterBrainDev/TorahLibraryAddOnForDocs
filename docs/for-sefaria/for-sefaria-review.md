@@ -311,7 +311,8 @@ and what it is used for.
 
 ### Before release: checks still open
 
-The deploy workflow pins clasp 3.4.1 (and its `gaxios` dependency), gives its
+The deploy workflow pins clasp 3.4.1 (and its `gaxios` and `cross-spawn`
+dependencies), gives its
 token read access only, does not keep checkout credentials, and deploys only
 from `master`. The deploy credential is available only in the push step and
 its temporary file is removed when the step ends. See [Security](../../SECURITY.md)
@@ -320,7 +321,7 @@ for private reporting.
 | Area | Checked | Still to check |
 | --- | --- | --- |
 | Regression testing | `npm test` and `pre_clasp_qc.sh` pass; the tests cover original and translated text, exact editions, settings migrations and sidebar behavior. | Record results on the exact Apps Script test deployment: fresh install, the in-place upgrade from 1.0 (live checklist section U), existing preferences, insertion, linking, and real keyboard and screen-reader use. |
-| Dependencies | `npm audit` finds nothing in the test dependencies. In the deploy tooling (`tools/clasp`, never shipped to users), it reports, through clasp: Zod, [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), used only by clasp's optional MCP server, which the deploy does not run; and cross-spawn, three advisories that affect Windows only, while the deploy runs on Linux (checked 2026-12-08). | Recheck before release and update when clasp takes fixed versions. Check branch rules, deployment approvals and vulnerability reporting in the publishing repository. |
+| Dependencies | `npm audit` finds nothing in the test dependencies. In the deploy tooling (`tools/clasp`, never shipped to users), it reports one advisory, through clasp: Zod, [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), a memory-exhaustion issue in a library only clasp's optional MCP server uses, which the deploy does not run. `cross-spawn`, which only that server uses too, is pinned to 7.1.2, past three Windows-only advisories (checked 2026-12-08). | Recheck before release; drop the pins and take Zod 4.6.6 or later when clasp updates them. Check branch rules, deployment approvals and vulnerability reporting in the publishing repository. |
 | Attribution and rights | [MIT notice](../../LICENSE.md), [STEPBible credit and CC BY 4.0](../../tools/proper-names/README.md), and [edition-level text and license handling](../sefaria-api-migration.md). | Confirm Sefaria's name, logo and hosted assets (the manifest logo is not yet on a Sefaria URL; section 3), the linked privacy policy and terms, and the edition reuse policy. |
 | Release traceability | Code, version manifest, live checklist and a separate numbered Marketplace version. | Record the commit, CI run, Apps Script project and test deployment, accounts tested, release version, reviewer, and the previous version for rollback. |
 

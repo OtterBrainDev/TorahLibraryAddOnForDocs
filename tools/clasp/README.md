@@ -97,5 +97,8 @@ Commit `package.json` and `package-lock.json` together. The deploy workflow
 runs `clasp --auth <file> push -f` using a temporary file with restricted
 permissions. Smoke-test the exact command and file list and run
 `npm audit --prefix tools/clasp` before changing the pin. Review the
-`gaxios` override at upgrades. It selects the patched 7.x release already
-used by the authentication library.
+overrides at upgrades. `gaxios` selects the patched 7.x release already used
+by the authentication library. `cross-spawn` 7.1.2 is past three Windows-only
+advisories in the 7.0.x that clasp's optional MCP server (never run by the
+deploy) would otherwise install. Drop either override once clasp's own
+dependencies are at or past it.
