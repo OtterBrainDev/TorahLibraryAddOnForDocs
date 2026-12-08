@@ -118,16 +118,21 @@ Google's full review.
 
 3. **Decide what an upgraded user sees first** (section 2).
 
-4. **Rehearse it.** Section U of the
+4. **Add Sefaria as a maintainer.** Help → About → Credits reads
+   "Originally created by Shlomi Helfgot; this edition is maintained by Zev
+   Swafford" (`apps-script/help-modal.html`). Add Sefaria there, in whatever
+   form section 2's decision 9 (who maintains it) settles on.
+
+5. **Rehearse it.** Section U of the
    [live test checklist](../live-test-checklist-2.0.0.md) upgrades a copy of
    the 1.0 project in place and checks what an existing user sees. It needs
    access to the 1.0 project, so only Sefaria can run it, and it has not been
    run yet. Its last part is run on the real listing right after release.
 
-5. **Tell users beforehand.** [`upgrade-notice-2.0.0.md`](upgrade-notice-2.0.0.md)
+6. **Tell users beforehand.** [`upgrade-notice-2.0.0.md`](upgrade-notice-2.0.0.md)
    is a draft.
 
-6. **Release** as [`marketplace-listing.md`](marketplace-listing.md) §6 sets
+7. **Release** as [`marketplace-listing.md`](marketplace-listing.md) §6 sets
    out, with the checklist in section 4 below.
 
 ### What an upgraded 1.0 user sees (read from the code; section U confirms it)
@@ -195,7 +200,7 @@ All of it is text and configuration; none of it touches how the add-on works.
 | GitHub links, to this repository (`TheMerkazDev/SefariaForGoogleDocs2.0`) | `help-modal.html` (About), `release-notes.html`, `docs/PRIVACY.md` §9 — point them at the repository Sefaria publishes from |
 | Sefaria's privacy policy must cover saved settings and the text *Link Texts with Sefaria* sends | Sefaria's site. `docs/PRIVACY.md` is the technical account to check it against; §2 is accurate as written |
 | Store icons and banner (a ס with an arrow over "Torah Library") | `docs/for-sefaria/store-assets/` — replace with Sefaria's |
-| The repository's own name, and the deploy workflow's comment naming TheMerkazDev | GitHub; `.github/workflows/deploy.yml` |
+| The repository's own name and location | GitHub |
 
 The MIT copyright headers and `LICENSE.md` stay as they are; the license
 requires the notice.
@@ -261,7 +266,7 @@ is empty).
 **Where data goes.** Add-on API requests go to `www.sefaria.org`. User input is
 URL-encoded. Passage retrieval uses Texts v3, while Ref, Versions, search,
 sheets, dictionaries and citation detection retain their own supported
-endpoints. The [migration handoff](../sefaria-api-migration.md) records exact
+endpoints. The [Sefaria API notes](../sefaria-api-migration.md) record exact
 routes, edition-gap policy and pending live validation. There is no
 server of the publisher's, no account and no analytics. *Link Texts with Sefaria* sends candidate passages by default, and
 *Insert Source from Selection* submits the selection for reference detection.

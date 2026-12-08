@@ -455,7 +455,7 @@ not a complete rendering of a Google Docs page: generated line numbers,
 chapter headings, pagination and the final document font must be checked in
 the document. With several translations selected, it lists their names
 instead of rendering every translation. The
-[migration handoff](./docs/sefaria-api-migration.md) records API scope,
+[Sefaria API notes](./docs/sefaria-api-migration.md) record API scope,
 deliberate behavior changes and pending live checks.
 
 ### Linking features
@@ -553,10 +553,6 @@ them properly.
 3. When no version title is available for an edition, that edition gets no
    credit line rather than an empty one.
 
-## AI lesson generator (deferred)
-
-An AI-assisted lesson / shiur drafting feature was developed on the rewrite branch and **is not shipped in 2.0**. The design — including both the Merkaz-gateway route and a future Sefaria-hosted gateway recommendation — is preserved in [`docs/ai-lesson/DESIGN.md`](./docs/ai-lesson/DESIGN.md). The source files are preserved, not shipped, under [`reference/ai-lesson/`](./reference/ai-lesson/). If you are picking this up (including upstream Sefaria.org engineers), start with the design doc: it documents the trade-offs that kept the feature out of 2.0 and the checklist that any revival should work through.
-
 ## Menu actions
 
 The add-on menu (**Extensions → Sefaria for Google Docs**) includes, by default:
@@ -649,7 +645,7 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 - [`docs/live-test-checklist-2.0.0.md`](./docs/live-test-checklist-2.0.0.md) - The manual pre-release pass in a real Google Doc.
 - [`docs/PRIVACY.md`](./docs/PRIVACY.md) - Privacy policy. The add-on links to Sefaria's terms of service.
 - [`docs/for-sefaria/`](./docs/for-sefaria/README.md) - For Sefaria: the review notes and what is left to publish it under Sefaria's name, the Marketplace console package and release procedure, the draft upgrade notice and the store assets.
-- [`docs/sefaria-api-migration.md`](./docs/sefaria-api-migration.md) - The Sefaria Texts v3 migration handoff.
+- [`docs/sefaria-api-migration.md`](./docs/sefaria-api-migration.md) - How the add-on uses Sefaria's APIs, including the Texts v3 migration.
 - [`docs/architecture.md`](./docs/architecture.md), [`docs/regression-log.md`](./docs/regression-log.md), [`docs/versioning.md`](./docs/versioning.md) - For contributors.
 - [`docs/slides-user-guide.md`](./docs/slides-user-guide.md) - Using the Slides add-on: the end-user guide behind its Help.
 - [`docs/slides-addon.md`](./docs/slides-addon.md) - The Slides add-on: design, state, the path to 1.0 and pending live checks.

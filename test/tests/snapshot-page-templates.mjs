@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const files = ['sidebar.html', 'preferences.html', 'ai_lesson.html', 'surprise-me.html'];
+const files = ['sidebar.html', 'preferences.html', 'surprise-me.html'];
 const snapshotDir = 'tests/snapshots';
 
 function normalize(content) {

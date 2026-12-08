@@ -11,8 +11,8 @@ has been pushed to Apps Script and nothing has been seen in a real
 presentation. [Live checks still pending](#live-checks-still-pending) lists what
 has to be looked at before any of it is called working.
 
-**Version: 0.1.** The owner set it, and will move it to 1.0 when they are
-happy with the add-on. [The path to 1.0](#the-path-to-10) proposes an order
+**Version: 0.1.** It moves to 1.0 when the owner decides the add-on is
+ready. [The path to 1.0](#the-path-to-10) proposes an order
 for getting there.
 
 **For users:** [*Using Sefaria for Google Slides*](slides-user-guide.md), and
@@ -103,7 +103,7 @@ the preview shows what an insert writes.
 
 ## Placement
 
-`server/slides-target.gs`. Decided by the owner.
+`server/slides-target.gs`.
 
 1. **Text is selected, or the cursor is in text:** after the paragraph that
    holds the end of the selection, in that shape or table cell. On an empty
@@ -129,7 +129,7 @@ own is set at 14 pt.
 
 ## The overflow warning
 
-`server/slides-capacity.gs`. Decided by the owner.
+`server/slides-capacity.gs`.
 
 The preference `slides_insert_warning_chars` is a Preferences slider, 200 to
 4000 in steps of 50, default 1000.
@@ -152,10 +152,9 @@ advance and line height are the ones measured from the font file:
 | Lines | floor(390.6 / (1.36 × 14)) = 20 |
 | **Capacity** | **about 2,200** |
 
-The advance was first assumed to be 0.47 em (capacity about 2,040). The font
-file gives 0.4354 over Genesis 1:1–5 as Sefaria serves it (0.482 over the
-letters alone; the spaces bring it down), and the owner chose to make the
-reference match the measurement. A test fails if the font metrics table and
+The advance is the measured one: the font file gives 0.4354 over Genesis
+1:1–5 as Sefaria serves it (0.482 over the letters alone; the spaces bring it
+down). A test fails if the font metrics table and
 the reference part. They are written out separately on purpose: moving the
 reference changes what every stored setting means.
 
@@ -237,7 +236,7 @@ is too small for a table gets paragraphs or a refusal.
 
 ## Link Texts and Transform Divine Names (Phase 4: not started)
 
-Decided by the owner: both walk every text-capable element on every slide,
+Both walk every text-capable element on every slide,
 with the same matching logic as in Docs. The matching code is already in the
 shared core or can be moved there the same way: `server/linker-prefilter.gs`
 is shared; the classification in `server/document-actions.gs` is mixed with
@@ -298,7 +297,7 @@ The deploy workflow has a job for it, keyed on the repository variable
 
 None of these has been done. Each is something the tests cannot show.
 
-**The owner's four:**
+**Reading and listing checks:**
 
 1. **Mixed Hebrew and English in one box.** A Both insert puts right-to-left
    and left-to-right paragraphs in one text box. Check each paragraph's
@@ -348,10 +347,9 @@ None of these has been done. Each is something the tests cannot show.
 
 ## The path to 1.0
 
-The owner decides when the add-on is 1.0 and what it must hold. This is the
-order proposed to get there: each stage removes the largest remaining unknown
-before more is built on top of it. Nothing in it is decided until the owner
-says so.
+The owner decides when the add-on is 1.0 and what it must hold. A proposed
+order: each stage removes the largest remaining unknown before more is built
+on top of it.
 
 **Stage 1: the first real run.** Push to a test project (the README's
 [*Try the Slides add-on*](../README.md#try-the-slides-add-on)), install it as
@@ -361,13 +359,13 @@ with the commit it was seen at, and fix what fails before anything else.
 Everything built so far rests on assumptions about `SlidesApp` that only this
 stage can confirm.
 
-**Stage 2: the owner's three reading checks.** Checks 1 to 3: mixed Hebrew
+**Stage 2: the three reading checks.** Checks 1 to 3: mixed Hebrew
 and English in one box, the real line height against the estimate, and
 numbered right-to-left verses. If Slides' line spacing differs from the
 fonts' hhea line height (check 2), the warning's arithmetic is corrected
 here, before tables are built on it.
 
-**Stage 3: what a listing needs.** The owner's answer to check 4 (one
+**Stage 3: what a listing needs.** A decision on check 4 (one
 listing or two, whose name, the manifest's name and logo). Then the documents
 a Marketplace review asks for, which today describe the Docs add-on only:
 `docs/PRIVACY.md` (its scope table has no `presentations.currentonly`),

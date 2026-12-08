@@ -15,7 +15,7 @@ request through that map. File references are to `apps-script/` unless noted.
 
 Say this first, because it explains most of the design decisions:
 
-- **It's a Google Docs editor add-on in Apps Script (V8).** No server of our
+- **It's a Google Docs editor add-on in Apps Script (V8).** No server of its
   own, no database, no account. Google runs the code, under the user's
   identity, with four OAuth scopes (`appsscript.json`):
   `documents.currentonly`, `script.container.ui`, `script.external_request`,
@@ -301,7 +301,7 @@ segment positions, validates the returned reference and work, and carries
 exact edition metadata into credit and commentary processing. The Versions
 metadata route remains `/api/texts/versions/{indexTitle}`; it is not a v1
 passage request. Search, sheets, dictionaries and citation detection keep
-their own current endpoints. See the [migration handoff](../sefaria-api-migration.md).
+their own current endpoints. See the [Sefaria API notes](../sefaria-api-migration.md).
 
 **Show the contract check:** after `npm ci` and `npm test`, run
 `node tools/check-sefaria-v3.js` with Node 22+ and Python 3. It is an opt-in,
@@ -652,7 +652,7 @@ then set that number in the SDK.
   Texts v3; API versions belong to individual operations. Ref, the Versions
   catalog, search, sheets, dictionaries and the linker retain their current
   endpoints. There is no v1 content fallback. The
-  [migration handoff](../sefaria-api-migration.md) records the endpoint audit
+  [Sefaria API notes](../sefaria-api-migration.md) record the endpoint audit
   and the API behavior the adapter protects against.
 - *Why the raw sheet search proxy?* No documented sheet-search API exists. A
   supported one would be welcome.

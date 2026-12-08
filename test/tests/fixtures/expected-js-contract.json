@@ -33,10 +33,6 @@
       "must_include": "App.register('preferences'"
     },
     {
-      "file": "ai_lesson.page.js.html",
-      "must_include": "App.register('ai_lesson'"
-    },
-    {
       "file": "surprise-me.page.js.html",
       "must_include": "App.register('surprise-me'"
     }

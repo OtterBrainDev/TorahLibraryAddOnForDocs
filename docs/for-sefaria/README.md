@@ -16,7 +16,7 @@ Related documents elsewhere in `docs/`:
 - [`../PRIVACY.md`](../PRIVACY.md) — the technical privacy policy. It stays at
   `docs/PRIVACY.md` because the add-on links to it there.
 - [`../sefaria-api-migration.md`](../sefaria-api-migration.md) — the Texts v3
-  migration handoff for Sefaria's engineers.
+  notes for Sefaria's engineers: how the add-on uses Sefaria's APIs.
 - [`../live-test-checklist-2.0.0.md`](../live-test-checklist-2.0.0.md) — the
   manual pre-release pass in a real Google Doc.
 - [`../../README.md#try-it-before-it-is-published`](../../README.md#try-it-before-it-is-published)

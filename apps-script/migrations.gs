@@ -342,8 +342,8 @@ function migrateToV2_(userProperties) {
 }
 
 /**
- * V3: the AI lesson feature was detached from the shipped add-on (see
- * docs/ai-lesson/DESIGN.md). Remove every AI-related key — both the
+ * V3: the AI lesson feature is not part of the add-on. Remove every
+ * AI-related key — both the
  * saved-API-key storage that never should have existed and the per-user
  * defaults that no longer have any consumers. This keeps the
  * UserProperties shape aligned with the shipped code and also makes the

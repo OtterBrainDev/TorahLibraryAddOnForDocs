@@ -6,7 +6,7 @@ should happen.
 
 | # | Walkthrough | Audience | Length | Goal |
 | --- | --- | --- | --- | --- |
-| 1 | [Stress test](1-stress-test.md) | QA, the maintainer before release | 2–3 h | Try to break it. Surface every unexpected behaviour before Sefaria sees it. |
+| 1 | [Stress test](1-stress-test.md) | QA before release | 2–3 h | Try to break it. Surface every unexpected behaviour before release. |
 | 2 | [Under the hood](2-developer.md) | Developers, Sefaria engineers | 45–60 min | What happens on the server and client for every user action. |
 | 3 | [Power user tour](3-advanced-user.md) | People who write source sheets and shiurim in Docs every week | 25–30 min | The features that save real time once you know them. |
 | 4 | [Coming from version 1.0](4-returning-user.md) | People who use version 1.0 of *Sefaria for Google Docs* | 15 min | Where its three commands went, what's new, and what behaves differently. |

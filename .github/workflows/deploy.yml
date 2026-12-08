@@ -2,9 +2,9 @@ name: Deploy to Apps Script
 
 # Deployment is per-repository configuration, not part of the add-on.
 #
-# The same code lives in more than one repository (the OtterBrainDev fork, where
-# it is developed, and TheMerkazDev, which publishes it), and each pushes to its
-# own Apps Script project — or to none. So nothing here names a repository or a
+# The same code lives in more than one repository (one where it is developed,
+# one that publishes it), and each pushes to its own Apps Script project — or to
+# none. So nothing here names a repository or a
 # script. Each repository opts in with its own settings
 # (Settings → Secrets and variables → Actions):
 #

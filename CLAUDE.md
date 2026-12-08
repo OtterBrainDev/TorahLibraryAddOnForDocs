@@ -2,17 +2,15 @@
 
 You (human or AI) are working on a Google Docs add-on. This file tells
 you what this codebase is, what rules are not-negotiable, which traps
-have already swallowed the previous wave of contributors, and where
-the canonical documents live. **Read this first; re-read it before any
-large change.** Re-read it before proposing any cross-cutting
-refactor. The rules below are the accumulated cost of bugs that were
-fixed more than once.
+to avoid, and where the canonical documents live. **Read this first;
+re-read it before any large change.** Re-read it before proposing any
+cross-cutting refactor. Each rule below guards against a bug that
+would otherwise recur.
 
 This guide exists twice, as `CLAUDE.md` and `AGENTS.md`, so that agents
 reading either file get it. The two are identical: change one, then copy it
 over the other (`cp CLAUDE.md AGENTS.md`) in the same commit.
-`test/ui/agent-guides.test.js` fails if they differ. (They drifted once:
-AGENTS.md still expected 248 passing tests.)
+`test/ui/agent-guides.test.js` fails if they differ.
 
 ## What this codebase is
 
@@ -63,7 +61,6 @@ AGENTS.md still expected 248 passing tests.)
    `apps-script/server/preferences.gs:getSidebarSessionState` show the
    pattern. If persistent storage is genuinely required, it belongs
    server-side (i.e. not in the add-on), bound to a real account.
-   See `docs/ai-lesson/DESIGN.md` for the longer argument.
 5. **Never write `.innerHTML` without a one-line comment explaining
    why `textContent` won't do.** Every current `.innerHTML` assignment
    in `apps-script/**/*.html` has a justification comment on the line
@@ -619,7 +616,7 @@ and fix it before touching the feature you came to change.
   (Verdana has no file); Noto Sans / Serif Hebrew's line heights are 1.360 and
   1.186.
 - `slides-capacity.test.js` — the Slides add-on's capacity arithmetic at the
-  owner's reference numbers: visible characters leave out Mn, Me and Cf; the
+  reference numbers in `docs/slides-addon.md`: visible characters leave out Mn, Me and Cf; the
   reference box holds about 2,200 (the measured Noto Sans Hebrew advance; the
   reference must equal the font metrics table); 1,000 is 45% of a box; a single box
   (the target's real size, the font and size in use); 2 columns about 430 and
@@ -846,7 +843,7 @@ the presence of core search-wiring tokens, and orphan HTML files.
 Script project, manifest, scopes and stored preferences. **It has never been
 run in Google Slides.** It is built and tested against `SlidesApp` stand-ins
 (`test/helpers/slides-app.js`); [`docs/slides-addon.md`](docs/slides-addon.md)
-has the design, the owner's decisions and the live checks still pending. Never
+has the design, the decisions taken and the live checks still pending. Never
 write that any of it works in real Slides until someone has seen it there.
 
 Rules:
@@ -917,8 +914,7 @@ off-scope for any cleanup work:
   don't introduce a bundler or a different composition scheme.
 - The `CacheService.getUserCache()`-backed sidebar session state
   (`getSidebarSessionState` / `setSidebarSessionState` /
-  `clearSidebarSessionState`) — correct, tested, and the primitive
-  Route 3 of the AI design doc would reuse.
+  `clearSidebarSessionState`) — correct and tested.
 
 ## Scope fence
 
@@ -932,10 +928,8 @@ It is **not**:
 - a "GOLEM flow,"
 - a "TooltipPayload / ProvenanceRecord / TextAnchor" consumer.
 
-Those concepts belong to unrelated repositories and have already
-polluted this one once — see the Stage 1 commit that scrubbed them.
-If you or an upstream agent propose a change using that vocabulary,
-reject it; the proposed change is almost certainly intended for a
+Those concepts belong to unrelated repositories. If a proposed change
+uses that vocabulary, reject it; it is almost certainly intended for a
 different repo.
 
 ## Where everything lives
@@ -998,10 +992,6 @@ different repo.
 - `apps-script/server/settings-profiles.gs` — settings profiles (Everything's
   Profiles column, the sidebar's Profile list): what a profile holds, and how
   a switch stores and restores it.
-- `docs/ai-lesson/DESIGN.md` — design notes for the detached AI
-  feature (not shipped in 2.0).
-- `reference/ai-lesson/` — preserved AI source files, excluded from
-  `clasp push` via `.claspignore`.
 - `test/tests/` — Node unit tests.
 - `test/helpers/` — the `SlidesApp` stand-ins and the loader for the Slides
   project.
@@ -1023,9 +1013,9 @@ different repo.
 
 - Linker occurrence identity is the document span, not the canonical ref. Repeat recovery must stay inside scanned segments, require an independently verified fully addressed same ref, and never copy ambiguous/context-only citations or overwrite existing links. Do not log document text.
 
-## Working rules (from the maintainer's repeated corrections)
+## Working rules
 
-These come from corrections the maintainer has had to make again and again across sessions. Where a rule elsewhere in this guide is more specific, that rule wins.
+Where a rule elsewhere in this guide is more specific, that rule wins.
 
 ### Scope and regressions
 - Change only what was asked. No redesigns, refactors, restyling or moved sections unless they were requested. If something else looks wrong, say so and ask; don't fix it in the same patch.
@@ -1053,7 +1043,7 @@ These come from corrections the maintainer has had to make again and again acros
 - Never quietly fill in, substitute or alter source text. Accuracy matters for academic and research use.
 - UI and docs wording must match actual behavior (including PRIVACY.md and similar files).
 - Keep the UI light: short labels and tooltips, with the explanation and design reasoning in the Help docs.
-- No developer jargon or unexplained placeholders in user-facing text, or in replies to the maintainer. If an instruction involves a tag, token or placeholder, say exactly what it is and where it goes.
+- No developer jargon or unexplained placeholders in user-facing text, or in replies to the person you are working with. If an instruction involves a tag, token or placeholder, say exactly what it is and where it goes.
 - When upgrading, keep existing users' preferences and formatting by default.
 
 ### Versioning
