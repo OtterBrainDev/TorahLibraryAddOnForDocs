@@ -2064,10 +2064,11 @@ Preference schema **13** — upgrading users are migrated on first open.
 
 #### Documentation
 
-- `docs/marketplace-listing.md` is now the full store console package: consent
+- `docs/for-sefaria/marketplace-listing.md` is now the full store console package: consent
   screen, App Configuration, store listing copy, graphics and screenshot list,
   pre-submission checklist, and open items.
 - New `docs/TERMS.md` (draft, for review) for the listing's Terms of Service URL.
+  Since removed: the add-on and the listing link to Sefaria's own terms.
 - README: current file layout, no placeholder links, and the unrelated "UI
   Refactor Pack" section removed. `docs/architecture.md` describes
   `server/*.gs` instead of the old `Code.gs`.
@@ -2139,7 +2140,7 @@ Preference schema **13** — upgrading users are migrated on first open.
   tools, Versions and Preview, the 📰 Layout tray, Session Library, Quick
   Actions, Link Texts with Sefaria, divine names, every Preferences tab, the
   Menu Bar, and keyboard shortcuts — with a troubleshooting FAQ, a bug-report
-  checklist, and a user-facing *What's new*. `docs/google-docs-walkthrough.md`
+  checklist, and a user-facing *What's new*. `docs/walkthroughs/google-docs-walkthrough.md`
   and the README's menu and layout sections were brought into line.
 - **Privacy policy: the browser-side sidebar history is now disclosed.** The
   Session Library, recent searches, and recent/starred Lexicon entries live in
@@ -2692,7 +2693,7 @@ Everything below is grouped under one cleanup, made in eight stages.
 
 - `insertReference` replaced its 9-positional-parameter signature with a named-options bag: `insertReference(data, opts)`. The 350-line body is unchanged.
 - Hebrew and English divine-name helpers unified behind one config-driven `applyDivineNameReplacements(data, userProperties, options)`; the two legacy entry points remain as thin wrappers.
-- Code.gs domain split (menu / preferences / sefaria-fetch / text-processing / insertion / search / sheets) deferred to a follow-up pass; see `docs/architecture.md` § Follow-up.
+- Code.gs domain split (menu / preferences / sefaria-fetch / text-processing / insertion / search / sheets) deferred to a follow-up pass. Since done: `apps-script/server/*.gs`, described in `docs/architecture.md`.
 - CSS token drift cleaned up: hardcoded `#18345d`, `#22426f`, `#ddeeff`, `#445267` in CSS partials now reference `var(--sefaria-blue)`, `var(--selected)`, `var(--selected-hover)`, `var(--selected-soft)`, `var(--footer-button-text)` from `apps-script/css/tokens.html`. Entry templates were already inline-style-free.
 
 ### Removed
@@ -2711,7 +2712,7 @@ Everything below is grouped under one cleanup, made in eight stages.
 
 - Hebrew misspelling tolerance (valid Hebrew-script refs are supported; typo correction is not implemented).
 - AI lesson generator: not part of the add-on.
-- Code.gs domain split (see `docs/architecture.md` for the starting-order checklist).
+- Code.gs domain split. Since done: `apps-script/server/*.gs`, described in `docs/architecture.md`.
 
 ## Pre-cleanup — Fork enhancements
 
