@@ -56,10 +56,13 @@ and marked footnotes appear.
 - Selecting a search result now shows a preview. Click **Add Source** to
   insert it.
 - Leave **Commentary** on **Default** to preserve the edition's explanation
-  and markings. **Notes** starts on **Omit**, preserving the previous
-  inserted output; choose Inline or Separate in **Insertion Options → Text and
-  notes** (or Preferences → Insertion → Insertion Defaults → Texts) to include marked footnotes. Separate
-  creates an ordinary Notes text section.
+  and markings. **Notes** starts on **Separate**: marked source footnotes
+  keep their markers in the text and are placed in a labelled Notes section
+  below the passage. **Inline** includes each note in parentheses where it
+  occurs; **Omit** removes marked footnotes and their markers. Change it in
+  **Insertion Options → Text and notes** (or Preferences → Insertion →
+  Insertion Defaults → Texts). Separate creates ordinary text sections, not
+  native Google Docs footnotes.
 - Display, Arrangement, Line by line and Transliteration stay at the top of
   Insertion Options when applicable. Other choices are in three folding
   groups: Text and notes, References and numbering, and Fonts and appearance.

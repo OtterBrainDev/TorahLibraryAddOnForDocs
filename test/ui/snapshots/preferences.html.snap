@@ -968,7 +968,7 @@
                     <option value="full">Whole document</option>
                   </select>
                 </div>
-                <p class="subsection-note"><strong>Candidate passages only</strong> scans your document on your own machine first and uploads just the passages that look like they contain a citation — a book title, a chapter:verse number, or a Hebrew abbreviation. Your other writing never leaves the document. <strong>Whole document</strong> uploads the entire body, which can catch unusual citation forms the local scan misses.</p>
+                <p class="subsection-note"><strong>Candidate passages only</strong> scans your document on your own machine first and uploads just the passages that look like they contain a citation — a book title, a chapter:verse number, or a Hebrew abbreviation. Your other writing never leaves the document. <strong>Whole document</strong> uploads all of the text it scans (the selection, or without one the body of the tab you have open), which can catch unusual citation forms the local scan misses.</p>
                 <p class="subsection-note">Nothing is sent to sefaria.org unless you run &ldquo;Link Texts with Sefaria&rdquo;, search, or insert a source. This add-on stores no account data and sends your text to no one else. See <a href="https://www.sefaria.org/privacy-policy" target="_blank" rel="noopener noreferrer">the privacy policy</a>.</p>
               </div>
             </div>

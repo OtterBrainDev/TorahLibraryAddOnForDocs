@@ -59,7 +59,19 @@ attribution.gs, gematriya.gs, transliteration.gs   pure, Node-testable helpers
 
 ## 1. Install and open (5 min)
 
-**Do:** install the test deployment in a Doc. Open **Extensions**.
+**Do:** install the test deployment in a Doc (README *Try it before it is
+published*). Open **Extensions**.
+
+Three ways to run this code behave differently at this step. A **test
+deployment** (Apps Script → Deploy → Test deployments → Execute) runs HEAD as
+an editor add-on, but only for editors of the script project. A copy of the
+**script-enabled preview document** carries its own bound copy of the script:
+`onInstall` never fires there, `onOpen` runs as a bound script's simple
+trigger, Google asks for authorization the first time a menu item runs, and
+opening the sidebar seeds, migrates and shows first-run setup instead
+(`openSharedSidebar_` → `maybeShowFirstRunSetup_()`).
+The **Marketplace release** runs the numbered version set in the SDK (section
+9) and is not published yet.
 
 **What runs:**
 
@@ -76,10 +88,14 @@ attribution.gs, gematriya.gs, transliteration.gs   pure, Node-testable helpers
 3. `onInstall` then calls `onOpen(e)` itself, because `onOpen` doesn't fire
    for the document you install from. Before this fix, the menu only appeared
    after a reload.
-4. `onOpen` has two failure guards. In `AuthMode.NONE`, before the user has
-   authorised, reading `PropertiesService` isn't allowed, so it builds the
-   default menu with `installDefaultMenu_()`. If a migration or a preference
-   read throws, it logs the error and still builds a menu.
+4. `onOpen` never ends without a menu. In `AuthMode.NONE`, before the user
+   has authorised, reading `PropertiesService` isn't allowed, so it builds the
+   starter menu with `installStarterMenu_()` (`triggers.gs`, from
+   `FACTORY_PREFERENCE_VALUES_`). In `AuthMode.LIMITED` (a shared document
+   whose editor hasn't granted the add-on's scopes) it checks authorisation
+   and builds the same starter menu if it isn't granted. If a migration
+   throws, it logs the error and carries on; if building the user's own menu
+   throws, it logs that and installs the starter menu.
 5. Back in `onInstall`, `maybeShowFirstRunSetup_()` (`server/first-run.gs`)
    opens `first-run-setup.html` if `first_run_setup` is `"pending"`, and
    otherwise the release notes. Seeding writes `pending` only for a user with
@@ -158,13 +174,39 @@ Both load the real `.gs` into a `vm` context with fake `PropertiesService` and
      sidebar's `storage` listener (`sidebar/js/mode-controller.html`) calls
      `reloadAccountPreferences()`, which re-reads `getPreferences()` and
      refreshes the switches and the preview.
-   - A third, client-only one: the Session Library and search history live in
-     the iframe's `localStorage`. They never reach the server.
+   - A third, client-side one: the Session Library and search history live in
+     the iframe's `localStorage`. Recent searches never leave the browser.
+     The Session Library mostly doesn't either, but its window is a separate
+     dialog the sidebar can only fill through Apps Script:
+     `sessionLibraryPopup(json)` (`server/menu.gs`) receives the list (each
+     entry's reference, title, link and the search that found it; for a
+     sheet, its author, topics and summary) and embeds it in the dialog with
+     `toEmbeddedJson_`. On close, `saveSessionLibraryAction` puts the edited
+     list in `CacheService.getUserCache()` under `SL_DIALOG_ACTION` (one-hour
+     TTL); the sidebar polls `checkSessionLibraryAction`, which returns it and
+     deletes it. Opening the window also deletes any copy an older version
+     left in `UserProperties`. `PRIVACY.md` §3 describes this hand-off; keep
+     the two in step (`session-library-handoff.test.js`).
    - Not a layer, but worth knowing: Link Texts' *Customize this insertion*
      keeps its choices in the dialog's memory and sends them with each insert
      (section 6). They are never stored unless the user clicks **💾 Save as
      defaults**, which calls `setPreferences`.
-5. **Simple mode is CSS only.** `css/components/simple-mode.html` hides the
+5. **Controls the previewed text can't use** are hidden in the sidebar only.
+   After each preview, `updateSidebarTextOptionsAvailability`
+   (`sidebar/js/preview-core.html`) sets `io-unavailable` on Commentary (no
+   verified edition profile), Notes (no marked notes), Vowels and
+   Cantillation (no such marks in the fetched Hebrew,
+   `heTransliterationSource`), and Line numbers and Line by line (a single
+   segment). The choice is kept and the control is left out of its group's
+   summary. With Display **Both** and a reply missing one language,
+   `describeSidebarMissingRoles_` fills `sidebarMissingRoles`, which the
+   shared Insertion Options read through the `getMissingRoles` adapter: that
+   language's controls, Arrangement and Line by line hide and
+   `.io-missing-note` says what will be inserted. Preferences and Link Texts
+   supply no adapter and show everything
+   (`test/ui/insertion-options-grouping.test.js`,
+   `test/tests/preview-source-notes.test.js`).
+6. **Simple mode is CSS only.** `css/components/simple-mode.html` hides the
    result sort, Restore Corpus and the 🧪 tab under `[data-ui-mode="simple"]`;
    the Texts / Voices / Lexicon tabs stay. Nothing leaves the DOM, so selector
    contracts and event bindings are the same in both modes.
@@ -181,10 +223,10 @@ Both load the real `.gs` into a `vm` context with fake `PropertiesService` and
    `menu_layout_before_simple` and puts it back on the way to Everything.
    Preferences' **Interface** switch calls `setUiMode(mode)`
    (`test/ui/simple-mode.test.js`).
-6. The client checks the bootstrap object against
+7. The client checks the bootstrap object against
    `test/ui/contracts/sidebar-bootstrap.schema.json` at load time and logs a
    structured `console.warn` if it doesn't match.
-7. `returnTitles()` fetches `/api/index/titles` for the sidebar's title
+8. `returnTitles()` fetches `/api/index/titles` for the sidebar's title
    matching and caches it for six hours in parts (`putChunkedCache_`), since
    the list is 3.3 MB and a CacheService value holds 100 KB. The linker
    pre-filter reads only each title's first word, cached on its own
@@ -235,8 +277,12 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
 3. Results are grouped: library matches (the direct match and title matches),
    then search results (every passage found, by corpus, with a line saying
    how many are shown), then **Close matches** (a token-overlap and
-   edit-distance pass over the title list). Close matches are never opened
-   automatically.
+   edit-distance pass over the title list, keeping the chapter and verse
+   typed: `Genisis 1:1` offers Genesis 1:1). Close matches are never opened
+   automatically. A book or section heading with no text of its own
+   (`Genesis`, `Mishneh Torah`) is never listed as a direct match; picking one
+   shows its table of contents where Sefaria gives section data, and **Open
+   section** previews the chosen chapter (`non-insertable-results.test.js`).
    With a language selected in **A א**, a hit in a translation proves its
    language; rows of unknown language stay listed while
    `getSearchTranslationMatches` checks them, twelve a request, and only a
@@ -340,8 +386,15 @@ got inserted. While it runs the sidebar shows its busy overlay
    (regression log).
 3. **Layout:** Stacked is paragraphs. Hebrew right and Hebrew left are a 2-column
    table with the Hebrew paragraphs set RTL, which is how the original add-on
-   did it; a third column when the transliteration has one of its own
-   (`transliteration_position` "left" / "right", schema 30). **Line by line**
+   did it. A translation's paragraphs run in the direction Sefaria gives its
+   edition (`sourceTranslationDirection_`, `server/source-text.gs`, shared
+   with the preview): Sefaria's Yiddish, Persian and Judeo-Italian editions
+   are right-to-left, its Latin-script Ladino left-to-right, and a payload
+   without a `direction` is judged by its first letter. Every layout applies
+   it; the translation's title, a Latin reference, stays left-to-right
+   (`translation-direction.test.js`). A third column appears when the
+   transliteration has one of its own (`transliteration_position` "left" /
+   "right", schema 30). **Line by line**
    (`bilingual_aligned_rows`) gives each verse its own row instead, and in
    Stacked puts each verse, its transliteration and its translation one
    after another (`insertInterleavedLines_`, inserted last first so every
@@ -388,10 +441,27 @@ got inserted. While it runs the sidebar shows its busy overlay
 **Multi-translation:** `insertReferenceVersions(ref, opts)` still fetches each
 chosen translation separately through the v3 adapter; moving endpoints did
 not batch those requests into one. Each result is checked with
-`selectInsertableVersions_`; unavailable translations are skipped and
-reported. If the selected Hebrew edition is required and missing, the entire
-operation stops before document writes. Edition gaps are not filled from
-other editions. Exact titles, including significant whitespace, survive.
+`selectInsertableVersions_`. Three outcomes are kept apart, because they mean
+different things to the reader:
+
+- **skipped:** the edition has no text for this reference. The sidebar warns
+  and marks it unavailable for the passage (`markTranslationsUnavailable`).
+- **filtered:** the edition has text, but the current Commentary and Notes
+  choices left none. It is omitted with its own warning and stays
+  selectable, since other choices bring its words back
+  (`required-output.test.js`).
+- **The required source edition is missing:** the whole insert stops before
+  any document write. If every translation is skipped or filtered, nothing
+  is written either.
+
+Separately, an edition can be *partial*: availability means it has some text
+for the passage, not every verse. Its gaps stay gaps (blank rows with Line by
+line), never filled from another edition under its credit. Exact titles,
+including significant whitespace, survive. A single-edition preview whose
+edition has no text keeps the pickers and disables Add Source
+(`preview-version-unavailable.test.js`); an explicit Original or Translation
+with no text fails before the insertion target is resolved, while Both falls
+back to the language that has text.
 
 **Request cost:** Ref planning adds requests on a cold reference; an exact
 edition may also need the Versions catalog. Compact metadata is cached for
@@ -586,10 +656,15 @@ then set that number in the SDK.
   and the API behavior the adapter protects against.
 - *Why the raw sheet search proxy?* No documented sheet-search API exists. A
   supported one would be welcome.
-- *What do you send?* What the user typed; plus, for the linker only, the
-  candidate passages (or the whole body, if they choose that). `PRIVACY.md`.
-- *What's stored?* Preferences in `UserProperties`, sidebar state in the user
-  cache for 6 hours, and the Session Library in the browser. No credentials,
-  no analytics.
+- *What do you send?* To Sefaria: what the user typed or selected; plus, for
+  Link Texts only, the candidate passages (or the whole scoped body, if they
+  choose that). To Google, as with any Apps Script add-on: RPC arguments,
+  including the Session Library's list when its window opens and closes.
+  `PRIVACY.md` §2–3.
+- *What's stored?* Preferences and This Document overrides in
+  `UserProperties`; sidebar session state in the user cache for 6 hours; the
+  Session Library window's hand-off in the user cache until the sidebar
+  collects it (at most an hour); the Session Library and recent searches in
+  the browser's `localStorage`. No credentials, no analytics.
 
 **Settings transfer contract:** the new target-aware RPCs validate current mode and active profile identity. They export or update the chosen profile without activating it; inactive profile snapshots are built and size-checked before writes. Shared menu/search/linking settings remain global and are optional for Everything transfers. Import never changes the current interface mode. The older settings-file RPCs retain their compatibility signatures. Run the settings-file, settings-profiles and first-run regression tests, then the live Preferences transfer checklist.

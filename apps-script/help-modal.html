@@ -613,7 +613,7 @@
             <h3>What works differently</h3>
             <ol>
               <li><strong>Divine names are replaced as you insert.</strong> Out of the box <span class="he" dir="rtl">יהוה</span> becomes <span class="he" dir="rtl">יי</span> in every new source, so you don't have to run Transform Divine Names afterwards. Choose the spelling, or turn this off, in the setup or in <span class="ui-label">Preferences → Insertion → Divine Name Mappings</span>. Transform Divine Names asks before applying the rules to selected text or the current tab’s body.</li>
-              <li><strong>Link Texts tells you what it did.</strong> It links the citations it is sure of, then shows a summary, asks when a citation could mean more than one text, and lists what it couldn't link. Tick <strong>Insert</strong> on a row to put the source's text in as well. It sends Sefaria only the passages that look like citations. <span class="ui-label">Preferences → Linking</span> can review every match before linking, just link and report a count, or send the whole document.</li>
+              <li><strong>Link Texts tells you what it did.</strong> It links the citations it is sure of, then shows a summary, asks when a citation could mean more than one text, and lists what it couldn't link. Tick <strong>Insert</strong> on a row to put the source's text in as well. It sends Sefaria only the passages that look like citations. <span class="ui-label">Preferences → Linking</span> can review every match before linking, just link and report a count, or send all of the scanned text rather than the likely citations.</li>
               <li><strong>A credit line under each source</strong> names the translation and Hebrew edition and their licenses, which many Sefaria texts require. Turn <strong>Citation</strong> off in <span class="ui-label">📰 Insertion Options</span> or Preferences if you credit sources another way.</li>
               <li><strong>Clicking a result only previews it.</strong> Nothing goes into your document until you click <span class="ui-label">Add Source</span>.</li>
               <li><strong>It asks for less.</strong> Version 2.0 does not ask to see your email address or profile; it needs only this document, its own sidebar and dialogs, its settings, and Sefaria.</li>
@@ -905,7 +905,7 @@
             <p style="margin-top:10px;">Two more are in the menu only:</p>
             <ul>
               <li><strong>Unlink Sources</strong> asks before removing sefaria.org hyperlinks from every tab, including headers, footers, and footnotes. Linked text and other hyperlinks stay in place.</li>
-              <li><strong>Gematriya Count</strong> totals the gematria of the Hebrew you've selected (or of the whole document if nothing is selected).</li>
+              <li><strong>Gematriya Count</strong> totals the gematria of the Hebrew you've selected (or, if nothing is selected, of the body of the tab you have open: not headers, footers, footnotes or other tabs).</li>
             </ul>
           </section>
 
@@ -1180,7 +1180,7 @@
                 <li><span class="tag tag-new">New</span><strong>Your order of corpora.</strong> Reorder the corpus groups in the results (Tanakh, Mishnah, Talmud and the rest), or hide the ones you don't use. <span class="where">Preferences → Search</span></li>
                 <li><span class="tag tag-improved">Improved</span><strong>No dead ends at book headings.</strong> A heading with no text of its own, such as <em>Mishneh Torah</em>, is left out of the matches, and a note says what to add: a chapter, a siman or a verse. <span class="where">The search box</span></li>
                 <li><span class="tag tag-new">New</span><strong>Hebrew keyboard and shortcuts.</strong> An on-screen Hebrew keyboard with a row for vowels. Press <kbd>/</kbd> to jump to the search box, <kbd>↑</kbd> <kbd>↓</kbd> to move through results, and <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to add the source; see <a href="#shortcuts">Keyboard shortcuts</a>. <span class="where">⌨︎ beside the search box</span></li>
-                <li><span class="tag tag-improved">Improved</span><strong>Selection-aware actions.</strong> Insert Source from Selection reviews highlighted citations even with quiet linking selected. Link Texts and Gematriya Count act on the selection; clear it to work on the entire document body. <span class="where">Extensions → Sefaria for Google Docs</span></li>
+                <li><span class="tag tag-improved">Improved</span><strong>Selection-aware actions.</strong> Insert Source from Selection reviews highlighted citations even with quiet linking selected. Link Texts and Gematriya Count act on the selection; clear it to work on the body of the tab you have open. <span class="where">Extensions → Sefaria for Google Docs</span></li>
                 <li><span class="tag tag-new">New</span><strong>One search, three tabs.</strong> Typing searches the tab you're in. Enter also searches Voices and the Lexicon in the background, so their results are ready when you switch, and each tab keeps its own results and selection. <span class="where">Texts · Voices · Lexicon, under the search box</span></li>
               </ul>
             </details>
@@ -1275,7 +1275,7 @@
                 <li><span class="tag tag-new">New</span><strong>Session Library.</strong> What you've inserted recently, with pins for the sources you come back to and <em>Copy References</em> for a list of everything you used. <span class="where">📜 in the sidebar</span></li>
                 <li><span class="tag tag-improved">Improved</span><strong>Pins in every tab.</strong> Pin source sheets and dictionary words as well as texts. Opening a pin goes back to its own tab and the search that found it. <span class="where">📌 beside a result</span></li>
                 <li><span class="tag tag-new">New</span><strong>Quick Actions panel.</strong> Insert from Selection, Transform Divine Names and Link Texts, one click away in the sidebar. <span class="where">🏃 in the sidebar</span></li>
-                <li><span class="tag tag-new">New</span><strong>Gematriya Count.</strong> Totals the gematria of the Hebrew you've selected, or of the whole document if nothing is selected. <span class="where">Extensions → Sefaria for Google Docs → Quick Actions → Gematriya Count</span></li>
+                <li><span class="tag tag-new">New</span><strong>Gematriya Count.</strong> Totals the gematria of the Hebrew you've selected, or of the open tab's body if nothing is selected. <span class="where">Extensions → Sefaria for Google Docs → Quick Actions → Gematriya Count</span></li>
                 <li><span class="tag tag-new">New</span><strong>Surprise Me.</strong> An optional random source to explore, inserted with your saved Insertion defaults. Turn it on in Preferences → 🧪 Experimental. <span class="where">Extensions → Sefaria for Google Docs → Surprise Me</span></li>
               </ul>
             </details>

@@ -195,7 +195,7 @@ Image descriptions are plain text in both outputs; images and their URLs are
 never emitted or fetched by this processor.
 Notes are recognized by Sefaria's classes before commentary filtering, so a
 bold footnote lemma cannot erase unbold translation words. `source_notes_mode`
-(schema 32) controls Omit, Inline or a labelled Notes section. It applies to
+(schema 32) controls a labelled Notes section (Separate, the default), Inline or Omit. It applies to
 both source and translation; Separate creates text, not native Docs footnotes.
 
 Commentary profiles are bounded by exact edition, language and corpus:

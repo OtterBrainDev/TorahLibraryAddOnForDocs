@@ -206,7 +206,7 @@
     <script>
       (function () {
         document.getElementById('scope-badge').textContent =
-          STATS.hasSelection ? 'Selected text' : 'Entire document';
+          STATS.hasSelection ? 'Selected text' : "This tab's body";
         document.getElementById('letter-count').textContent =
           STATS.letterCount.toLocaleString();
         document.getElementById('word-count').textContent =
@@ -217,14 +217,16 @@
         const section = document.getElementById('breakdown-section');
 
         if (STATS.wordCount === 0) {
-          // Use DOM APIs so neither "selection" nor "document" (both constants
-          // in this codebase) ever get re-interpreted as HTML. The previous
-          // innerHTML build was safe but unnecessary.
+          // Use DOM APIs so neither scope phrase (both constants in this
+          // codebase) ever gets re-interpreted as HTML. The previous
+          // innerHTML build was safe but unnecessary. With no selection the
+          // server counts doc.getBody(): the open tab's body, not its
+          // headers, footers, footnotes or other tabs.
           while (section.firstChild) section.removeChild(section.firstChild);
           const empty = document.createElement('div');
           empty.className = 'empty-state';
           empty.textContent = 'No Hebrew letters found in the ' +
-            (STATS.hasSelection ? 'selection' : 'document') + '.';
+            (STATS.hasSelection ? 'selection' : "body of this tab") + '.';
           section.appendChild(empty);
           return;
         }

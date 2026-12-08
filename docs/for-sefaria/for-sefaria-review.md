@@ -132,7 +132,7 @@ of the 1.0 project's state, open a document as a user who has only ever had
 | 5 | **Simple or Everything interface as the starting point** | `ui_mode`; setup's last screen |
 | 6 | **Feedback.** The form is already Sefaria's Formstack form; under Sefaria's name that is simply correct. Decide whether support email should also be Sefaria's | `apps-script/feedback-modal.html`, Help → Support |
 | 7 | **Experimental features** (Surprise Me, off by default, behind Preferences → 🧪) — ship, or remove before publishing | `server/` Surprise Me code, `shared/surprise-me` |
-| 8 | **Terms of service.** The add-on and the listing copy link to Sefaria's own terms, `https://www.sefaria.org/terms`; confirm they cover it. (An earlier draft for an independent publisher was removed) | `help-modal.html`, `docs/marketplace-listing.md` |
+| 8 | **Terms of service.** The add-on and the listing copy link to Sefaria's own terms, `https://www.sefaria.org/terms`; confirm they cover it. (An earlier draft for an independent publisher was removed) | `help-modal.html`, `docs/for-sefaria/marketplace-listing.md` |
 | 9 | **Who maintains it**, and where issues go | — |
 
 If the answer to 1 is "Sefaria for Google Docs", two items that are open
@@ -156,7 +156,7 @@ All of it is text and configuration; none of it touches how the add-on works.
 | "Not made by Sefaria" wording removed | `help-modal.html` → About, `release-notes.html`, the README, the listing copy |
 | The Help topic and Release Notes that described a separate add-on installed beside 1.0 are now *Coming from version 1.0* | `help-modal.html`, `release-notes.html` |
 | Settings file: the marker stays `torah-library-settings`, so files exported earlier still import; the suggested file name is `sefaria-google-docs-settings.json` | `server/settings-file.gs` |
-| README, walkthroughs, live test checklist, listing package | `README.md`, `docs/walkthroughs/`, `docs/live-test-checklist-2.0.0.md`, `docs/marketplace-listing.md` |
+| README, walkthroughs, live test checklist, listing package | `README.md`, `docs/walkthroughs/`, `docs/live-test-checklist-2.0.0.md`, `docs/for-sefaria/marketplace-listing.md` |
 
 ### Left
 
@@ -165,7 +165,7 @@ All of it is text and configuration; none of it touches how the add-on works.
 | Manifest logo, still hosted on `the-merkaz.org` | `appsscript.json` (`logoUrl`) — point it at a stable Sefaria URL |
 | GitHub links, to this repository (`TheMerkazDev/SefariaForGoogleDocs2.0`) | `help-modal.html` (About), `release-notes.html`, `docs/PRIVACY.md` §9 — point them at the repository Sefaria publishes from |
 | Sefaria's privacy policy must cover saved settings and the text *Link Texts with Sefaria* sends | Sefaria's site. `docs/PRIVACY.md` is the technical account to check it against; §2 is accurate as written |
-| Store icons and banner (a ס with an arrow over "Torah Library") | `docs/store-assets/` — replace with Sefaria's |
+| Store icons and banner (a ס with an arrow over "Torah Library") | `docs/for-sefaria/store-assets/` — replace with Sefaria's |
 | The repository's own name, and the deploy workflow's comment naming TheMerkazDev | GitHub; `.github/workflows/deploy.yml` |
 
 The MIT copyright headers (Shlomi Helfgot; modifications Austin Swafford) and
@@ -216,7 +216,7 @@ links. Finish with `npm ci && npm test` (0 failing, **0 skipped**) and
       App Configuration → **Save**. This is the moment users get it
 - [ ] The previous version number written down, for rollback
 
-`docs/marketplace-listing.md` has every console field and the release
+`docs/for-sefaria/marketplace-listing.md` has every console field and the release
 procedure in full.
 
 ---
@@ -276,7 +276,7 @@ appears without a reload (`apps-script/triggers.gs`,
 `/api/sheets/`, `/api/words/`, `/api/ref/`, `/api/shape/`,
 `/api/texts/versions/`, and `/api/find-refs` with `/api/async/`. Sefaria is
 best placed to say whether any of these should be called differently;
-`docs/pre-upstream-review.md` §1 has the earlier notes.
+`docs/for-sefaria/pre-upstream-review.md` §1 has the earlier notes.
 
 ### Engineering review, 2026-11-26
 
@@ -302,5 +302,5 @@ in-place Marketplace upgrade, and independent security review remain unverified.
 
 **Where to read more**: `docs/architecture.md` (server/client boundary,
 storage, the RPC surface), `docs/rpc-surface.json` (every function the pages
-can call), `docs/regression-log.md`, `docs/pre-upstream-review.md` (the
+can call), `docs/regression-log.md`, `docs/for-sefaria/pre-upstream-review.md` (the
 2026-08 review and what was fixed).

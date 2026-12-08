@@ -103,7 +103,7 @@ adapters (`callOpenAiForLesson_`, `callAnthropicForLesson_`,
 `callGeminiForLesson_`) remain client-side.
 
 The primitive is the same one
-`apps-script/Code.gs:getSidebarSessionState` already uses for
+`apps-script/server/preferences.gs:getSidebarSessionState` already uses for
 sidebar session state. That code survived the cleanup and is the
 right pattern for any short-lived sensitive data in Apps Script.
 

@@ -329,7 +329,7 @@ function captureLinkerScope_(doc, insertIntent) {
   const text = body.editAsText().getText();
   const ranges = selectionBodyRanges_(body, text, pieces);
   const query = ranges.map(function (range) { return text.slice(range.start, range.end); }).join('\n').trim();
-  if (!query) throw new Error('No text is selected. Select text, or clear the selection to link the whole document.');
+  if (!query) throw new Error('No text is selected. Select text, or clear the selection to link the body of the tab you have open.');
   return Object.assign({ selected: true, insertIntent: !!insertIntent, ranges: ranges,
     bodyHash: selectionTextHash_(text) }, selectionDocumentIdentity_(doc));
 }
@@ -497,7 +497,7 @@ function classifyLinkerMatches_(input) {
     if (!range) {
       // Stitched together across two pre-filter windows, so no contiguous span
       // of the document holds it. Distinct from "unresolved": our upload shape
-      // lost it, and the reader has a remedy — scan the whole document. Nothing
+      // lost it, and the reader has a remedy — the Whole document scan mode. Nothing
       // to put in the review table, because there is no document text to link
       // (or, for a failed one, to show).
       unplaceableCount++;
@@ -1287,7 +1287,10 @@ function runQuietLinkPass_(scope) {
   }
 
   if (report.nothingToScan) {
-    ui.alert('No text in ' + (report.selected ? 'the selection' : 'this document') + ' looks like a Sefaria reference. To scan the whole document, clear the selection first.');
+    // Without a selection the scan reads doc.getBody(): the open tab's body only.
+    ui.alert(report.selected
+      ? 'No text in the selection looks like a Sefaria reference. To scan the body of the tab you have open, clear the selection first.'
+      : 'No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.');
     return;
   }
 
