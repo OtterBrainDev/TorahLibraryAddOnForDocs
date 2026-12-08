@@ -63,6 +63,13 @@ search, not repairs.
   footnotes or other tabs). Its dialog now says *This tab's body*, and *No
   Hebrew letters found in the body of this tab.* when there are none. What it
   counts is unchanged.
+- **Link Texts said it would scan "the whole document"** when you clear the
+  selection, and "No text in this document looks like a Sefaria reference"
+  with none. It scans the selection, or without one the body of the tab you
+  have open. Its messages, Preferences → Linking's note on *Whole document*,
+  Help and the release notes now say so; with no selection the message adds
+  that other tabs, headers, footers and footnotes are not scanned. What it
+  scans is unchanged.
 - **One verse could fill the result list.** The first 24 hits were cut to ten
   before they were merged by passage, so "let there be light" listed a single
   row, Genesis 1:3.
@@ -358,7 +365,7 @@ its permissions are as they were.
   A stale mode or active-profile identity is rejected before writes. The 🖉
   rename action is above the profile list, with a tooltip and accessible label.
 
-- **Selection-aware actions.** Insert Source from Selection opens citation review even when Link Texts is set to quiet, including multiple selected citations. Unresolved selections can be searched in the Texts sidebar. Link Texts and Gematriya Count use highlighted text when present; clear it for the whole document body. Selected link placements are checked against the original document and text rather than guessed after edits.
+- **Selection-aware actions.** Insert Source from Selection opens citation review even when Link Texts is set to quiet, including multiple selected citations. Unresolved selections can be searched in the Texts sidebar. Link Texts and Gematriya Count use highlighted text when present; clear it for the body of the tab you have open. Selected link placements are checked against the original document and text rather than guessed after edits.
 - **Familiar setup and Help.** The 1.0 compatibility preset applies familiar active preferences in one step, turns Voices and Lexicon off and uses Add Sources with Sefaria. Other setup paths offer both optional tools. Help is a submenu with How to..., Support, About and Re-run Setup Wizard. Re-run can keep or reset active settings without deleting named profile snapshots.
 
 These changes are part of the pending 2.0.0 candidate, not a published

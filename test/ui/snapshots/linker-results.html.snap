@@ -771,7 +771,11 @@
           if (!searchButton.hidden) searchButton.textContent = 'Search selected text in Texts';
 
           if (report.nothingToScan) {
-            finish('No text in ' + (report.selected ? 'the selection' : 'this document') + ' looks like a Sefaria reference. Clear the selection to scan the whole document. If you expected a match, try the Whole document scanning preference.');
+            // Without a selection the server scanned the open tab's body only.
+            finish((report.selected
+              ? 'No text in the selection looks like a Sefaria reference. Clear the selection to scan the body of the tab you have open.'
+              : 'No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.') +
+              ' If you expected a match, try the Whole document scanning preference.');
             return;
           }
 

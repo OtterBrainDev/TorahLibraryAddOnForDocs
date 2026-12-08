@@ -79,6 +79,34 @@ test('the Gematriya Count dialog names the scope the server counts', () => {
   }
 });
 
+test('Link Texts names the scope it scans in its messages, Preferences, Help and the release notes', () => {
+  // Without a selection captureLinkerScope_ scans doc.getBody(): the open
+  // tab's body. Its messages said "link the whole document", "scan the whole
+  // document" and "No text in this document". "Whole document" is still the
+  // name of a scan mode (Preferences → Linking), which is not a scope claim.
+  const server = fs.readFileSync(path.join(ROOT, 'apps-script/server/document-actions.gs'), 'utf8');
+  const dialog = readAppScriptFile('linker-results.html');
+  const surfaces = {
+    'document-actions.gs': server,
+    'linker-results.html': dialog,
+    'preferences.html': readAppScriptFile('preferences.html'),
+    'help-modal.html': readAppScriptFile('help-modal.html'),
+    'release-notes.html': readAppScriptFile('release-notes.html'),
+  };
+  for (const [file, text] of Object.entries(surfaces)) {
+    const flat = text.replace(/\s+/g, ' ');
+    assert.doesNotMatch(flat, /(?:link|scan|send) the whole document/, file);
+    assert.doesNotMatch(flat, /whole document body|uploads the entire body/, file);
+    assert.doesNotMatch(flat, /'this document'/, file);
+  }
+  const selectionMessage = 'No text is selected. Select text, or clear the selection to link the body of the tab you have open.';
+  assert.ok(server.includes(selectionMessage), 'captureLinkerScope_ names the tab');
+  for (const [file, text] of [['document-actions.gs', server], ['linker-results.html', dialog]]) {
+    assert.ok(text.includes('No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.'), file);
+    assert.ok(text.includes('No text in the selection looks like a Sefaria reference.'), file);
+  }
+});
+
 test('Notes is described with Separate as its default, never Omit', () => {
   for (const file of [...DOCUMENTS, 'apps-script/release-notes.html']) {
     const text = read(file);
