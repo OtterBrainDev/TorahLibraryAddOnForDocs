@@ -678,7 +678,8 @@ and in `test/ui/`:
   Library hand-off through Apps Script (`PRIVACY.md` §3), Link Texts and
   Gematriya Count on the selection or the open tab's body (never "the whole
   document"; the Gematriya dialog says *This tab's body*, as the server
-  counts, and Link Texts' messages name the tab it scans; Unlink Sources
+  counts, and Link Texts' messages name the tab it scans, quoted as written
+  in the stress test's 7.17h–7.17k; Unlink Sources
   reaches every tab), Notes' default Separate, all
   nine transliteration styles, a right-to-left translation, and a preview copy
   versus a test deployment.

@@ -69,7 +69,8 @@ search, not repairs.
   have open. Its messages, Preferences → Linking's note on *Whole document*,
   Help and the release notes now say so; with no selection the message adds
   that other tabs, headers, footers and footnotes are not scanned. What it
-  scans is unchanged.
+  scans is unchanged. Stress-test rows 7.17h–7.17k check each message,
+  pending a live run.
 - **One verse could fill the result list.** The first 24 hits were cut to ten
   before they were merged by passage, so "let there be light" listed a single
   row, Genesis 1:3.

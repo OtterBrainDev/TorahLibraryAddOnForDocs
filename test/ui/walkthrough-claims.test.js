@@ -105,6 +105,17 @@ test('Link Texts names the scope it scans in its messages, Preferences, Help and
     assert.ok(text.includes('No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.'), file);
     assert.ok(text.includes('No text in the selection looks like a Sefaria reference.'), file);
   }
+  // The stress test quotes each message as the code writes it (7.17h–7.17k).
+  const stress = read('docs/walkthroughs/1-stress-test.md');
+  for (const message of [
+    selectionMessage,
+    'No text in the selection looks like a Sefaria reference. Clear the selection to scan the body of the tab you have open. If you expected a match, try the Whole document scanning preference.',
+    'No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned. If you expected a match, try the Whole document scanning preference.',
+    'No text in the selection looks like a Sefaria reference. To scan the body of the tab you have open, clear the selection first.',
+    'No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.',
+  ]) {
+    assert.ok(stress.includes(message), '1-stress-test.md does not quote: ' + message);
+  }
 });
 
 test('Notes is described with Separate as its default, never Omit', () => {
