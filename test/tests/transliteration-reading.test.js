@@ -75,7 +75,13 @@ test('a sh\'va is spoken where it opens a syllable, silent where it closes one',
   assert.equal(tr('חֵטְא'), 'khet'); // before a final silent aleph
   assert.equal(tr('וְשָׂבָ֣עְתָּ'), "vesava'ta"); // a hard בגדכפת after it closes the syllable
   assert.equal(tr('וַיְהִי'), 'vayehi'); // vayyiqtol's yod
-  assert.equal(tr('לַיְלָה'), 'laylah'); // a diphthong
+  assert.equal(tr('לַיְלָה'), 'laylah'); // a diphthong after patach
+  assert.equal(tr('הָיְתָה'), 'hayetah'); // after kamatz, a long vowel: ha-ye-tah, three syllables
+  // The conjunction וּ is a short u, so the sh'va after it is silent: uv-nei, two syllables.
+  assert.equal(tr('וּבְנֵי'), 'uvnei');
+  assert.equal(tr('וּבְכָל'), 'uvkhol');
+  assert.equal(tr('וּשְׁמוֹ'), 'ushmo');
+  assert.equal(tr('וּלְלַמֵּד'), 'ulelamed'); // but spoken before the same letter
   assert.equal(tr('הַמְבָרֵךְ'), 'hamevarekh'); // after the article
 });
 
@@ -86,10 +92,10 @@ test('a kamatz katan is "o": marked, or by its closed unstressed syllable', () =
   assert.equal(tr('חָכְמָה'), 'khokhmah');
   assert.equal(tr('קָדְשְׁךָ'), 'kodshekha');
   assert.equal(tr('צָהֳרַיִם'), 'tsohorayim'); // before a hataf kamatz
-  // Gadol: open, stressed, or before a diphthong.
+  // Gadol: open, stressed, or before a yod with sh'va.
   assert.equal(tr('שָׁמְרוּ'), 'shameru');
   assert.equal(tr('הָרְשָׁעִים'), "haresha'im");
-  assert.equal(tr('הָיְתָה'), 'haytah');
+  assert.equal(tr('הָיְתָה'), 'hayetah');
   assert.equal(tr('שָׁ֣מְרָה'), 'shamerah'); // the accent marks the stress
   assert.equal(tr('שָֽׁמְרָה'), 'shamerah'); // and so does a meteg
 });

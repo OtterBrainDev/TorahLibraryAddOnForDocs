@@ -10,6 +10,22 @@ heading until the next build consolidates it under its own `## v2.0.X` heading.
 
 ## Unreleased
 
+### Transliteration: two sh'va readings corrected
+
+These are fixes: the transliteration read two kinds of sh'va wrongly. Carl
+Sayres, who made the Hebrew Transliterator, pointed out both.
+
+- **Fixed: a yod with sh'va after a kamatz is spoken.** הָיְתָה is
+  *hayetah*, three syllables (ha-ye-tah); it was written *haytah*. A kamatz
+  is a long vowel, so the sh'va after it opens a new syllable. After a
+  patach the yod still closes the syllable: לַיְלָה is *laylah*.
+- **Fixed: the sh'va after the conjunction וּ is silent.** וּבְנֵי is
+  *uvnei* and וּבְכָל *uvkhol*, two syllables; they were *uvenei* and
+  *uvekhol*. The וּ is a short *u*, and the sh'va after it closes the
+  syllable. Before the same letter it is still spoken (וּלְלַמֵּד, *ulelamed*).
+- Both apply in every transliteration style, in Google Docs and in the Slides
+  add-on, which shares the engine. Help → Transliteration styles says so.
+
 ### Search enhancements
 
 These change how the Texts tab's search works. They are improvements to the

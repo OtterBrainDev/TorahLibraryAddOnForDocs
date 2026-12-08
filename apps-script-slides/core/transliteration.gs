@@ -388,7 +388,8 @@ function markKamatz_(clusters, explicitKamatz) {
     if (next.vowel === HATAF_QAMATS) { c.kamatz = "katan"; return; }
     // The article before a guttural or resh: haresha'im.
     if (c.base === "ה" && (prefixes === "" || prefixes === "ו") && /[אהחער]/.test(next.base)) return;
-    // A yod or vav with sh'va makes a diphthong (hayta, layla), not a closed syllable.
+    // Before a yod or vav with sh'va the kamatz is gadol: the syllable is open
+    // (ha-ye-tah), never kamatz katan.
     if (!next.hasSheva || next.vowel || next.hasDagesh || next.base === "י" || next.base === "ו") return;
     var after = clusters[i + 2];
     if (after && plainLetter_(after.base) === plainLetter_(next.base)) return;
@@ -430,13 +431,17 @@ function markShevas_(clusters) {
     // The last letter but a silent aleph: chet.
     if (i + 1 === last && next.role === "quiet") { c.sheva = "silent"; return; }
     if (plainLetter_(next.base) === plainLetter_(c.base)) { c.sheva = "vocal"; return; }
-    // A yod after patach or kamatz closes a diphthong (layla, chayto), but the
-    // yod of vayyiqtol keeps the sh'va of its lost dagesh (vayehi, vayevarekh).
+    // The conjunction וּ is a short u: the sh'va after it closes the syllable
+    // (uv-nei, uv-khol).
+    if (i === 1 && prev.role === "shuruk") { c.sheva = "silent"; return; }
+    // A yod after patach closes a diphthong (lay-lah, chay-to), but the yod of
+    // vayyiqtol keeps the sh'va of its lost dagesh (vayehi, vayevarekh). After
+    // a kamatz, a long vowel, the yod's sh'va is spoken (ha-ye-tah).
     // After the article a mem or yod keeps the sh'va of its lost dagesh too
     // (ham'varekh, hay'ladim).
     var article = prev.base === "ה" && prev.vowel === PATAH && (i === 1 || i === 2 && clusters[0].base === "ו");
     if (article && (c.base === "מ" || c.base === "י")) { c.sheva = "vocal"; return; }
-    if (c.base === "י" && (prev.vowel === PATAH || prev.vowel === QAMATS)) {
+    if (c.base === "י" && prev.vowel === PATAH) {
       c.sheva = i === 1 && prev.base === "ו" && prev.vowel === PATAH ? "vocal" : "silent";
       return;
     }
