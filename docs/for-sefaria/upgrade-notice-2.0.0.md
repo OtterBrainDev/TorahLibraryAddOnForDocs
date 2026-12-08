@@ -104,8 +104,8 @@ Release date: [to be confirmed].
   2.0 does not. Once the published 1.0 manifest confirms that, this sentence
   can be added: "It also stops requesting your email address and profile."
 - **No in-place upgrade has been run live.** What an upgraded user sees is
-  read from the code; the live test checklist covers only an install beside
-  1.0.
+  read from the code. The live test checklist's section U is that run; it
+  needs Sefaria's 1.0 project and has not been done.
 - **The candidate's logo and GitHub links are still The Merkaz's**
   (`for-sefaria-review.md` §3); its name, support, privacy and terms links are
   Sefaria's. Sefaria's privacy policy needs to cover saved settings and the

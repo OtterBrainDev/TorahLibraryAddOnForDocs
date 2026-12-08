@@ -31,7 +31,9 @@ and they install different things:
   only for editors of your own Apps Script project, and is what the
   [live test checklist](./docs/live-test-checklist-2.0.0.md) is run against.
 - **The Marketplace release**, once Sefaria approves and publishes it: an
-  in-place update of the existing listing, installed like any add-on (see
+  in-place update of the existing listing. Users of 1.0 get it the next time
+  they open a document, after approving one new permission; anyone else
+  installs it like any add-on (see
   [`docs/for-sefaria/`](./docs/for-sefaria/README.md)).
 
 To run a test deployment, push the code to an Apps Script
@@ -131,6 +133,9 @@ Things to know:
 - A test deployment runs only when started with **Execute**, and only for
   people who can edit the script project. To let a colleague try it, share
   the project with them as an editor, or have them repeat these steps.
+- A test deployment asks for all four permissions at once, so it cannot show
+  what a 1.0 user sees when 2.0 replaces 1.0 in place. That is the live test
+  checklist's section U, which needs a copy of Sefaria's 1.0 project.
 - If the account also has the published version 1.0, both appear under
   **Extensions** with the same name. The one with a **Texts** item (or **Add
   Sources with Sefaria** after the 1.0 setup preset) and a **Help** submenu
