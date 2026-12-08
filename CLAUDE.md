@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1280 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1281 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -677,7 +677,8 @@ and in `test/ui/`:
   README and Help say what the code does where they had drifted: the Session
   Library hand-off through Apps Script (`PRIVACY.md` §3), Link Texts and
   Gematriya Count on the selection or the open tab's body (never "the whole
-  document"; Unlink Sources reaches every tab), Notes' default Separate, all
+  document"; the Gematriya dialog says *This tab's body*, as the server
+  counts; Unlink Sources reaches every tab), Notes' default Separate, all
   nine transliteration styles, a right-to-left translation, and a preview copy
   versus a test deployment.
 - `help-links.test.js` — every link inside Help lands on a topic

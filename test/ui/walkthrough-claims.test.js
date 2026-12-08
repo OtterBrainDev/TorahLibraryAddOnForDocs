@@ -6,7 +6,8 @@
 //   server, though its window hands it over through Apps Script's user cache
 //   (PRIVACY.md §3);
 // - Link Texts and Gematriya Count were said to cover "the whole document"
-//   with nothing selected; both read the open tab's body only, and Unlink
+//   with nothing selected (the Gematriya dialog itself said "Entire
+//   document"); both read the open tab's body only, and Unlink
 //   Sources is the one command that visits every tab, header, footer and
 //   footnote;
 // - Notes was described as starting on Omit (the default is Separate);
@@ -59,6 +60,22 @@ test('no document says Link Texts or Gematriya Count covers the whole document w
     const text = read(file);
     assert.match(text, /body of the tab you have open/, file);
     assert.match(text, /Unlink Sources[^|]{0,400}?every tab/, file);
+  }
+});
+
+test('the Gematriya Count dialog names the scope the server counts', () => {
+  // With no selection, getGematriyaStats_ counts doc.getBody(): the open tab's
+  // body. The dialog said "Entire document" for it.
+  const server = fs.readFileSync(path.join(ROOT, 'apps-script/server/menu.gs'), 'utf8');
+  const stats = server.slice(server.indexOf('function getGematriyaStats_'));
+  assert.match(stats.slice(0, stats.indexOf('\n}')), /doc\.getBody\(\)\.getText\(\)/);
+
+  const dialog = readAppScriptFile('gematriya-count.html');
+  assert.ok(dialog.includes(`'Selected text' : "This tab's body"`), 'the scope badge');
+  assert.ok(dialog.includes(`'selection' : "body of this tab"`), 'the empty-state message');
+  assert.doesNotMatch(dialog, /Entire document|'document'\)/);
+  for (const file of [...DOCUMENTS, 'docs/live-test-checklist-2.0.0.md']) {
+    assert.doesNotMatch(read(file), /Entire document/, file);
   }
 });
 

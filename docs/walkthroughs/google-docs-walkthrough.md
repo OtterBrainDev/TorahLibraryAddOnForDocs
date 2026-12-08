@@ -500,7 +500,7 @@ sefaria.org hyperlinks from all tabs, including headers, footers, and
 footnotes. It is the one command that reaches every tab; the others work on
 the selection or the tab you have open. To show this action after restoring the 1.0-style Factory preset, enable Unlink Sources and its Quick Actions submenu in **Preferences → Menu Bar**, or move Unlink Sources to the main menu. Linked words and other hyperlinks stay in place. **Gematriya Count**
 totals the gematria of the selected Hebrew, or of the open tab's body when
-nothing is selected (its dialog says *Entire document*).
+nothing is selected (its dialog says *This tab's body*).
 
 ## Link Texts with Sefaria
 

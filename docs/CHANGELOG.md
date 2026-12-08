@@ -58,6 +58,11 @@ search, not repairs.
 
 ### Fixes
 
+- **Gematriya Count said *Entire document*** with nothing selected, though it
+  counts only the body of the tab you have open (not headers, footers,
+  footnotes or other tabs). Its dialog now says *This tab's body*, and *No
+  Hebrew letters found in the body of this tab.* when there are none. What it
+  counts is unchanged.
 - **One verse could fill the result list.** The first 24 hits were cut to ten
   before they were merged by passage, so "let there be light" listed a single
   row, Genesis 1:3.
@@ -216,9 +221,8 @@ else in the add-on changes.
   server: while its window is open the list passes through Apps Script and a
   one-hour user-cache entry, as `PRIVACY.md` §3 says. Link Texts and Gematriya
   Count are described as working on the selection or the open tab's body
-  (Help said "whole document" for Gematriya; its dialog's *Entire document*
-  label is unchanged), and Unlink Sources as the one command that reaches
-  every tab. The walkthroughs tell apart an unavailable edition that blocks
+  (Help said "whole document" for Gematriya; for its dialog's label see
+  *Fixes*), and Unlink Sources as the one command that reaches every tab. The walkthroughs tell apart an unavailable edition that blocks
   Add Source, a passage with gaps, and a translation skipped or omitted from a
   multi-translation insert; describe a translation's right-to-left or
   left-to-right direction; list all nine transliteration styles with
