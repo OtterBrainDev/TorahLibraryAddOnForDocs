@@ -192,6 +192,11 @@ else in the add-on changes.
   smaller (or larger) than the English*, and About → New in 2.0 lists it.
 - **Schema number.** The live test checklist and the review notes named
   preference schema 34 as current; it is 35.
+- **Notes default in the release notes.** The release notes (*What's new*),
+  *What works differently from Sefaria for Google Docs*, still said Notes
+  starts on Omit, as did the draft upgrade notice and a comment beside the
+  default in `preferences.gs`. They now say Separate, the default since
+  2026-11-25, and describe Separate, Inline and Omit. Nothing else changes.
 
 ### A Slides add-on is started (not released, not yet run in Google Slides)
 

@@ -261,7 +261,7 @@ closing it does not change values or fetch the passage again.
 
 | Group | Controls and behavior |
 | --- | --- |
-| **Text and notes** | **Vowels:** Off / Tanakh / On. **Cantillation:** Off / Tanakh / Torah. **Hebrew punctuation** and **Translation punctuation** are independent. **Commentary:** Default / Combine / Drop, following the supported conventions below. **Notes:** Omit / Inline / Separate for marked source footnotes in either language. |
+| **Text and notes** | **Vowels:** Off / Tanakh / On. **Cantillation:** Off / Tanakh / Torah. **Hebrew punctuation** and **Translation punctuation** are independent. **Commentary:** Default / Combine / Drop, following the supported conventions below. **Notes:** Separate (the default) / Inline / Omit for marked source footnotes in either language. |
 | **References and numbering** | **Link source title** and **Link translation title** independently link each title to Sefaria. **Citation** adds the editions and licenses below the passage. **Line numbers** numbers each verse or line; chapter crossings add headings. |
 | **Fonts and appearance** | **Source title**, **Hebrew text**, **Translation title** and **Translation text** buttons open Font and Size. A blank size matches the text where you insert. **Colour, style and more…** opens Preferences. |
 
