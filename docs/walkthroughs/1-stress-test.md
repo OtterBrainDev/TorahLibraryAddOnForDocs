@@ -1,7 +1,6 @@
 # Walkthrough 1 — Stress test
 
-**Audience:** the maintainer and anyone doing QA before the add-on goes to
-Sefaria. **Time:** 2–3 hours. **Goal:** find what breaks, not show what works.
+**Audience:** anyone doing QA before a release. **Time:** 2–3 hours. **Goal:** find what breaks, not show what works.
 
 This goes further than [`docs/live-test-checklist-2.0.0.md`](../live-test-checklist-2.0.0.md).
 That checklist asks whether each change landed. This walkthrough
@@ -32,10 +31,9 @@ should say so.
 
 ## Known suspects going in
 
-Found while writing this walkthrough, by reading the code. K1–K5, K8 and K9
-are fixed on this branch, each with a pinning test; the steps below now check
-the fixed behaviour. K6 and K7 are left as they are: the add-on people move
-from, Sefaria for Google Docs, stores no preferences, so there is nothing to
+Found by reading the code. K1–K5, K8 and K9 are fixed, each with a pinning
+test; the steps below check the fixed behaviour. K6 and K7 are left as they
+are: Sefaria for Google Docs 1.0 stores no preferences, so there is nothing to
 carry over.
 
 | # | Was | Fix | Status |

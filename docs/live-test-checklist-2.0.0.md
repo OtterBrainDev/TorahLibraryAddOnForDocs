@@ -365,10 +365,11 @@ Build one test document containing, in this order:
 
 ## N. Sefaria v3 migration (pending)
 
-Added 2026-11-24 for the migration described in
-[the technical handoff](sefaria-api-migration.md). These checks are **not yet
-run in Google Docs**. Run them against the migration commit's HEAD deployment
-and record that commit below. Automated live API checks do not replace them.
+These checks cover text retrieval through Sefaria's Texts v3 API, described
+in [`sefaria-api-migration.md`](sefaria-api-migration.md). They are **not yet
+run in Google Docs**. Run them against a test deployment of the HEAD under
+test and record its commit in the Results table. Automated live API checks do
+not replace them.
 
 | # | Check | Expected |
 | --- | --- | --- |
@@ -382,20 +383,17 @@ and record that commit below. Automated live API checks do not replace them.
 | N8 | Preview and insert a Tanakh passage and `Berakhot 2a` with vowel, cantillation, punctuation and divine-name options; include transliteration | Existing Hebrew filters and transliteration remain consistent with the chosen options; source markup and current Commentary behavior are preserved |
 | N9 | Repeat a passage lookup, change editions, and try `Fakebook 99:99`; also search Voices and Lexicon | Repeated lookups and edition changes still work; an unknown reference is a normal miss; Voices/ Lexicon remain usable through their existing endpoints |
 
-The separately reported selection-reset and commentary/footnote fixes are
-prepared on the A–D follow-up branch. Section O verifies them independently;
-passing the API migration checks alone does not mark those fixes complete.
+Section O covers edition persistence, commentary and notes separately;
+passing N alone does not verify them.
 
 ---
 
-## O. Edition persistence, commentary and notes — A–D (pending)
+## O. Edition persistence, commentary and notes (pending)
 
-Added 2026-11-24 for branch `fix/edition-commentary-notes-20261124`, based on
-the v3 migration. **All checks below are pending in Google Docs.** Use a HEAD
-deployment containing both changes, record its commit and schema (**32** for
-the A–D branch; **33** when the launch-defaults follow-up is included), and
-compare the selected edition names, sidebar preview and inserted document.
-The offline and live API tests do not replace these checks.
+**All checks below are pending in Google Docs.** Record the test deployment's
+commit and preference schema, and compare the selected edition names, sidebar
+preview and inserted document. The offline and live API tests do not replace
+these checks.
 
 | # | Check | Expected |
 | --- | --- | --- |
@@ -419,17 +417,15 @@ The offline and live API tests do not replace these checks.
 | O13 | Account A: upgrade from schema 31 without resetting; Account B: install fresh. Change Notes, save a profile, export/import Text and layout, reopen the sidebar, and use Revert / Save as defaults | Both start with Notes: Separate when unset. Accounts with an existing Notes value keep it. The chosen note mode survives each intended settings route; session-only changes stay session-only and saved values are not overwritten |
 | O14 | Set Notes in saved Preferences, then compare Add Source, Insert from Selection, Link Texts (including Customize this insertion), and Surprise Me; inspect Help and tooltips | Each action uses its documented saved/session/one-pass options. Help names supported editions, independent Notes modes, preservation of unknown/malformed conventions and the absence of native footnotes; no broad claim that all bold or brackets are commentary |
 
-Record any failure by check ID in the existing Results table below. No
-Apps Script deployment or release is implied by this section's presence.
+Record any failure by check id in the Results table below.
 
 ---
 
-## P. Launch compatibility and defaults review (pending)
+## P. Compatibility and defaults (pending)
 
-Added 2026-11-24 for `review/launch-defaults-help-20261124`, schema **33**.
 These cases supplement N and O. They remain **NOT RUN in Google Docs**;
 offline coverage and live Sefaria API checks are recorded in
-[the handoff](sefaria-api-migration.md#launch-review--compatibility-defaults-and-documentation).
+[`sefaria-api-migration.md`](sefaria-api-migration.md#verification).
 
 | # | Starting state and action | Expected / evidence to record |
 | --- | --- | --- |
@@ -439,19 +435,18 @@ offline coverage and live Sefaria API checks are recorded in
 | P4 | In an authorized test account, change the three workflow modes, Commentary and Notes, then use Profiles → Reset active profile; export Text and layout and reopen the sidebar | Voices Citation, Voices transliteration None, Lexicon Full entry, Commentary Default and Notes Separate agree in Preferences, export and sidebar. The chosen Simple / Everything interface remains unchanged. Restore the test account's original settings afterward. |
 | P5 | Choose a confirmed partial edition over a range; record the exact passage and edition, compare it on Sefaria, and inspect Line by line on/off | Missing segments stay gaps and are not borrowed from another edition. A listed edition is not a guarantee of complete coverage. Check Help's explanation; there is no per-verse completeness notice in this build. |
 | P6 | Time the first preview, a repeated lookup and an edition change; run a representative Link Texts scan on a test document | Record actual time and any Apps Script quota/timeout error, browser and exact HEAD commit. Metadata preflight adds work; API-only timings do not establish sidebar performance. Do not assign a pass without observing the core tasks complete. |
-| P7 | Follow the returning-user and new-user scripts, open Help → About → What's new, and follow a Help link to the Notes guidance | Labels match the implemented UI, the supported commentary editions and Notes choices are clear, saved defaults are distinguished from session changes, and no page promises exact pagination or a preview of every selected translation. With the later sidebar follow-up included, use Q to verify its implemented grouping. |
+| P7 | Follow the returning-user and new-user scripts, open Help → About → What's new, and follow a Help link to the Notes guidance | Labels match the implemented UI, the supported commentary editions and Notes choices are clear, saved defaults are distinguished from session changes, and no page promises exact pagination or a preview of every selected translation. Use Q1–Q5 to verify the sidebar grouping. |
 
-Record results and failures in the existing table below, identifying N/O/P
-case IDs. Neither this section nor source-updated tutorials establish a
-tested deployment or a completed demonstration recording.
+Record results and failures in the Results table below, identifying N/O/P
+check ids. Source-checked tutorials are not a tested deployment or a
+demonstration recording.
 
 ---
 
-## Q. Sidebar grouping and senior walkthrough (pending)
+## Q. Sidebar grouping and insertion safeguards (pending)
 
-Added 2026-11-24 for the updated PR #60, **2.0.0 pending release, schema 33**.
-All cases remain **NOT RUN in Google Docs**. The source suite has 1,032
-passing tests; no native browser rendering or Docs run is implied. Record the
+All cases remain **NOT RUN in Google Docs**. The automated tests do not cover
+native browser rendering or a Docs run. Record the
 exact commit/test deployment, browser, sidebar width and starting settings.
 Use an authorized disposable document and restore temporary defaults and
 profiles afterward.
@@ -473,8 +468,8 @@ profiles afterward.
 | Q13 | Confirm a segment emptied by Commentary/Notes. Insert it with another translation, then change options to restore its content | Empty block omitted with explanation, edition remains selectable. All-empty output fails before editing. Only truly unavailable editions affect availability. Record exact fixture/options; synthetic test data does not establish a live fixture. |
 
 Record Q results in the same Results table as N/O/P. Browser layout, native
-keyboard traversal, actual Apps Script execution and tutorial recordings
-remain separate from source/test verification.
+keyboard traversal and actual Apps Script execution are verified only here,
+not by the automated tests.
 
 ---
 
@@ -559,7 +554,7 @@ checklist was run against the code that shipped.
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
 
-### Q — selection and onboarding follow-up (pending live verification)
+### Q — selection and onboarding (pending live verification)
 
 | Case | Action | Expected |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ the add-on under **Extensions → Sefaria for Google Docs → Help**, or the
 **Help** button at the bottom of the sidebar.
 
 This copy describes the current source. Release and live-test status are
-recorded in the [project handoff](../sefaria-api-migration.md); these instructions
+recorded in the [Sefaria API notes](../sefaria-api-migration.md); these instructions
 do not establish that a Marketplace release or a recorded tutorial exists.
 
 ## Getting the add-on

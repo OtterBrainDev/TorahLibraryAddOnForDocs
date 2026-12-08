@@ -41,6 +41,8 @@ For each page below, do these in order:
 - [ ] old behavior preserved
 
 ### AI lesson
+The AI lesson feature is not part of the add-on.
+
 - [ ] ui_head included
 - [ ] APP_CONFIG added
 - [ ] shared JS loaded

@@ -151,7 +151,7 @@ INCLUDE_RE = re.compile(r"""include\s*\(\s*['\"]([^'\"]+)['\"]\s*\)""")
 # add-on's (apps-script-slides/): the shared sidebar, copied under core/, and
 # its own Preferences dialog, length warning and Help.
 ENTRY_TEMPLATES = [
-    "sidebar.html", "preferences.html", "ai_lesson.html", "surprise-me.html",
+    "sidebar.html", "preferences.html", "surprise-me.html",
     "help-modal.html", "feedback-modal.html", "release-notes.html",
     "gematriya-count.html", "session-library-modal.html", "linker-results.html",
     "first-run-setup.html", "startup-fallback.html",
@@ -278,7 +278,7 @@ from pathlib import Path
 # Treat these as top-level entry-point templates; they don't need to be
 # `include()`d from another template to be considered in use.
 ENTRY_TEMPLATES = {
-    "sidebar.html", "preferences.html", "ai_lesson.html",
+    "sidebar.html", "preferences.html",
     "surprise-me.html", "help-modal.html", "feedback-modal.html",
     "release-notes.html", "gematriya-count.html",
     "session-library-modal.html", "linker-results.html",

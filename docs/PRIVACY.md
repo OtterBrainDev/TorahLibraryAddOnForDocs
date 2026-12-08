@@ -107,7 +107,7 @@ Center) open only if you click them.
 
 The add-on's own icons are bundled into the add-on and load from nowhere.
 The add-on's icon in the Docs **Extensions** menu is fetched by Google, not
-by your browser from us.
+by your browser.
 
 ## 3. What is stored, and where
 
@@ -155,9 +155,8 @@ your browser's site data removes all of the sidebar history.
 
 **Nothing else is stored.** Specifically:
 
-- There is **no server** operated by this add-on's authors. There is nowhere
-  for your data to be sent to or retained by us, because there is no "us"
-  in the data path at all.
+- There is **no server** operated by this add-on's authors, so nothing in
+  the data path can send your data to them or keep it.
 - There are **no analytics**, no telemetry, no usage tracking, no crash
   reporting.
 - There are **no cookies** and no advertising identifiers.

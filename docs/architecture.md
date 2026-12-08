@@ -33,7 +33,6 @@ the storage layers, and the RPC surface. It is deliberately under
               │ templates into one of:   │
               │  sidebar.html            │
               │  preferences.html        │
-              │  ai_lesson.html          │
               │  surprise-me.html        │
               │  help-modal.html         │
               │  feedback-modal.html     │
@@ -135,9 +134,6 @@ controls inline.
   - `utils.gs` — small shared helpers.
 - `apps-script/triggers.gs` — the `onInstall` / `onOpen` simple
   triggers. Kept at the project root deliberately (see its header).
-- The AI lesson feature (formerly `AiLessonGateway.gs`) is detached:
-  its source is preserved under `reference/ai-lesson/`, which is not
-  pushed, and its sidebar UI on the OtterBrainDev `ai-shiur` branch.
 - `apps-script/attribution.gs` — dual-mode (server + Node test) pure
   helper for English translation attribution lines.
 - `apps-script/gematriya.gs` — gematriya numerals.
@@ -176,7 +172,7 @@ Some available editions have incomplete coverage: align by chapter/verse,
 preserve gaps and do not substitute another edition's words. Validate the
 requested output before modifying the document.
 
-See [the migration handoff](sefaria-api-migration.md) for the full endpoint
+See [the Sefaria API notes](sefaria-api-migration.md) for the full endpoint
 inventory, observed service behavior and validation boundary. Run
 `npm test` and, for relevant changes, the opt-in read-only
 `node tools/check-sefaria-v3.js` (Node 22+ and Python 3). This exercises
@@ -205,7 +201,7 @@ bracketed additions (Silverstein's Rashi Chumash, Rashi Ketuvim and Mishnah
 with Bartenura), listed in `SOURCE_COMMENTARY_EDITIONS_`. Unknown conventions
 preserve text and source emphasis. Brackets are processed per original segment,
 with nested brackets supported and malformed segments preserved whole.
-The [handoff](sefaria-api-migration.md) records the primary-source evidence.
+The [Sefaria API notes](sefaria-api-migration.md) record the primary-source evidence.
 
 Sidebar option refreshes carry the selected translation and source edition,
 including ordered multiple translations. A callback rechecks its request

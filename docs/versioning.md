@@ -164,10 +164,9 @@ a test of a fix.
   number is not a label; it gates whether existing users' data gets touched.
 - **Never hand-edit a file under `test/ui/snapshots/`.** Regenerate with
   `UPDATE_UI_SNAPSHOTS=1 npm test` and read the resulting diff. A snapshot
-  edited by hand has already lost the property it exists to guarantee — this has
-  happened here before, and left the suite red on a branch.
+  edited by hand has already lost the property it exists to guarantee.
 - **If a change will need a release and you were not asked for one**, say so in
   your summary rather than doing it silently. The person releasing needs to know
   what the next 2.0.X carries.
-- **State the version you tested against** when reporting results. "Works on my
-  branch" is not checkable later; "2.0.0, schema 30" is.
+- **State the version you tested against** when reporting results. "Works for me"
+  is not checkable later; "2.0.0, schema 30" is.

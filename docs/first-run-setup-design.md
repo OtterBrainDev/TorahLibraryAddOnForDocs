@@ -3,8 +3,7 @@
 > **Status:** Implemented (steps 1–4 of §13). Release (step 5) pending.
 > **Target release:** 2.0.0, the first Marketplace release
 >
-> Where the implementation differs from the first draft, the text below says
-> what was built and why; §14 lists the differences in one place.
+> The text below describes what was built; §14 adds implementation notes.
 > **Preference schema:** 19 → 20
 
 ---
@@ -65,13 +64,12 @@ from inside a document. Installs from the Marketplace website, and installs an
 admin pushes to a whole organization, never run it. So setup is driven by a
 stored flag, checked on first use.
 
-| User | How we can tell | Setup shown? | Interface mode |
+| User | How the add-on can tell | Setup shown? | Interface mode |
 | --- | --- | --- | --- |
 | New, installed from inside a document | `onInstall` fires; no schema stored | Yes, straight after install (replaces the Release Notes dialog) | Chosen in setup |
 | New, installed from the Marketplace website or by an admin | No schema stored at first open | Yes, the first time they open the sidebar | Chosen in setup |
-| Upgrader from the current add-on (schema 1–19) | Schema stored | **No** | Full, set by migration |
-| Someone coming from Sefaria for Google Docs | A separate add-on with separate storage, which stores no preferences anyway: no schema stored, so a new user here | Yes; screen 1 has "I've used Sefaria for Google Docs" | Chosen in setup; dismissing keeps Full |
-| Legacy user of the original published add-on | No schema stored (that add-on stored no preferences), so indistinguishable from a new user | Yes; as a new user (no settings to keep, so no "Keep my settings") | Chosen in setup; dismissing keeps Full |
+| Upgrader from an earlier 2.0 build (schema 1–19) | Schema stored | **No** | Full, set by migration |
+| User of Sefaria for Google Docs 1.0 | 1.0 stored no preferences: no schema stored, so indistinguishable from a new user | Yes; screen 1 has "I've used Sefaria for Google Docs 1.0" (no settings to keep, so no "Keep my settings") | Chosen in setup; dismissing keeps Full |
 
 Help's *Coming from Sefaria for Google Docs* topic and walkthrough 4 are for
 the first of those two rows: where that add-on's three commands went, and what
@@ -115,7 +113,7 @@ For a new user that is the code default. Clicking **Continue** through every
 screen without touching anything changes no content preference. Only the
 interface-mode choice on screen 3 writes something new.
 
-### Screen 1: "What will you mostly use Torah Library for?"
+### Screen 1: "What will you mostly use Sefaria for Google Docs for?"
 
 One choice, large cards with an icon and one line each:
 
@@ -125,16 +123,15 @@ One choice, large cards with an icon and one line each:
 | **Preparing source sheets** | Classes, shiurim, study partners |
 | **Academic writing** | Papers, articles, books with citations |
 | **I've used Sefaria for Google Docs 1.0** | Continue applies the familiar preset immediately; no further customization screens |
-| **Keep my settings** *(only with settings to keep)* | I've set up Torah Library before; change nothing |
+| **Keep my settings** *(only with settings to keep)* | I've set up version 2.0 before; change nothing |
 
 **Keep my settings** skips to the done screen with no changes. It is hidden
 unless the person has settings of their own (`hasSavedSettings`, from
 `firstRunHasSavedSettings_` in `server/first-run.gs`): setup was finished or
 dismissed before (Help → Run setup again), or a stored setting differs from
 its default. At install nobody has any (onInstall seeds the defaults, and
-Sefaria for Google Docs stores none), so a first run never offers it. It
-replaced "I've used Torah Library before" on screen 1 (2026-11), which no one
-installing could truthfully pick. A future upgrade that wants to show setup
+Sefaria for Google Docs 1.0 stores none), so a first run never offers it. A
+future upgrade that wants to show setup
 to existing users again sets `first_run_setup` back to `pending` in a
 migration; their own settings make the card appear.
 
@@ -183,7 +180,8 @@ Two cards, each with a small screenshot of the sidebar in that mode:
 
 "You're set." Then three lines:
 
-- "Open the sidebar from Extensions → Torah Library → Texts."
+- "Open the sidebar from Extensions → Sefaria for Google Docs → Texts (or Add
+  Sources with Sefaria)."
 - "Highlight a reference like *Genesis 1:1* and choose **Insert Source from
   Selection**."
 - "Change any of this in Preferences. Run setup again from Help."
@@ -265,13 +263,11 @@ The customizable menu already has this limitation; Simple mode inherits it.
 | Footer: Help, Feedback | Shown | Shown |
 | Experimental (🧪) | Hidden | As today (off unless enabled) |
 
-There is no "More options" disclosure (removed in 2026-10 at the owner's
-request): what Simple mode hides (the result sort and Restore Corpus) comes
+There is no "More options" disclosure: what Simple mode hides (the result sort and Restore Corpus) comes
 back with Preferences → Interface → Everything.
 
-**Preferences → Sidebar (schema v29, 2026-11).** Simple mode first hid the
-Texts / Voices / Lexicon tabs while in Texts (decision 3 in §12). At the
-owner's request they now show in both interfaces, and a *Sidebar* tab in
+**Preferences → Sidebar (schema v29, 2026-11).** The Texts / Voices /
+Lexicon tabs show in both interfaces (decision 3 in §12), and a *Sidebar* tab in
 Preferences (both interfaces, saved with Save) chooses what the sidebar
 shows: the Voices and Lexicon tabs (`show_voices_tab`, `show_lexicon_tab`;
 Texts has none), the Quick Actions buttons (`sidebar_quick_actions_hidden`)
@@ -504,7 +500,7 @@ pattern, so its migration test cites that row.
   shul rabbis writing divrei Torah, students, academics. What the listing
   promises then matches the first thing each user sees.
 - **Graduating users:** after a Simple-mode user's 25th insert, one tip in the
-  sidebar: "Did you know Torah Library can link every citation in a document to
+  sidebar: "Did you know Sefaria for Google Docs can link every citation in a document to
   Sefaria?" with **Show me** (opens Link Texts) and **Don't show tips**. Shown
   once. Counting inserts across sessions needs a stored counter, which means
   another preference key, migration and schema bump. So the tip is out of scope
@@ -517,8 +513,7 @@ release that ships this, not before.
 
 ## 12. Decisions
 
-The draft's open questions, settled as recommended when the design was
-approved:
+Settled:
 
 1. **The `he-top` preset for the "quoting" answer** (§5): kept.
 2. **A new user who dismisses setup** keeps Full: a legacy user of the original
@@ -549,7 +544,7 @@ green.
 
 ---
 
-## 14. Differences from the first draft
+## 14. Implementation notes
 
 - `ui_mode` is not a `SETTINGS` key (§7); `setUiMode` is the only writer.
 - Setup is marked done when shown, not when dismissed (§3), because the dialog
@@ -563,7 +558,7 @@ green.
 
 ## Launch follow-up: legacy preset and explicit rerun
 
-The version 1.0 choice now applies the documented familiar layout/menu and quiet linking in one step. Automatic divine-name substitution is off; current attribution and privacy safeguards are retained. Both optional tools are disabled and the Texts menu is Add Sources with Sefaria. Other paths expose Voices and Lexicon checkboxes independently. The rerun entry opens a keep/reset choice first. Keep preselects the current values without purpose-based overrides; Reset writes canonical active defaults, preserving named profile snapshots and the upload acknowledgement. No preference changes occur until the restart choice is confirmed. The former three-screen legacy description above is historical.
+The version 1.0 choice now applies the documented familiar layout/menu and quiet linking in one step. Automatic divine-name substitution is off; current attribution and privacy safeguards are retained. Both optional tools are disabled and the Texts menu is Add Sources with Sefaria. Other paths expose Voices and Lexicon checkboxes independently. The rerun entry opens a keep/reset choice first. Keep preselects the current values without purpose-based overrides; Reset writes canonical active defaults, preserving named profile snapshots and the upload acknowledgement. No preference changes occur until the restart choice is confirmed. Where the text above describes the 1.0 choice differently, this section is what the code does.
 
 ### Preferences follow-up
 
