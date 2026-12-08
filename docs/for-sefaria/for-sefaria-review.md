@@ -130,7 +130,9 @@ Google's full review.
    run yet. Its last part is run on the real listing right after release.
 
 6. **Tell users beforehand.** [`upgrade-notice-2.0.0.md`](upgrade-notice-2.0.0.md)
-   is a draft.
+   is a draft. The Help Center's section for the add-on describes 1.0;
+   [`help-center/`](help-center/README.md) has it rewritten for 2.0, ready to
+   publish on release day.
 
 7. **Release** as [`marketplace-listing.md`](marketplace-listing.md) §6 sets
    out, with the checklist in section 4 below.
