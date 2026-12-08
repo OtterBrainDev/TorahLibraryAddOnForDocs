@@ -204,9 +204,9 @@ else in the add-on changes.
   as a micromamba or Miniconda environment. The repository structure lists
   the files that exist now, and its documents are links.
 - **Documents for Sefaria in one folder.** The review notes, the Marketplace
-  console package, the draft upgrade notice, the pre-upstream review and the
-  store assets moved to `docs/for-sefaria/`, with an index. `docs/PRIVACY.md`
-  stays where the add-on links to it.
+  console package, the draft upgrade notice and the store assets moved to
+  `docs/for-sefaria/`, with an index; the August 2026 engineering review is in
+  `docs/archive/`. `docs/PRIVACY.md` stays where the add-on links to it.
 - **The end-user guide** (`google-docs-walkthrough.md`) moved into
   `docs/walkthroughs/`, beside the five demo scripts.
 - **Walkthroughs caught up with the code.** Preferences save to This Document

@@ -1,16 +1,10 @@
 # Sefaria for Google Docs 2.0 — upgrade notice
 
-Drafted 2026-11-19 against the 2.0.0 release candidate. **Draft, not sent or
-published.** It applies only if Sefaria publishes 2.0 through the Apps Script
-project behind its existing listing (path A in
-[`for-sefaria-review.md`](for-sefaria-review.md) §1). Sefaria's approval and
-the release date are not established.
-
-Source copy reconciled on 2026-11-25 for the candidate's insertion options,
-edition selection, Commentary and Notes, selection actions, legacy setup,
-Help and profile-aware Import/Export. In-place upgrade behavior
-and the new Google Docs checks still need live verification before this
-notice is sent.
+**Draft, not sent or published.** It applies only if Sefaria publishes 2.0
+through the Apps Script project behind its existing listing (path A in
+[`for-sefaria-review.md`](for-sefaria-review.md) §1). It describes the 2.0.0
+release candidate; what an upgraded user sees still needs to be confirmed
+live (the live test checklist's section U) before it is sent.
 
 ---
 
@@ -106,7 +100,7 @@ Release date: [to be confirmed].
 - **No in-place upgrade has been run live.** What an upgraded user sees is
   read from the code. The live test checklist's section U is that run; it
   needs Sefaria's 1.0 project and has not been done.
-- **The candidate's logo and GitHub links are still The Merkaz's**
+- **The add-on's logo and GitHub links do not point to Sefaria yet**
   (`for-sefaria-review.md` §3); its name, support, privacy and terms links are
   Sefaria's. Sefaria's privacy policy needs to cover saved settings and the
   text *Link Texts with Sefaria* sends.
