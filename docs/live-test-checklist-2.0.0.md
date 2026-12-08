@@ -187,7 +187,7 @@ against the screenshot taken before the push.
 | F3b | Open Versions at normal sidebar width in Stacked and side by side. Hover, focus, and activate each available ⓘ. Press Escape | Each picker has one labeled heading and its count. Help is visible on hover or focus, fits the sidebar, adds no row, and can be dismissed without toggling the accordion. Multi-selection help appears only when the layout supports it |
 | F4 | Type `français`, then `French`, `צרפתית` and `fr` in the filter box above the list; with a hidden pick, Ctrl/Cmd-click a visible version, then plain-click one | Each lists the French translations; filtering alone preserves all picks; Ctrl/Cmd adds/removes one and retains hidden picks; plain click replaces the entire selection |
 | F4a | Select French in the Texts search language menu and search a title and a verse. Add English, then choose Any. | A result must contain text in at least one selected translation language. Title and fuzzy candidates are checked too. Any restores unfiltered results. |
-| F4a | Preview Genesis 1:1. Under **Source editions**, choose **Tanach.us (full edition)** and toggle Vowels and Cantillation. Compare Miqra according to the Masorah. Repeat with an already selected pre-stripped Tanach.us edition | The full Tanach.us edition is one choice, its two pre-stripped forms are normally hidden, and an active pre-stripped choice remains selectable. The marks follow the controls on the full edition. Insertion and citation retain the actual Sefaria edition title |
+| F4b | Preview Genesis 1:1. Under **Source editions**, choose **Tanach.us (full edition)** and toggle Vowels and Cantillation. Compare Miqra according to the Masorah. Repeat with an already selected pre-stripped Tanach.us edition | The full Tanach.us edition is one choice, its two pre-stripped forms are normally hidden, and an active pre-stripped choice remains selectable. The marks follow the controls on the full edition. Insertion and citation retain the actual Sefaria edition title |
 | F5 | Insert the multi-selection with **Link title to Sefaria** and **Citation** on | One block per translation, in pick order, each titled once with its version; each link opens that translation; a blank line after every citation, including the last; every block formatted like the first |
 | F6 | Deuteronomy 6:4's translation list; then Preferences → Search → Advanced → **Show unavailable translations** | A translation with no text for the verse (the Yiddish) is not listed; with the setting on, it is listed greyed out, *unavailable for this ref* |
 | F7 | Untick a language in Preferences → Search → **Translation Languages** | It leaves the version list and the search language filter |
@@ -196,7 +196,7 @@ against the screenshot taken before the push.
 | F10 | Search `Genesis`, choose Chapter 2 in its table of contents and select **Open section**. Repeat with a daf in `Berakhot` and a named section in `Pesach Haggadah` | Add Source stays disabled at the root. Opening a section loads just that section and enables insertion when its text is ready |
 | F11 | `Shulchan Arukh, Orach Chayim 669` | Inserts in full: Hebrew, translation and credit |
 | F12 | `Siddur Rashi 308` (a text with no translation) | Hebrew alone, no empty *(Translation)* heading; its title reads רש"י, not `&quot;` |
-| F13 | Hebrew for a text that uses thin spaces (the ref where `&thinsp;` was reported) | No literal `&thinsp;` (or any `&…;`) in the document |
+| F13 | `Psalms 23:5-6` in Hebrew, Hebrew Punctuation on (the default edition, *Miqra according to the Masorah*, puts a thin space `&thinsp;` before each paseq ׀; `Exodus 20:4` has several) | No literal `&thinsp;` (or any `&…;`) in the document; a space, then the paseq |
 | F14 | Switch off the network; **Add Source**, and **Insert Source from Selection** | Both say Sefaria couldn't be reached — not "no match" |
 
 ---
@@ -473,6 +473,48 @@ not by the automated tests.
 
 ---
 
+## R. Preference controls and profile transfer (pending)
+
+| Case | Action | Expected |
+| --- | --- | --- |
+| R1 | Disable Voices and Lexicon in Sidebar; Save; switch Simple → Everything → Simple | Both remain absent from sidebar/menu and editor; Add Sources with Sefaria stays the Texts label; unrelated preferences unchanged |
+| R2 | Edit vowels or typography without saving; switch interfaces | Form edits remain unsaved and intact; only the mode-driven menu baseline is updated |
+| R3 | In Everything, click the pencil above Profiles and rename | Renames only the current profile; tooltip and accessible label; no apparent profile row named Rename |
+| R4 | In Simple, open Import/Export; export and import a file | No profile picker; active preferences updated; Simple stays active |
+| R5 | In Everything, choose an inactive profile; export with a different unsaved active font | File uses saved inactive values, not the active form; no profile switch |
+| R6 | Import only Text and layout into inactive profile while active form has edits | Inactive profile updated; active edits and other groups untouched |
+| R7 | Import shared settings with and without opt-in | Shared keys excluded unless enabled and group checked; mode unchanged |
+| R8 | Close with Escape or close button; reopen and change target after file preview | Focus returns to Import/Export; target change refreshes preview |
+| R9 | Open transfer dialog, then change active profile in another document | Stale identity rejected; no preference writes |
+
+---
+
+## S. Shared insertion control parity (pending)
+
+| Case | Action | Expected |
+| --- | --- | --- |
+| S1 | In Preferences, open Insertion → Insertion Defaults → Texts in Simple and Everything | Notes sits directly below Commentary, with Separate / Inline / Omit and one selected value. Both rows show ⓘ help on hover and keyboard focus. Repeat in the sidebar at its default narrow width and check the Commentary label and icon have separate space. |
+| S2 | Save Notes: Inline, open sidebar Text and notes; change to Separate for the session, reopen Preferences | Sidebar starts Inline; Separate is temporary until Save as defaults; Preferences still shows Inline. Save as defaults, reopen, verify Separate. |
+| S3 | Compare all shared controls in Preferences and sidebar; change Display to Original, Both, Translation | Notes remains applicable in each; Preferences keeps defaults editable for other display choices; sidebar hides only inapplicable or explicitly disabled controls. |
+| S4 | Switch saved profile and use Import/Export or Reset to Defaults; inspect Notes and other shared options | Notes follows the active saved profile or defaults. In a document inheriting the account menu, Restore Factory preset returns Notes to Separate and the menu starts with Add Sources with Sefaria, Link Texts with Sefaria, and Transform Divine Names in that order, followed by Preferences and Help. Quick Actions, Gematriya Count, and Unlink Sources are hidden. |
+| S5 | Run Link Texts → Customize this insertion; choose Notes with either language | Notes is available outside the language sections and applies only to the pass until Save as defaults. |
+| S6 | Reopen the sidebar several times, including after a warm load. Trigger an operation from the Extensions menu and again from the sidebar where available | Controls respond on every open. Record when Google Docs displays its own script-status toast and whether the add-on provides operation-specific feedback. |
+
+---
+
+## T. Repeated citation detection (pending)
+
+| Case | Action | Expected |
+| --- | --- | --- |
+| T1 | No selection: repeat Genesis 1:1 on three lines and in a sentence; run Link Texts in both scanning modes and review modes | Every unlinked occurrence is represented and can link independently, not just the first. |
+| T2 | Repeat בראשית א:א in a Hebrew document, with the first occurrence already linked | Remaining copies are linked; existing link untouched. |
+| T3 | Include Genesis 1:10, Genesis 1:1-2, Rashi on Genesis 1:1, and ambiguous/ibid citations | Never link a substring or copy a context-dependent/ambiguous resolution. |
+| T4 | Select only two repeated citations; run Link Texts or Insert from Selection | Only occurrences inside the selection are eligible. |
+| T5 | Run review and quiet linking again after linking all repetitions | Previously linked occurrences remain untouched; no duplicate link rows. |
+| T6 | Use a document with a linked `בראשית א׳:א׳-ב׳` heading, Hebrew body text, and three unlinked `Genesis 1:1-2 (Edition name)` headings. Run Link Texts without a selection, reset, then repeat with the whole block selected and again with only the English text selected. Test both scan modes | All three English citations link at their own positions, the edition names stay plain, and the existing Hebrew link stays intact. Selected scans leave anything outside the selection untouched. |
+
+---
+
 ## U. In-place upgrade from version 1.0 — account D (pending)
 
 Run this before the release that replaces 1.0 on the existing listing
@@ -528,6 +570,22 @@ Record U results with account **D** in the Results table.
 
 ---
 
+## V. Selection and onboarding (pending)
+
+| Case | Action | Expected |
+| --- | --- | --- |
+| V1 | Highlight an entire paragraph containing Beresheet 1:1-2; choose Insert Source from Selection | Review or prefilled Texts fallback, not empty-selection error; no edit until confirmation |
+| V2 | Select two references with quiet linking saved | Both reviewed, Insert defaults on for exact matches, ambiguous rows require choice; quiet setting unchanged |
+| V3 | Select only the second of two identical citations; link; then repeat after an earlier edit or tab switch | Only the intended occurrence linked; stale selection fails safely |
+| V4 | Select part of a paragraph and multiple paragraphs or table cells; Link Texts in both scan modes | Only selected text uploaded/linked, or clear failure if the body mapping cannot be verified |
+| V5 | Gematriya Count on a selected full paragraph and without selection | Correct selection and open-tab body counts |
+| V6 | Fresh setup, choose 1.0 and Continue | Immediate completion, Add Sources with Sefaria, no Voices/Lexicon tabs or menu entries; quiet linking, no automatic name transform |
+| V7 | Other paths with each combination of optional tools | Saved checkboxes and matching menu labels after finish |
+| V8 | Each Help submenu command and tab-styled rerun button | Correct tab; wizard keep/reset choice, not overlapping dialogs |
+| V9 | Rerun Keep then Reset on test account with custom preferences and named profiles | Keep retains untouched values; Reset restores active defaults, retains saved profile snapshots and consent |
+
+---
+
 ## Reporting back
 
 For anything that fails, the useful report is:
@@ -553,53 +611,3 @@ checklist was run against the code that shipped.
 | Date | Tester | Account (A/B/C/D) | Apps Script version / commit | Result | Failures (check ids) |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
-
-### Q — selection and onboarding (pending live verification)
-
-| Case | Action | Expected |
-| --- | --- | --- |
-| Q1 | Highlight an entire paragraph containing Beresheet 1:1-2; choose Insert Source from Selection | Review or prefilled Texts fallback, not empty-selection error; no edit until confirmation |
-| Q2 | Select two references with quiet linking saved | Both reviewed, Insert defaults on for exact matches, ambiguous rows require choice; quiet setting unchanged |
-| Q3 | Select only the second of two identical citations; link; then repeat after an earlier edit or tab switch | Only the intended occurrence linked; stale selection fails safely |
-| Q4 | Select part of a paragraph and multiple paragraphs or table cells; Link Texts in both scan modes | Only selected text uploaded/linked, or clear failure if the body mapping cannot be verified |
-| Q5 | Gematriya Count on a selected full paragraph and without selection | Correct selection and open-tab body counts |
-| Q6 | Fresh setup, choose 1.0 and Continue | Immediate completion, Add Sources with Sefaria, no Voices/Lexicon tabs or menu entries; quiet linking, no automatic name transform |
-| Q7 | Other paths with each combination of optional tools | Saved checkboxes and matching menu labels after finish |
-| Q8 | Each Help submenu command and tab-styled rerun button | Correct tab; wizard keep/reset choice, not overlapping dialogs |
-| Q9 | Rerun Keep then Reset on test account with custom preferences and named profiles | Keep retains untouched values; Reset restores active defaults, retains saved profile snapshots and consent |
-
-### R — preference controls and profile transfer (pending live verification)
-
-| Case | Action | Expected |
-| --- | --- | --- |
-| R1 | Disable Voices and Lexicon in Sidebar; Save; switch Simple → Everything → Simple | Both remain absent from sidebar/menu and editor; Add Sources with Sefaria stays the Texts label; unrelated preferences unchanged |
-| R2 | Edit vowels or typography without saving; switch interfaces | Form edits remain unsaved and intact; only the mode-driven menu baseline is updated |
-| R3 | In Everything, click the pencil above Profiles and rename | Renames only the current profile; tooltip and accessible label; no apparent profile row named Rename |
-| R4 | In Simple, open Import/Export; export and import a file | No profile picker; active preferences updated; Simple stays active |
-| R5 | In Everything, choose an inactive profile; export with a different unsaved active font | File uses saved inactive values, not the active form; no profile switch |
-| R6 | Import only Text and layout into inactive profile while active form has edits | Inactive profile updated; active edits and other groups untouched |
-| R7 | Import shared settings with and without opt-in | Shared keys excluded unless enabled and group checked; mode unchanged |
-| R8 | Close with Escape or close button; reopen and change target after file preview | Focus returns to Import/Export; target change refreshes preview |
-| R9 | Open transfer dialog, then change active profile in another document | Stale identity rejected; no preference writes |
-
-### S — shared insertion control parity (pending Docs verification)
-
-| Case | Action | Expected |
-| --- | --- | --- |
-| S1 | In Preferences, open Insertion → Insertion Defaults → Texts in Simple and Everything | Notes sits directly below Commentary, with Separate / Inline / Omit and one selected value. Both rows show ⓘ help on hover and keyboard focus. Repeat in the sidebar at its default narrow width and check the Commentary label and icon have separate space. |
-| S2 | Save Notes: Inline, open sidebar Text and notes; change to Separate for the session, reopen Preferences | Sidebar starts Inline; Separate is temporary until Save as defaults; Preferences still shows Inline. Save as defaults, reopen, verify Separate. |
-| S3 | Compare all shared controls in Preferences and sidebar; change Display to Original, Both, Translation | Notes remains applicable in each; Preferences keeps defaults editable for other display choices; sidebar hides only inapplicable or explicitly disabled controls. |
-| S4 | Switch saved profile and use Import/Export or Reset to Defaults; inspect Notes and other shared options | Notes follows the active saved profile or defaults. In a document inheriting the account menu, Restore Factory preset returns Notes to Separate and the menu starts with Add Sources with Sefaria, Link Texts with Sefaria, and Transform Divine Names in that order, followed by Preferences and Help. Quick Actions, Gematriya Count, and Unlink Sources are hidden. |
-| S5 | Run Link Texts → Customize this insertion; choose Notes with either language | Notes is available outside the language sections and applies only to the pass until Save as defaults. |
-| S6 | Reopen the sidebar several times, including after a warm load. Trigger an operation from the Extensions menu and again from the sidebar where available | Controls respond on every open. Record when Google Docs displays its own script-status toast and whether the add-on provides operation-specific feedback. |
-
-### T — repeated citation detection (pending live verification)
-
-| Case | Action | Expected |
-| --- | --- | --- |
-| T1 | No selection: repeat Genesis 1:1 on three lines and in a sentence; run Link Texts in both scanning modes and review modes | Every unlinked occurrence is represented and can link independently, not just the first. |
-| T2 | Repeat בראשית א:א in a Hebrew document, with the first occurrence already linked | Remaining copies are linked; existing link untouched. |
-| T3 | Include Genesis 1:10, Genesis 1:1-2, Rashi on Genesis 1:1, and ambiguous/ibid citations | Never link a substring or copy a context-dependent/ambiguous resolution. |
-| T4 | Select only two repeated citations; run Link Texts or Insert from Selection | Only occurrences inside the selection are eligible. |
-| T5 | Run review and quiet linking again after linking all repetitions | Previously linked occurrences remain untouched; no duplicate link rows. |
-| T6 | Use a document with a linked `בראשית א׳:א׳-ב׳` heading, Hebrew body text, and three unlinked `Genesis 1:1-2 (Edition name)` headings. Run Link Texts without a selection, reset, then repeat with the whole block selected and again with only the English text selected. Test both scan modes | All three English citations link at their own positions, the edition names stay plain, and the existing Hebrew link stays intact. Selected scans leave anything outside the selection untouched. |

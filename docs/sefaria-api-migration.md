@@ -506,10 +506,9 @@ None of the following has been run in Google Docs; each is in the
 - P1–P7: compatibility and defaults, partial coverage, actual latency and the
   tutorials.
 - Q: sidebar grouping, hidden settings, keyboard/modal behavior, session
-  actions and failures, gaps, exact titles and empty-language handling; and
-  selection and onboarding.
+  actions and failures, gaps, exact titles and empty-language handling.
 - R: Preferences transfer. S: insertion control parity. T1–T6: repeated and
-  bilingual citations.
+  bilingual citations. V: selection and onboarding.
 
 Browser rendering has not been checked: narrow sidebar layout, actual Tab
 traversal and assistive-technology announcements need a real browser. Real
