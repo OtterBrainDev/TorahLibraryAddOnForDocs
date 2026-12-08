@@ -105,8 +105,10 @@ test('Link Texts names the scope it scans in its messages, Preferences, Help and
     assert.ok(text.includes('No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.'), file);
     assert.ok(text.includes('No text in the selection looks like a Sefaria reference.'), file);
   }
-  // The stress test quotes each message as the code writes it (7.17h–7.17k).
+  // The stress test (7.17h–7.17k) and the live test checklist (J21–J24) quote
+  // each message as the code writes it.
   const stress = read('docs/walkthroughs/1-stress-test.md');
+  const checklist = read('docs/live-test-checklist-2.0.0.md');
   for (const message of [
     selectionMessage,
     'No text in the selection looks like a Sefaria reference. Clear the selection to scan the body of the tab you have open. If you expected a match, try the Whole document scanning preference.',
@@ -115,6 +117,7 @@ test('Link Texts names the scope it scans in its messages, Preferences, Help and
     'No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.',
   ]) {
     assert.ok(stress.includes(message), '1-stress-test.md does not quote: ' + message);
+    assert.ok(checklist.includes(message), 'live-test-checklist-2.0.0.md does not quote: ' + message);
   }
 });
 

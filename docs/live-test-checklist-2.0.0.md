@@ -293,6 +293,10 @@ Build one test document containing, in this order:
 | J18 | Switch *After linking* between modes | **Insert text after linking** appears only for *Just link and report a count* |
 | J19 | Turn it on, re-run on a fresh copy | No dialog; each linked source inserted below its paragraph, and the counts include insertions |
 | J20 | Document scanning → **Whole document**, re-run on a fresh copy | Item 4, if the partial scan reported it *fell across a gap*, now links |
+| J21 | Document scanning → **Candidate passages only**, After linking → *Show a summary*. Select only item 5's prose; run | Nothing is uploaded. The dialog says: *No text in the selection looks like a Sefaria reference. Clear the selection to scan the body of the tab you have open. If you expected a match, try the Whole document scanning preference.* |
+| J22 | Add a second tab holding only item 5's prose; with nothing selected, run there (same settings as J21) | The dialog says: *No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned. If you expected a match, try the Whole document scanning preference.* None of the first tab's citations is found |
+| J23 | Repeat J21 and J22 with After linking → **Just link and report a count** | An alert each time, no dialog. Selected: *No text in the selection looks like a Sefaria reference. To scan the body of the tab you have open, clear the selection first.* Nothing selected: *No text in the body of this tab looks like a Sefaria reference. Other tabs, headers, footers and footnotes are not scanned.* |
+| J24 | Select only an empty paragraph (or only an inline image); run | An alert: *No text is selected. Select text, or clear the selection to link the body of the tab you have open.* Nothing is scanned. Record what Docs treats as a selection here |
 
 > **J9 is the point of the whole feature.** The published add-on reported
 > "Linked N references" and nothing else. If a failure is still invisible here,
@@ -301,6 +305,10 @@ Build one test document containing, in this order:
 > J4 may also report *"fell across a gap in the partial scan"* — the
 > unplaceable count, which item 4 provokes. Its remedy is switching to
 > **Whole document**, which J20 checks.
+>
+> J21–J24 need **Candidate passages only**: in Whole document mode everything
+> in scope is sent, so Link Texts never reports that nothing looked like a
+> reference. The stress test's 7.17h–7.17k are the same checks.
 
 ---
 
