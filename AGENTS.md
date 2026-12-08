@@ -200,7 +200,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1274 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1280 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -673,6 +673,13 @@ and in `test/ui/`:
   it; no current document describes the search as it used to work; the
   changelog files the search work under *Search enhancements*, apart from
   *Fixes*.
+- `walkthrough-claims.test.js` — the walkthroughs, the user guide, the
+  README and Help say what the code does where they had drifted: the Session
+  Library hand-off through Apps Script (`PRIVACY.md` §3), Link Texts and
+  Gematriya Count on the selection or the open tab's body (never "the whole
+  document"; Unlink Sources reaches every tab), Notes' default Separate, all
+  nine transliteration styles, a right-to-left translation, and a preview copy
+  versus a test deployment.
 - `help-links.test.js` — every link inside Help lands on a topic
   that exists (a renamed topic's links did nothing), and About → New in 2.0
   tags each item New or Improved and says where to find it.

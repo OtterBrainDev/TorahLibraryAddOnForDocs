@@ -5,7 +5,7 @@ in Google Docs every week and want to know what saves time. **Time:** 25–30
 minutes. Uses the shared demo document in [`README.md`](README.md).
 
 The flow is **set your defaults once → find fast → insert exactly what you
-want → link the whole document → tidy up.**
+want → link a document's citations → tidy up.**
 
 ---
 
@@ -63,8 +63,8 @@ the same for the citation.
   Set a colour on the translation to set it apart from your own commentary.
 - **Commentary** (Translation section): **Default / Combine / Drop.**
   Default preserves the edition's words and markings. In the **William
-  Davidson Edition - English** of the Babylonian Talmud, bold marks the
-  Talmud's words and plain text its explanation: Combine removes the bold;
+  Davidson Edition - English** of the Babylonian Talmud and the Mishnah, bold
+  marks the source's own words and plain text its explanation: Combine removes the bold;
   Drop keeps the bold base text. Retained words keep their italics.
   **The Rashi chumash by Rabbi Shraga Silverstein** and **The Rashi Ketuvim
   by Rabbi Shraga Silverstein** instead mark additions with square brackets:
@@ -89,6 +89,22 @@ the same for the citation.
 - **Layout** and **Insertion Defaults → Texts:** what Insertion Options
   starts on. The same controls as the sidebar, with the Source and
   Translation sections shown open.
+- **Transliteration Mapping:** how the transliteration reads. Nine styles:
+  Simple English, Traditional (the default), Modern Israeli and Ashkenazi;
+  three for scholarly work, Academic (full), the add-on's own, and **ALA-LC**
+  and **BGN/PCGN 2018**, which follow their published rules as far as the
+  pointing allows; and two IPA styles, Modern Israeli and Tiberian-ish.
+  Below them you can respell single letters and vowel signs to match a
+  siddur's house style (ח → *ḥ*, צ → *tz*, the vocal sh'va as an
+  apostrophe); a letter's new spelling applies only where it has no dagesh,
+  so כּ stays *k* when כ becomes *ch*. **Double dagesh chazak** (off by
+  default) writes *Shabbat* rather than *Shabat*. **Write the Name as**
+  spells יהוה and its substitutes in every style (*HaShem* unless you change
+  it, e.g. *Adonai*), prefixes kept (*laAdonai*), separately from the Hebrew
+  divine-name rule below. Help → Transliteration styles compares the styles
+  and shows siddur-style settings. Transliteration reads the fully pointed
+  text from Sefaria, even with Vowels off; check names and unpointed text by
+  eye.
 - **Divine Name Mappings:** a master switch plus a rule each for יהוה, יה,
   אלוהים and English *God*. The default is יהוה → יי. יה is matched only as a
   whole word, so יהודה is safe.
@@ -144,9 +160,13 @@ Open **Texts** and press <kbd>/</kbd> to jump to the search box. Try:
 - <kbd>↑</kbd>/<kbd>↓</kbd> then <kbd>Enter</kbd> picks a result without the
   mouse.
 - **Close matches** appear after the exact results when you've made a typo or
-  left out a word. Click the one you meant; they're never picked for you.
+  left out a word (`Genisis 1:1` offers *Genesis 1:1*, verse kept). Click the
+  one you meant; they're never picked for you.
 - **A א** filters to passages with a translation in a language you choose;
-  results stay listed while they are checked. **Rel. ▾** sorts. **❌** hides a whole group, and **⤦ Restore Corpus**
+  results stay listed while they are checked, under a *Checking
+  translations…* card that keeps them from being picked until the check is
+  done. Results also arrive in parts under *Searching Sefaria…*; keep typing
+  if you like, the box always works. **Rel. ▾** sorts. **❌** hides a whole group, and **⤦ Restore Corpus**
   brings it back.
 - Click into an empty search box to see recent searches.
 - **‹ Prev / Next ›** on the selected source move to the neighbouring passage.
@@ -186,7 +206,12 @@ Select `Genesis 1:1-5`. Open **📰 Insertion Options**.
    hidden, but hiding them does not discard an earlier session override.
 
 The primary controls require no group expansion; controls for a language not
-being inserted disappear. Notes still applies to either language. Try the
+being inserted disappear. Notes still applies to either language. Controls
+the previewed text can't use are hidden too, their choices kept for the next
+text: Commentary for an edition with no recognized convention, Notes with no
+marked notes, Vowels or Cantillation when the Hebrew has none, Line numbers
+and Line by line for one verse. With **Both** and a passage that has no
+translation, a note under Display says the Hebrew alone will go in. Try the
 Style menu with the keyboard: arrows browse, Enter selects, and Esc dismisses
 only the menu. Selecting None returns focus to the Transliteration switch.
 Preferences and Link Texts retain their more detailed Source and Translation
@@ -201,7 +226,11 @@ in Stacked, each verse is followed by that verse in each translation instead.
 A translation that doesn't cover the passage isn't listed (Preferences →
 Search → Advanced → *Show unavailable translations* lists it greyed out). To
 find one in a long list, type its language in the filter box: *German*,
-*Deutsch* or *de*.
+*Deutsch* or *de*. If one you picked turns out to have no text, Add Source
+inserts the rest and names it as skipped; if your Commentary or Notes choices
+leave one with no words, it is left out with its own notice and stays
+selectable. A right-to-left translation (Yiddish, Persian) runs right to left,
+in the preview and the document, beside left-to-right English.
 
 **A specific Hebrew edition:** **Versions → Source editions**. The credit
 block under the source names the edition you chose and its license.
@@ -217,7 +246,8 @@ Sefaria can also return a different edition catalog for a different passage.
 chumash by Rabbi Shraga Silverstein**, and compare Default, Combine and Drop.
 Change Vowels once: the edition must stay selected. Next choose **THE JPS
 TANAKH: Gender-Sensitive Edition**,
-and compare Notes Omit, Inline and Separate with Commentary Drop. The main
+and compare Notes Separate (the default), Inline and Omit with Commentary
+Drop. The main
 verse must remain; the note follows Notes. Insert one example to check
 the note placement in the document; the preview does not show document
 pagination or generated line numbers. Restore your defaults afterwards.
@@ -257,9 +287,11 @@ searches, and each tab keeps its results and what you'd selected.
 
 ---
 
-## 5. Link a whole document (6 min)
+## 5. Link a document's citations (6 min)
 
-This works on a document you wrote yourself, full of citations you typed.
+This works on a document you wrote yourself, full of citations you typed. It
+scans the text you select, or, with nothing selected, the body of the tab
+you have open: not headers, footers, footnotes or the document's other tabs.
 
 1. **🏃 Quick Actions → 🔗 → ס Link Texts with Sefaria** (or the menu).
 2. A dialog shows progress while it scans. By default only passages that
@@ -311,8 +343,8 @@ alone.
 - **Unlink Sources** (menu): removes every sefaria.org link and leaves other
   links alone. It asks first and covers every tab, header, footer and
   footnote. Useful before printing.
-- **Gematriya Count** (menu): the gematria total of the selection or the whole
-  document.
+- **Gematriya Count** (menu): the gematria total of the selection, or of the
+  open tab's body.
 
 ---
 
@@ -338,4 +370,6 @@ alone.
   done, and the change reaches an open sidebar. A setting you changed for the
   session in Insertion Options keeps its session value until **↺ Revert**.
 - The Session Library is kept in your browser, so it doesn't follow you to
-  another computer. Preferences do.
+  another computer; its window passes the list briefly through Google's Apps
+  Script service while it is open (the privacy policy, §3). Preferences
+  follow your account.

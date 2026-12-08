@@ -16,7 +16,25 @@ A Google Docs add-on that brings Sefaria-powered source finding, previewing, ins
 
 ## Try it before it is published
 
-This build is not on the Marketplace. To run it, push it to an Apps Script
+This build is not on the Marketplace yet. There are three ways to meet it,
+and they install different things:
+
+- **A script-enabled preview document**, for readers and reviewers: a Google
+  Doc that carries a bound copy of the add-on's script. Make a copy (File →
+  Make a copy) and use **Extensions → Sefaria for Google Docs** in the copy.
+  Google asks for authorization the first time, and may warn that the app is
+  unverified; some organizations' accounts don't allow unpublished scripts.
+  `onInstall` never runs in a bound copy, so preferences are seeded and the
+  setup shown when the sidebar first opens. Settings belong to your Google
+  account, not to the copied document.
+- **A test deployment**, for developers and testers: the steps below. It runs
+  only for editors of your own Apps Script project, and is what the
+  [live test checklist](./docs/live-test-checklist-2.0.0.md) is run against.
+- **The Marketplace release**, once Sefaria approves and publishes it: an
+  in-place update of the existing listing, installed like any add-on (see
+  [`docs/for-sefaria/`](./docs/for-sefaria/README.md)).
+
+To run a test deployment, push the code to an Apps Script
 project of your own and open it as a test deployment. It takes about ten
 minutes and needs a Google account and the tools in
 [Development tools](#development-tools) (Node.js 22 with npm and npx, Python
@@ -415,7 +433,14 @@ insertion is enabled.
 Passage content uses Sefaria Texts v3. The chosen edition supplies its own
 text: missing verses are not filled from a different edition under the same
 credit. A missing or mismatched edition needed for the chosen Display
-requires another choice.
+requires another choice, and Add Source stays disabled until then. With
+Both, a passage Sefaria has in one language only goes in in that language.
+When several translations are inserted, one with no text for the passage is
+skipped, named in a notice and marked unavailable; one emptied by the
+Commentary or Notes choices is omitted with its own notice and stays
+selectable. A translation runs in the direction Sefaria gives its edition
+(Yiddish or Persian right to left, a Latin-script Ladino edition left to
+right), in the preview and in every layout; its title stays left to right.
 The edition list reflects Sefaria's catalog for the requested passage and
 may differ between passages. A book name opens a bounded first section;
 the preview title says which passage will be inserted.
@@ -434,11 +459,11 @@ The add-on supports:
 
 - **Insert Sefaria link** for inserted content,
 - **Open on Sefaria** for the currently selected result,
-- **Link Texts with Sefaria** as a document-level action for turning recognizable references in the current Doc into Sefaria hyperlinks.
+- **Link Texts with Sefaria** for turning recognizable references in the selection, or the body of the tab you have open, into Sefaria hyperlinks.
 
 ### Selection actions and setup
 
-Insert Source from Selection reviews the highlighted citations independently of quiet linking preferences. Link Texts and Gematriya Count limit their work to highlighted text; clear the selection for document-body scope. The one-step 1.0 preset uses the familiar bilingual layout, quiet linking and Add Sources with Sefaria (Voices and Lexicon off). Other setup paths expose both optional search tools. Help → Re-run Setup Wizard offers keeping or resetting active preferences; named profile snapshots remain.
+Insert Source from Selection reviews the highlighted citations independently of quiet linking preferences. Link Texts and Gematriya Count limit their work to highlighted text; clear the selection to use the body of the tab you have open (Unlink Sources alone covers every tab, header, footer and footnote). The one-step 1.0 preset uses the familiar bilingual layout, quiet linking and Add Sources with Sefaria (Voices and Lexicon off). Other setup paths expose both optional search tools. Help → Re-run Setup Wizard offers keeping or resetting active preferences; named profile snapshots remain.
 
 ### Simple or Everything
 

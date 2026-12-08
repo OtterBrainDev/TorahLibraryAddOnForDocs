@@ -9,6 +9,27 @@ This copy describes the current source. Release and live-test status are
 recorded in the [project handoff](../sefaria-api-migration.md); these instructions
 do not establish that a Marketplace release or a recorded tutorial exists.
 
+## Getting the add-on
+
+Version 2.0 is not on the Google Workspace Marketplace yet. Until it is,
+there are two ways to try it, and they differ in what they install:
+
+- **The script-enabled preview document.** Make a copy of it (File → Make a
+  copy); the copy carries its own copy of the add-on's script, so nothing is
+  installed from the Marketplace. The first time you choose an item under
+  **Extensions → Sefaria for Google Docs**, Google asks you to authorize the
+  script and may warn that the app is unverified: this is a development
+  preview. Some organizations' Google accounts don't allow unpublished
+  scripts. Setup opens when the sidebar first opens.
+- **A test deployment,** for developers and testers: the code is pushed to an
+  Apps Script project of your own and opened with **Deploy → Test
+  deployments → Execute** (the repository's README has the steps). It runs
+  only for editors of that project.
+
+When 2.0 is released, it will be installed from the Marketplace like any
+add-on, and its menu will appear in every document. Settings belong to your
+Google account in each case, not to the document you copied.
+
 ## Quick start
 
 1. Put your cursor where the source should go.
@@ -143,7 +164,9 @@ A traditional citation of the Mishneh Torah opens under the title Sefaria
 files it by: `Hil. Shabbat 1:1` opens *Mishneh Torah, Sabbath 1:1*. A name
 that could mean more than one section is left as you wrote it.
 
-If nothing matches, the sidebar suggests related titles. While the search box
+A typo or a missing word brings **Close matches** after the exact results
+(`Genisis 1:1` offers *Genesis 1:1*, keeping the verse); they are never
+opened for you. If nothing matches, the sidebar suggests related titles. While the search box
 is empty, the tab lists your most recent and pinned sources.
 
 Results come in two lists. **Library matches** holds what your search names:
@@ -161,8 +184,12 @@ search.
 
 Result tools:
 
-- **A א** — show only passages with a translation in a given language.
-  Results stay listed while they are checked.
+- **A א** — show only passages with at least one translation in a language
+  you choose; the Hebrew alone does not qualify. A result found in a
+  translation qualifies at once; the others stay listed while they are
+  checked and are removed only when Sefaria answers that the passage has no
+  such translation. For a book title the check covers the opening section.
+  **Any** turns the filter off.
 - **Rel. ▾** — sort by relevance, A–Z, Z–A, category, or most recent.
 - **❌** on a result group hides that group; **⤦ Restore Corpus**, shown once a
   group is hidden, brings it back.
@@ -221,10 +248,21 @@ needed for the selected Display is unavailable, the pickers remain visible
 and Add Source waits for a valid choice.
 
 An explicit Display language with no text cannot insert an empty block;
-choose the available language or Both. If Commentary/Notes leaves no content,
-insertion stops before changing the document. With several translations, an
-edition emptied by those choices is omitted with a notice and stays available
-for different options.
+choose the available language or Both. With **Both**, a passage Sefaria has
+in one language only goes in in that language, and a note under Display says
+so. If Commentary/Notes leaves no content, insertion stops before changing
+the document. With several translations, two things can leave one out:
+
+- a translation with **no text for this passage** is skipped; the notice
+  names it and the list marks it unavailable;
+- a translation **emptied by your Commentary or Notes choices** is omitted
+  with its own notice and stays selectable, since other choices bring its
+  words back.
+
+A translation is written in the direction Sefaria gives its edition: a
+Yiddish or Persian translation runs right to left, in the preview and in
+every layout, beside left-to-right English; its title, the reference in Latin
+letters, stays left to right.
 
 **🔁 Preview** uses the same words, Commentary and Notes rules as insertion.
 Generated line numbers, chapter headings, final document fonts and page
@@ -294,14 +332,23 @@ sections each title's link switch is called **Link title to Sefaria**;
 Preferences also offers the linked title's **Name the edition / translation**
 choice.
 
-**Transliteration details:** Style includes Simple English, Traditional,
-Modern Israeli, Ashkenazi, Academic, ALA-LC, BGN/PCGN 2018 and IPA. A separate
+**Transliteration details:** Style offers nine schemes: Simple English,
+Traditional (the default), Modern Israeli, Ashkenazi, Academic (full), ALA-LC
+(Library of Congress), BGN/PCGN 2018 (Hebrew Academy), IPA (Modern Israeli)
+and IPA (Tiberian-ish). ALA-LC and BGN/PCGN follow their published standards
+as far as Sefaria's pointing allows. **Preferences → Insertion →
+Transliteration Mapping** adjusts the reading in every style: respell single
+letters and vowel signs to match a siddur's house style (a letter's new
+spelling applies where it has no dagesh); **Double dagesh chazak** (off by
+default) doubles letters (*Shabbat*, *tefillah*); **Write the Name as**
+spells יהוה and its substitutes (*HaShem* unless changed, prefixes kept),
+independently of the Hebrew divine-name rules. Help → Transliteration styles
+compares the schemes and shows siddur-style settings. A separate
 column is headed by the Hebrew title in Latin letters (*Bereshit 1:1*,
 Ashkenazi *Bereishis 1:1*) and linked like the Hebrew title. The text is read
 from the fully vowelled source, even when Vowels is Off. Hebrew punctuation
-Off also removes that punctuation from transliteration. The Name reads
-*HaShem* unless changed in Transliteration Mapping; sentences and recognized
-names start with capitals except in IPA.
+Off also removes that punctuation from transliteration. Sentences and
+recognized names start with capitals except in IPA.
 
 **Keyboard:** Tab reaches the selected choice in a segmented control; arrows
 select another. In Style, arrows move through choices and Enter or Space
@@ -365,7 +412,7 @@ passage. Notes applies to either language; transliteration reads the main
 Hebrew without its marked notes.
 
 Try `Genesis 1:1` with **THE JPS TANAKH: Gender-Sensitive Edition**, changing
-Notes from Omit to Inline to Separate. Then choose Silverstein's Chumash and
+Notes from Separate (the default) to Inline to Omit. Then choose Silverstein's Chumash and
 compare the Commentary modes. Check the selected edition name after each
 change and insert a sample to inspect final placement in Google Docs.
 
@@ -431,7 +478,9 @@ up to thirty you pin). Open it with **📜** or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> +
 filter by Pinned, Recent or category, and sort; **Copy References** for a
 plain-text list; **Clear Recent** (keeps pinned) or **Reset Session** (clears
 everything). The Session Library is kept in your browser and can show entries from
-other Docs. **This Document** settings are private to your account and
+other Docs; it isn't synced to other computers. While its window is open, its
+list passes briefly through Google's Apps Script service, which builds the
+window and hands your changes back to the sidebar (see the privacy policy). **This Document** settings are private to your account and
 the current Doc. Sidebar overrides are temporary for the open sidebar.
 
 ## Quick Actions (🏃)
@@ -440,7 +489,7 @@ the current Doc. Sidebar overrides are temporary for the open sidebar.
 | --- | --- |
 | **Sel → ס** Insert Source from Selection | Highlight one or more references and run it. Review matches even if quiet linking is enabled; choose Insert or Link. Unresolved text can open prefilled Texts search. A citation on its own line can be replaced; a citation inside prose stays. Turn off **Preferences → Insertion → Insert from Selection** to keep own-line citations too. |
 | **ה → ש** Transform Divine Names | Apply your divine-name replacements to the selected text or, with no selection, the current tab’s body. It asks first. |
-| **🔗 → ס** Link Texts with Sefaria | Find citations in highlighted text, or in the document body if no text is selected, and link them to Sefaria. |
+| **🔗 → ס** Link Texts with Sefaria | Find citations in highlighted text, or in the body of the tab you have open if no text is selected, and link them to Sefaria. |
 | **🎲** Surprise Me | Experimental; shown only when enabled in **Preferences → 🧪 Experimental**. Inserts a random set of sources on a word or theme, each with your saved **Preferences → Insertion** defaults (not this session's Insertion Options). |
 
 **Preferences → Sidebar** can leave buttons out of the 🏃 panel; with all three
@@ -448,20 +497,10 @@ off, 🏃 goes too.
 
 In the add-on menu, **Quick Actions → Unlink Sources** asks before removing
 sefaria.org hyperlinks from all tabs, including headers, footers, and
-footnotes. To show this action after restoring the 1.0-style Factory preset, enable Unlink Sources and its Quick Actions submenu in **Preferences → Menu Bar**, or move Unlink Sources to the main menu. Linked words and other hyperlinks stay in place. **Gematriya Count**
-totals the gematria of the selection or whole document.
-
-**The Name in transliteration** under **Preferences → Insertion →
-Transliteration Mapping** saves a single spelling for the selected document
-or profile. Pick from **Spelling suggestions** or type your own, then save.
-A blank field uses *HaShem*.
-In Texts search, the **Aא language filter** shows results with at least one
-translation containing text in any selected language. The original alone
-does not qualify. For a book title, the check covers the opening section
-returned by Sefaria. A result found in a translation qualifies at once; the
-others stay listed while they are checked and are removed only when Sefaria
-answers that the passage has no such translation. Use **Any** to show results
-without this filter.
+footnotes. It is the one command that reaches every tab; the others work on
+the selection or the tab you have open. To show this action after restoring the 1.0-style Factory preset, enable Unlink Sources and its Quick Actions submenu in **Preferences → Menu Bar**, or move Unlink Sources to the main menu. Linked words and other hyperlinks stay in place. **Gematriya Count**
+totals the gematria of the selected Hebrew, or of the open tab's body when
+nothing is selected (its dialog says *Entire document*).
 
 ## Link Texts with Sefaria
 
@@ -491,7 +530,8 @@ citations; **Insert text after linking** inserts each linked source too).
 
 **Document scanning** controls what is sent within that scope: **Candidate
 passages only** (default — passages that look like citations) or **Whole
-document** (the entire selection, or the document body without a selection).
+document** (the entire selection, or without one the whole body of the open
+tab). Neither reads headers, footers, footnotes or other tabs.
 If a selected placement cannot be verified, select the passage again.
 
 A citation Sefaria's linker can't match is looked up again the way the search
@@ -534,7 +574,8 @@ choices are retained when the add-on updates.
 | Line numbers / Line by line | On / Off |
 | Citation credit / title links | On |
 | Commentary / Notes (Insertion Defaults → Texts) | Default / Separate |
-| Transliteration | Off |
+| Transliteration | Off (style Traditional; the Name *HaShem*; Double dagesh chazak off) |
+| Auto-Scale Hebrew | Off |
 | Vowels / Punctuation | On |
 | Fonts and sizes | Match the document |
 | Voices | Citation; transliteration None |
@@ -641,7 +682,7 @@ shorter menu (see *Simple or Everything*).
 
 ## Selection actions and Help (launch follow-up)
 
-Highlight the references you want to insert and choose Insert Source from Selection. Review the citations, choose among ambiguous sources, and check Insert or Link. This opens review even when the separate Link Texts command is set to Just link and report. If no exact citation is found, Search selected text in Texts opens the normal sidebar with that query. Link Texts and Gematriya Count act on selected text when present; clear the selection for the whole document body. Link Texts still honors its scanning preference inside that scope. If the document changes before review, select again rather than risk linking a different occurrence.
+Highlight the references you want to insert and choose Insert Source from Selection. Review the citations, choose among ambiguous sources, and check Insert or Link. This opens review even when the separate Link Texts command is set to Just link and report. If no exact citation is found, Search selected text in Texts opens the normal sidebar with that query. Link Texts and Gematriya Count act on selected text when present; clear the selection to use the body of the tab you have open. Link Texts still honors its scanning preference inside that scope. If the document changes before review, select again rather than risk linking a different occurrence.
 
 The Help menu has How to..., Support, About and Re-run Setup Wizard. The same rerun button is available in the Help dialog. Keep Current Preferences starts from your choices; Reset to Add-on Defaults resets active preferences but retains named profile snapshots. Choosing the 1.0 preset immediately applies familiar settings and disables Voices and Lexicon; with both disabled, Texts is labelled Add Sources with Sefaria. Other wizard paths let you choose the optional tools.
 

@@ -330,7 +330,7 @@ Build one test document containing, in this order:
 | L1 | Select `Genesis 1:1` on its own line; **Insert Source from Selection**; confirm Insert in review | The own-line citation is replaced by the source, titled `Genesis 1:1`, if replacement is enabled. With replacement off the citation stays; inside prose it also stays. No write before Apply. |
 | L2 | In standard Simple and Everything, find **Quick Actions → Unlink Sources**. Test a second tab and a child tab, headers, footers, and footnotes. Decline once, then confirm. | Declining leaves the Doc alone. Confirming removes sefaria.org hyperlinks across the Doc, keeps the linked text and unrelated hyperlinks, and reports the number removed. |
 | L2a | Enable a Hebrew and English rule. Open **Transform Divine Names** and cancel. In **Transliteration Mapping**, open **Spelling suggestions** with HaShem already filled. Pick one, type a custom spelling, save and reopen. Then clear the field, save and reopen. | Hebrew arrows point left toward their replacements and the English arrow points right. All suggestions are available. The custom spelling survives reopening. A cleared field stays blank and transliteration uses HaShem. |
-| L3 | Quick Actions → **Gematriya Count**, with Hebrew selected and with nothing selected | A value for the selection, then for the whole document |
+| L3 | Quick Actions → **Gematriya Count**, with Hebrew selected and with nothing selected | A value for the selection, then for the open tab's body (the dialog's label says *Entire document*; headers, footers, footnotes and other tabs are not counted) |
 | L4 | Preferences → 🧪 Experimental: turn on Surprise Me. Compare the sidebar's 🧪 card with *Menu → Surprise Me* | The same form; the status says how many were inserted and for which word |
 | L5 | Set Stacked, Line numbers off and Citation on in Preferences; in the sidebar's Insertion Options switch to Right–Left; run Surprise Me | Inserted Stacked, unnumbered, with titles linked and the credit line: the saved defaults, not the sidebar's session change |
 | L6 | Anywhere in the add-on | No AI Shiur card, footer 🧠 button, or AI option |
@@ -496,7 +496,7 @@ checklist was run against the code that shipped.
 | Q2 | Select two references with quiet linking saved | Both reviewed, Insert defaults on for exact matches, ambiguous rows require choice; quiet setting unchanged |
 | Q3 | Select only the second of two identical citations; link; then repeat after an earlier edit or tab switch | Only the intended occurrence linked; stale selection fails safely |
 | Q4 | Select part of a paragraph and multiple paragraphs or table cells; Link Texts in both scan modes | Only selected text uploaded/linked, or clear failure if the body mapping cannot be verified |
-| Q5 | Gematriya Count on a selected full paragraph and without selection | Correct selection and document counts |
+| Q5 | Gematriya Count on a selected full paragraph and without selection | Correct selection and open-tab body counts |
 | Q6 | Fresh setup, choose 1.0 and Continue | Immediate completion, Add Sources with Sefaria, no Voices/Lexicon tabs or menu entries; quiet linking, no automatic name transform |
 | Q7 | Other paths with each combination of optional tools | Saved checkboxes and matching menu labels after finish |
 | Q8 | Each Help submenu command and tab-styled rerun button | Correct tab; wizard keep/reset choice, not overlapping dialogs |

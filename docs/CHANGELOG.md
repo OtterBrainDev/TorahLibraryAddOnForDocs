@@ -211,6 +211,21 @@ else in the add-on changes.
   design note's pointer to the session-state helpers; four test files missing
   from `CLAUDE.md` / `AGENTS.md`; the regression log's install-seeding row,
   which named a function that no longer exists and said no test held it.
+- **Walkthroughs reconciled with the code (2026-12-08).** The developer
+  walkthrough no longer says the Session Library list never reaches the
+  server: while its window is open the list passes through Apps Script and a
+  one-hour user-cache entry, as `PRIVACY.md` §3 says. Link Texts and Gematriya
+  Count are described as working on the selection or the open tab's body
+  (Help said "whole document" for Gematriya; its dialog's *Entire document*
+  label is unchanged), and Unlink Sources as the one command that reaches
+  every tab. The walkthroughs tell apart an unavailable edition that blocks
+  Add Source, a passage with gaps, and a translation skipped or omitted from a
+  multi-translation insert; describe a translation's right-to-left or
+  left-to-right direction; list all nine transliteration styles with
+  Transliteration Mapping, Double dagesh chazak and Write the Name as; and say
+  how a script-enabled preview copy, a test deployment and the coming
+  Marketplace release differ. New stress-test rows cover these, all pending a
+  live run. `test/ui/walkthrough-claims.test.js` holds the corrected facts.
 
 ### A Slides add-on is started (not released, not yet run in Google Slides)
 

@@ -41,7 +41,13 @@ record the deployed commit and observed results there before a launch demo.
 4. **Check that sefaria.org is up.** Every feature except Preferences calls it.
 5. Zoom the browser to 110–125 % if you are screen-sharing. The sidebar is
    300 px wide.
-6. **Record the test deployment's commit.** About's release line does not
+6. **Know which build you are running.** A developer's test deployment
+   (Deploy → Test deployments) runs `onInstall`; a copy of the script-enabled
+   preview document carries its own bound script, asks for authorization the
+   first time its menu is used, and seeds preferences when the sidebar first
+   opens instead. Neither is the Marketplace release, which is not published
+   yet. The stress test's *Which build* section says which steps differ.
+7. **Record the test deployment's commit.** About's release line does not
    establish which HEAD a test deployment runs. A passing Node suite or live
    Sefaria API check does not prove Google Docs insertion or browser layout.
 
