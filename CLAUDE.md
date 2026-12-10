@@ -982,6 +982,10 @@ different repo.
 - `docs/slides-user-guide.md` — the Slides add-on's end-user guide; its Help
   says the same, more briefly. README *Try the Slides add-on* installs it as
   a test deployment.
+- `docs/contents-navigation-plan.md` — proposed, not built: tables of contents
+  below the book (a commentary's amud or chapter), tiers for books with named
+  parts (liturgy), and Select multiple; with the hard rule 9 rewording it
+  needs and the owner's open questions.
 - `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
 - `docs/VERSION-slides.json` — the Slides add-on's version (0.1).
 - `apps-script-slides/` — the Slides add-on's project. `core/` is generated.
