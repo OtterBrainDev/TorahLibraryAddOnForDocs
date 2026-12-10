@@ -15,7 +15,7 @@ function setInsertButtonState(enabled) {
 
 function setFooterButtonStates() {
   var canInsert = !!((appMode === 'voices' && selectedVoiceItem && selectedVoiceItem.ref) ||
-                     (appMode === 'texts' && hasResolvedReference && data && data.ref) ||
+                     (appMode === 'texts' && hasResolvedReference && data && data.ref && !wholeSectionAwaitsConfirmation()) ||
                      (appMode === 'lexicon' && selectedLexiconItem && selectedLexiconItem.headWord &&
                       selectedLexiconEntries().length > 0));
   var canOpen = !!((appMode === 'voices' && selectedVoiceItem && selectedVoiceItem.url) ||
@@ -104,7 +104,7 @@ $('#insert-source').click(function () {
   }
 
   // --- Texts mode: existing insertion path ---
-  if (!hasResolvedReference || !data || !data.ref) return;
+  if (!hasResolvedReference || !data || !data.ref || wholeSectionAwaitsConfirmation()) return;
 
   var outputMode = $('.output-mode-selection').val();
   var language = (outputMode === 'both') ? undefined : outputMode;

@@ -188,6 +188,21 @@ editor’s payload and keeps the existing RPC retry for a failed initial read.
 The single-account editor fixture must still exercise a search and a save,
 which use the HTML Service bridge. [Google troubleshooting](https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts)
 
+### Contents below the book and whole parts (2026-12-10)
+
+Hard rule 9's bounding sentence was rewritten in the same commit (contents
+first in the sidebar, whole parts elsewhere, a size limit with a
+confirmation). The RPC surface changed: `insertLinkedSourceAtPosition` takes
+a fourth argument, `confirmLong`, and `getLinkedSourceSizes(refs)` is new;
+the Link Texts dialog is their only caller.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| *Rashi on Genesis 1* and *Tosafot on Berakhot 2a* opened, and Link Texts inserted, only their first verse's or line's comments (Rashi on Genesis 1:1, Tosafot 2a:1), without saying so. | **a book's bound applied to every reference above the section level, silently.** A part above the section now shows its contents in the sidebar and is fetched as its whole range elsewhere; when the contents can't be read, the first section opens with a notice. | `test/tests/whole-section.test.js`; `linker-insert-replace.test.js`; `sidebar-edition-selection.test.js` |
+| *Rashi on Exodus 12* as a whole was the range 12:1-430: Sefaria's `last_subref` for it names a verse the chapter doesn't have. | **a metadata bound trusted without the shape it describes.** The whole range runs from the first to the last part with text in the shape data, which must match the Ref reply's address and part count. | `test/tests/whole-section.test.js` — verses without comments left out; a mismatched shape falls back |
+| *Or HaChaim on Genesis 1* (121 comments, about 165,000 characters) passed a limit that counted comments only. | **a size known before the fetch treated as the whole size.** Link Texts asks `getLinkedSourceSizes`, which reads each part's text to count its characters, and the insert checks the fetched text again. | `test/tests/whole-section.test.js`, `test/tests/linker-insert-replace.test.js` — refused by characters alone |
+| A Link Texts dialog still open from before this change calls `insertLinkedSourceAtPosition` with three arguments. | **RPC arity change.** A missing `confirmLong` means not confirmed: a long part is refused with the sentence that says why, a short one inserts as before. | `test/ui/rpc-surface.test.js`, `test/ui/linker-dialog.test.js` |
+
 ## Process
 
 - Add a row in the same change that fixes the regression and ships the

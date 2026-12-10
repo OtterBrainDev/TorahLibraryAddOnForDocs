@@ -204,7 +204,12 @@
     },
     {
       "name": "insertLinkedSourceAtPosition",
-      "arity": 3,
+      "arity": 4,
+      "definedIn": "apps-script/server/document-actions.gs"
+    },
+    {
+      "name": "getLinkedSourceSizes",
+      "arity": 1,
       "definedIn": "apps-script/server/document-actions.gs"
     },
     {

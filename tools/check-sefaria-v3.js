@@ -26,7 +26,7 @@ const pythonFetch = [
 function fetchResponse(url) {
   const parsed = new URL(url);
   assert.equal(parsed.origin, 'https://www.sefaria.org');
-  assert.match(parsed.pathname, /^\/api\/(ref\/|v3\/texts\/|texts\/versions\/)/);
+  assert.match(parsed.pathname, /^\/api\/(ref\/|v3\/texts\/|texts\/versions\/|shape\/)/);
   const started = Date.now();
   const response = JSON.parse(execFileSync('python3', ['-c', pythonFetch, url], {
     encoding: 'utf8', timeout: 45000, maxBuffer: 8 * 1024 * 1024,
@@ -126,7 +126,6 @@ check('spanning range and formatted chapter boundaries', () => {
 for (const [requested, expected] of [
   ['Obadiah', 'Obadiah 1'],
   ['Sefer HaChinukh', 'Sefer HaChinukh 1'],
-  ['Rashi on Genesis 1', 'Rashi on Genesis 1:1'],
   ['Berakhot 2a:1', 'Berakhot 2a:1'],
 ]) {
   check('bounded reference: ' + requested, () => {
@@ -136,6 +135,38 @@ for (const [requested, expected] of [
     return { requested, ref: d.ref };
   });
 }
+// A part between the book and its section level: contents in the sidebar
+// (browse), its whole range elsewhere, read from /api/ref and /api/shape.
+check('whole part: contents of Tosafot on Berakhot 2a', () => {
+  const plan = ctx.resolveSefariaTextRef_('Tosafot on Berakhot 2a', true);
+  const contents = plan.resolved && plan.resolved.bookContents;
+  assert.ok(contents, 'no contents');
+  const entries = Array.from(contents, (e) => e.label + ' · ' + e.segments);
+  assert.deepEqual(entries.slice(0, 2), ['Whole amud · 5', 'Line 1 · 1']);
+  assert.equal(contents[0].ref, 'Tosafot on Berakhot 2a:1-13');
+  return { ref: plan.resolved.ref, entries };
+});
+for (const [requested, expected, segments] of [
+  ['Tosafot on Berakhot 2a', 'Tosafot on Berakhot 2a:1-13', 5],
+  ['Rashi on Genesis 1', 'Rashi on Genesis 1:1-31', 55],
+  ['Rashi on Exodus 12', 'Rashi on Exodus 12:1-49', 126],
+]) {
+  check('whole part: ' + requested + ' fetched whole', () => {
+    const d = ctx.findReference(requested);
+    assert.equal(d.ref, expected);
+    assert.equal(d.contentsNotice, undefined);
+    assert.equal(d.wholeSection.segments, segments);
+    assert.equal(d.wholeSection.size, 'ok');
+    return { requested, ref: d.ref, segments, characters: d.wholeSection.characters };
+  });
+}
+check('whole part: Or HaChaim on Genesis 1 is long by its characters', () => {
+  const d = ctx.findReference('Or HaChaim on Genesis 1');
+  assert.equal(d.wholeSection.size, 'long');
+  assert.ok(d.wholeSection.segments < ctx.WHOLE_SECTION_LIMITS_.segments);
+  assert.ok(d.wholeSection.characters > ctx.WHOLE_SECTION_LIMITS_.characters);
+  return { ref: d.ref, segments: d.wholeSection.segments, characters: d.wholeSection.characters, message: d.wholeSection.message };
+});
 check('structural heading without arbitrary chapter', () => {
   const before = requests.length;
   const d = ctx.findReference('Pesach Haggadah');

@@ -73,6 +73,8 @@ function load(body, prefs) {
     Logger: { log() {} },
     DocumentApp: { ElementType: TYPES, getActiveDocument: () => ({ getBody: () => body }) },
     getPreferences: () => Object.assign({}, prefs),
+    // Not a part above the section: no size check (whole-section.test.js).
+    plannedWholeSection_: () => null,
     findReferenceWithPreferences_: (ref, overrides) => {
       fetched.push(overrides);
       return { ref: ref };
@@ -241,4 +243,36 @@ test('a vowels override is applied when the text is fetched, without touching st
   assert.equal(context.findReferenceWithPreferences_('Genesis 1:1', { nekudot: 'false', teamim: 'false' }).he[0], 'בראשית');
   assert.equal(context.findReferenceWithPreferences_('Genesis 1:1', {}).he[0], 'בְּרֵאשִׁ֖ית');
   assert.deepEqual(writes, []);
+});
+
+test('a long part above the section is inserted only with "Insert all", and one too long never', () => {
+  const words = { message: 'Rashi on Genesis 1 is 260 comments.', action: 'Tick to insert it all.', confirmLabel: 'Insert all 260 comments' };
+  for (const [size, confirm, inserted] of [['long', undefined, false], ['long', true, true], ['tooLong', true, false], ['ok', undefined, true]]) {
+    const body = makeBody(['Rashi on Genesis 1', 'After.']);
+    const { context, calls, fetched } = load(body, {});
+    context.plannedWholeSection_ = () => ({ of: 'Rashi on Genesis 1', segments: 260, size });
+    context.longSectionMessage_ = () => words;
+    const result = context.insertLinkedSourceAtPosition('Rashi on Genesis 1', decisionFor(body, 'Rashi on Genesis 1'), undefined, confirm);
+    assert.equal(result.success, inserted, size + ' ' + confirm);
+    assert.equal(calls.length, inserted ? 1 : 0);
+    if (!inserted) {
+      assert.equal(result.reason, 'long');
+      assert.equal(result.message, words.message);
+      assert.equal(fetched.length, 0, 'refused before any text is fetched');
+      assert.deepEqual(texts(body), ['Rashi on Genesis 1', 'After.']);
+    }
+  }
+});
+
+test('a part found long by its characters is refused after the fetch unless confirmed', () => {
+  for (const confirm of [false, true]) {
+    const body = makeBody(['Tosafot on Berakhot 2a', 'After.']);
+    const { context, calls } = load(body, {});
+    context.findReferenceWithPreferences_ = (ref) => ({ ref: ref + ':1-14',
+      wholeSection: { size: 'long', message: 'Tosafot on Berakhot 2a is 5 comments, about 70,000 characters.', action: 'Tick to insert it all.' } });
+    const result = context.insertLinkedSourceAtPosition('Tosafot on Berakhot 2a', decisionFor(body, 'Tosafot on Berakhot 2a'), undefined, confirm);
+    assert.equal(result.success, confirm);
+    assert.equal(calls.length, confirm ? 1 : 0);
+    if (!confirm) assert.match(result.message, /about 70,000 characters/);
+  }
 });

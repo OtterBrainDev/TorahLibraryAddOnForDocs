@@ -232,6 +232,9 @@ text of their own (*Mishneh Torah*) can't be inserted — the sidebar says so an
 keeps **Add Source** disabled until you pick a specific passage. Searching for
 *Genesis* on its own shows its table of contents when Sefaria provides section
 data. Pick a chapter and select **Open section** to preview and insert it.
+A commentary's chapter or amud (*Rashi on Genesis 1*) lists *Whole chapter*
+first, then its verses with comments; a long whole chapter is inserted only
+once you tick **Insert all**.
 
 ## Versions & Preview
 

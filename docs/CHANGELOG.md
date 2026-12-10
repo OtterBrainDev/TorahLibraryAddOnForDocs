@@ -30,6 +30,36 @@ is a fix; the second follows each style's tradition where readings differ.
   engine. Help → Transliteration styles explains both, and which styles follow
   which reading.
 
+### Commentary chapters and amudim: contents, and the whole part
+
+- **Enhanced: a commentary's chapter or amud lists its contents.** Searching
+  *Tosafot on Berakhot 2a* shows *Whole amud · 5 comments*, then each line
+  of Gemara that has a comment (*Line 1*, *Line 7*, *Line 10 · 2 comments*,
+  *Line 13*); *Rashi on Genesis 1* shows *Whole chapter · 55 comments* and its
+  verses with comments. Choosing *2a* in *Tosafot on Berakhot*'s table of
+  contents opens the same list, and **‹** goes back to the book. The whole
+  part is fetched as one passage, from its first to its last line or verse
+  with text, and Line by line heads each row with its verse or line. Texts
+  with two levels (Genesis, Berakhot) open a chapter or amud as before. This
+  works in the Slides add-on's sidebar too.
+- **Enhanced: long whole parts ask first.** Above 150 comments or 60,000
+  characters the sidebar says how long the part is (*Or HaChaim on Genesis 1
+  is 121 comments, about 165,000 characters…*) and keeps **Add Source**
+  disabled until **Insert all 121 comments** is ticked; choosing verses from
+  its contents works as well. Above 600 comments or 250,000 characters it is
+  not offered whole. These two sizes are provisional until they are measured
+  in a live document.
+- **Fixed: Link Texts and Insert Source from Selection inserted only a
+  commentary chapter's first verse.** A citation of *Rashi on Genesis 1*
+  inserted Rashi on Genesis 1:1 alone, without saying so. It now inserts the
+  whole chapter; a long one's row says how long and offers **Insert all**,
+  and unticked it is linked but not inserted, which the summary reports. With
+  *Just link and report a count*, a long one is linked and the report says it
+  wasn't inserted.
+- **Fixed: a part whose contents can't be read opened its first verse
+  silently.** It still opens there, and the sidebar or the summary now names
+  what was opened.
+
 ### Search enhancements
 
 These change how the Texts tab's search works. They are improvements to the

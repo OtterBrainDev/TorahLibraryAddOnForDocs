@@ -378,16 +378,239 @@ function writeSefariaMetadataCache_(kind, reference, value) {
 function fetchBookContents_(book) {
   const cached = readSefariaMetadataCache_('contents', book.ref);
   if (cached) return cached;
+  const contents = buildBookContents_(book, fetchShapePayload_(book.ref));
+  if (contents) writeSefariaMetadataCache_('contents', book.ref, contents);
+  return contents;
+}
+
+/** Sefaria's /api/shape payload for a book, or null. Cached when small. */
+function fetchShapePayload_(title) {
+  const cached = readSefariaMetadataCache_('shape', title);
+  if (cached) return cached;
   try {
-    const response = UrlFetchApp.fetch('https://www.sefaria.org/api/shape/' + encodeURIComponent(book.ref),
+    const response = UrlFetchApp.fetch('https://www.sefaria.org/api/shape/' + encodeURIComponent(title),
       { muteHttpExceptions: true });
     if (response.getResponseCode && response.getResponseCode() >= 400) return null;
-    const contents = buildBookContents_(book, parseJsonOrNull_(response.getContentText()));
-    if (contents) writeSefariaMetadataCache_('contents', book.ref, contents);
-    return contents;
+    const payload = parseJsonOrNull_(response.getContentText());
+    if (payload) writeSefariaMetadataCache_('shape', title, payload);
+    return payload;
   } catch (error) {
     return null;
   }
+}
+
+/**
+ * How much one "Whole …" choice may insert: a section of a commentary (Rashi
+ * on Genesis 1, Tosafot on Berakhot 2a) fetched as the range of its parts.
+ * Counted in segments, which Sefaria's shape data gives before any text is
+ * fetched, and in characters, counted on the fetched text (both languages).
+ * Above the limit the reader confirms first; above the ceiling the passage is
+ * not offered whole and is never fetched whole. The limit is a first guess
+ * and the ceiling a first estimate: neither has been measured in a live
+ * document yet (docs/contents-navigation-plan.md).
+ */
+var WHOLE_SECTION_LIMITS_ = { segments: 150, characters: 60000, ceilingSegments: 600, ceilingCharacters: 250000 };
+
+/** 'ok', 'long' (confirm first) or 'tooLong' (never whole). */
+function wholeSectionSize_(segments, characters) {
+  const limits = WHOLE_SECTION_LIMITS_;
+  const count = Number(segments) || 0;
+  const length = Number(characters) || 0;
+  if (count > limits.ceilingSegments || length > limits.ceilingCharacters) return 'tooLong';
+  if (count > limits.segments || length > limits.characters) return 'long';
+  return 'ok';
+}
+
+/** The letters of a fetched text, both languages, without markup or spaces. */
+function wholeSectionCharacters_(data) {
+  function count(value) {
+    if (typeof value === 'string') {
+      return value.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, 'x').replace(/\s+/g, '').length;
+    }
+    return Array.isArray(value) ? value.reduce(function (sum, item) { return sum + count(item); }, 0) : 0;
+  }
+  return count(data && data.he) + count(data && data.text);
+}
+
+/**
+ * A part of a section above the segments (an amud of a commentary, a chapter
+ * of Rashi), as /api/ref describes it, with the range of its parts:
+ * Tosafot on Berakhot 2a -> 2a:1-14. Only for a book's own numbered text;
+ * anything else (a named part of a complex book) returns null and opens its
+ * first section as before.
+ */
+function describeSectionPart_(meta) {
+  const prefix = meta.index_title + ' ';
+  const nav = meta.navigation_refs || {};
+  const path = meta.start_indexes;
+  const depth = Number(meta.depth);
+  if (meta.normalized.indexOf(prefix) !== 0 || !Array.isArray(path) ||
+      path.length !== meta.start_labels.length || !path.every(function (n) { return Number(n) >= 1; })) {
+    return null;
+  }
+  const first = nav.first_subref;
+  const last = nav.last_subref;
+  const own = meta.normalized + ':';
+  if (typeof first !== 'string' || typeof last !== 'string' || first.indexOf(own) !== 0 || last.indexOf(own) !== 0) {
+    return null;
+  }
+  const firstParts = first.slice(own.length).split(':');
+  const lastParts = last.slice(own.length).split(':');
+  if (firstParts.length !== lastParts.length) return null;
+  let differ = 0;
+  while (differ < firstParts.length - 1 && firstParts[differ] === lastParts[differ]) differ++;
+  const range = first === last ? first : first + '-' + lastParts.slice(differ).join(':');
+  const root = Array.isArray(nav.shortest_path_to_root) ? nav.shortest_path_to_root : [];
+  return {
+    ref: meta.normalized, heRef: meta.hebrew || '', indexTitle: meta.index_title,
+    path: path.map(Number), range: range, depth: depth,
+    // The parts' count, from the last part's address: checked against the shape.
+    parts: Number(lastParts[0]),
+    sectionNames: Array.isArray(meta.section_names) ? meta.section_names : [],
+    addressTypes: Array.isArray(meta.address_types) ? meta.address_types : [],
+    parentRef: typeof root[root.length - 1] === 'string' ? root[root.length - 1] : ''
+  };
+}
+
+/** The shape node of a section part, verified against its /api/ref bounds. */
+function sectionPartShape_(part) {
+  const payload = fetchShapePayload_(part.indexTitle);
+  const shapes = Array.isArray(payload) ? payload : [payload];
+  const root = shapes.find(function (shape) {
+    return shape && shape.title === part.indexTitle && shape.isComplex !== true && Array.isArray(shape.chapters);
+  });
+  if (!root) return null;
+  let node = root.chapters;
+  for (let i = 0; i < part.path.length; i++) {
+    if (!Array.isArray(node)) return null;
+    node = node[part.path[i] - 1];
+  }
+  return Array.isArray(node) && node.length === part.parts ? node : null;
+}
+
+/**
+ * The whole part as a range of its parts with text: Rashi on Exodus 12 is
+ * 12:1-49, though Sefaria's own bounds run to 12:430 (empty slots in its data),
+ * and Tosafot on Berakhot 2a is 2a:1-13. Null when no part has text.
+ */
+function wholeSectionRange_(part, node) {
+  let first = -1;
+  let last = -1;
+  node.forEach(function (child, i) {
+    if (!countShapeSegments_(child)) return;
+    if (first < 0) first = i;
+    last = i;
+  });
+  if (first < 0) return null;
+  return part.ref + ':' + (first + 1) + (last > first ? '-' + (last + 1) : '');
+}
+
+function countShapeSegments_(node) {
+  if (Array.isArray(node)) return node.reduce(function (sum, child) { return sum + countShapeSegments_(child); }, 0);
+  return Number(node) > 0 ? Number(node) : 0;
+}
+
+// English plurals of Sefaria's section names, for "5 comments".
+var SECTION_NAME_PLURALS_ = {
+  Halakhah: 'halakhot', Halacha: 'halakhot', Mishnah: 'mishnayot', Seif: 'seifim', 'Seif Katan': 'seifim katanim',
+  Siman: 'simanim', Pasuk: 'pesukim', Daf: 'dapim', Teshuva: 'teshuvot', Teshuvah: 'teshuvot', Mitzvah: 'mitzvot',
+  Parasha: 'parashot', Klal: 'klalim', Shoresh: 'shorashim', Perek: 'perakim', Piska: 'piskaot', Midrash: 'midrashim'
+};
+
+function sectionNameNoun_(name) {
+  const singular = String(name || 'Segment');
+  const plural = SECTION_NAME_PLURALS_[singular] ||
+    (/(s|sh|ch|x)$/i.test(singular) ? singular + 'es' : /[^aeiou]y$/i.test(singular) ? singular.slice(0, -1) + 'ies' : singular + 's');
+  return [singular.toLowerCase(), plural.toLowerCase()];
+}
+
+/**
+ * The contents of a section part, from the shape data: "Whole amud · 5
+ * comments" first, then each part with text ("Line 7 · 1 comment"). Choosing
+ * a part opens it, or its own contents when it is still above the segments.
+ */
+function buildSectionContents_(part, node) {
+  const level = part.path.length;
+  if (part.addressTypes[level] === 'Talmud') return null;
+  const childName = part.sectionNames[level] || 'Section';
+  const entries = [];
+  node.forEach(function (child, i) {
+    const segments = countShapeSegments_(child);
+    if (segments) entries.push({ ref: part.ref + ':' + (i + 1), label: childName + ' ' + (i + 1), segments: segments });
+  });
+  if (!entries.length) return null;
+  const total = entries.reduce(function (sum, entry) { return sum + entry.segments; }, 0);
+  const unit = part.addressTypes[level - 1] === 'Talmud' ? 'amud' : String(part.sectionNames[level - 1] || 'section').toLowerCase();
+  return {
+    ref: part.ref, heRef: part.heRef, indexTitle: part.indexTitle, contentsOf: 'section',
+    parentRef: part.parentRef, segmentNoun: sectionNameNoun_(part.sectionNames[part.depth - 1]),
+    wholeLimits: WHOLE_SECTION_LIMITS_,
+    bookContents: [Object.assign(wholeSectionInfo_(part, total, null), { ref: wholeSectionRange_(part, node), label: 'Whole ' + unit, whole: true })]
+      .concat(entries)
+  };
+}
+
+/** 1234567 -> "1,234,567"; a character count is "about" the nearest thousand. */
+function formatWholeSectionCount_(n, about) {
+  const value = about && n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(Number(n) || 0);
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/**
+ * What a long part is described with: `message` (its size), `action` (what
+ * the reader can do) and the tickbox that confirms it. `info`: { of,
+ * segments, characters (or null), noun: [one, many], childNoun: [one, many],
+ * size }. The sidebar's action points below, to the part's contents; Link
+ * Texts and Insert from Selection point to their tickbox or the sidebar. The
+ * sidebar builds the same words (longSectionMessage in
+ * sidebar/js/search-controller); test/tests/whole-section.test.js holds the
+ * two together.
+ */
+function longSectionMessage_(info, inSidebar) {
+  const count = Number(info.segments) || 0;
+  const noun = count === 1 ? info.noun[0] : info.noun[1];
+  const size = info.of + ' is ' + formatWholeSectionCount_(count) + ' ' + noun +
+    (info.characters >= 1000 ? ', about ' + formatWholeSectionCount_(info.characters, true) + ' characters' : '');
+  const parts = info.childNoun[1];
+  if (info.size === 'tooLong') {
+    return {
+      message: size + ', too long to insert at once.',
+      action: inSidebar ? 'Choose ' + parts + ' below.' : 'Open it in the sidebar to choose ' + parts + '.',
+      confirmLabel: ''
+    };
+  }
+  return {
+    message: size + '. Inserting it all can take a minute and makes a long passage.',
+    action: inSidebar ? 'Choose ' + parts + ' below, or tick to insert it all.' : 'Tick to insert it all.',
+    confirmLabel: 'Insert all ' + formatWholeSectionCount_(count) + ' ' + noun
+  };
+}
+
+/** What longSectionMessage_ needs, from a part and its counts. */
+function wholeSectionInfo_(part, segments, characters) {
+  return {
+    of: part.ref, segments: segments, characters: characters,
+    noun: sectionNameNoun_(part.sectionNames[part.depth - 1]),
+    childNoun: sectionNameNoun_(part.sectionNames[part.path.length]),
+    size: wholeSectionSize_(segments, characters)
+  };
+}
+
+/**
+ * A reference's whole-part size, from its metadata and shape data alone (no
+ * text is fetched), or null when it is not a part above the section or its
+ * contents can't be read (it then opens its first section, as before).
+ */
+function plannedWholeSection_(reference) {
+  let plan;
+  try { plan = resolveSefariaTextRef_(String(reference || '').trim(), false); } catch (error) { return null; }
+  if (!plan || !plan.whole) return null;
+  return wholeSectionInfo_(plan.whole, plan.wholeSegments, null);
+}
+
+/** Said when a part's contents can't be read and its first section opens instead. */
+function contentsFallbackNotice_(ref, firstRef) {
+  return 'Sefaria’s contents for ' + ref + ' couldn’t be read, so only its first part, ' + firstRef + ', was opened.';
 }
 
 function buildBookContents_(book, payload) {
@@ -490,10 +713,30 @@ function interpretSefariaRefResponse_(response, browseBook) {
   const isRange = JSON.stringify(starts) !== JSON.stringify(ends);
   if (!isRange && starts.length < depth - 1) {
     const first = meta.navigation_refs && meta.navigation_refs.first_available_section_ref;
-    if (typeof first !== 'string' || !first || first === meta.normalized) return Object.assign(base, { resolved: structural });
-    return Object.assign(base, { textRef: first });
+    const firstRef = typeof first === 'string' && first && first !== meta.normalized ? first : '';
+    // A part above the section (an amud of Tosafot): the sidebar lists its
+    // contents, anything else fetches it whole. A book opens its first section.
+    const part = starts.length ? describeSectionPart_(meta) : null;
+    if (part && browseBook) return Object.assign(base, { sectionForContents: part, fallbackRef: firstRef });
+    if (part) return Object.assign(base, { textRef: part.range, whole: part, fallbackRef: firstRef });
+    if (!firstRef) return Object.assign(base, { resolved: structural });
+    return Object.assign(base, { textRef: firstRef });
   }
   return Object.assign(base, { textRef: meta.normalized });
+}
+
+/**
+ * A part's plan once its size is known (resolveSefariaTextRef_): the whole
+ * range with its segment count, or, when Sefaria's contents can't be read or
+ * don't match the ref's bounds, its first section with a notice.
+ */
+function sizeWholeSectionPlan_(plan) {
+  const node = sectionPartShape_(plan.whole);
+  const range = node && wholeSectionRange_(plan.whole, node);
+  if (range) return Object.assign({}, plan, { textRef: range, wholeSegments: countShapeSegments_(node) });
+  if (!plan.fallbackRef) return { indexTitle: plan.indexTitle, unavailable: true };
+  return { indexTitle: plan.indexTitle, textRef: plan.fallbackRef,
+    contentsNotice: contentsFallbackNotice_(plan.whole.ref, plan.fallbackRef) };
 }
 
 /**
@@ -512,7 +755,9 @@ function resolveSefariaTextRef_(reference, browseBook) {
       try { response = UrlFetchApp.fetch(sefariaRefUrl_(current), { muteHttpExceptions: true }); }
       catch (error) { throw sefariaUnavailableError_(); }
       plan = interpretSefariaRefResponse_(response, browseBook);
-      if (plan.textRef || plan.nextRef || plan.resolved) writeSefariaMetadataCache_(cacheKind, current, plan);
+      if (plan.textRef || plan.nextRef || plan.resolved || plan.sectionForContents) {
+        writeSefariaMetadataCache_(cacheKind, current, plan);
+      }
     }
     if (plan.unavailable) throw sefariaUnavailableError_(plan.status);
     const indexTitle = plan.indexTitle || (plan.resolved && plan.resolved.indexTitle);
@@ -520,7 +765,20 @@ function resolveSefariaTextRef_(reference, browseBook) {
     if (plan.bookForContents) {
       const contents = fetchBookContents_(plan.bookForContents);
       if (contents) return { resolved: contents };
+      if (plan.textRef && plan.textRef !== plan.bookForContents.ref) {
+        return Object.assign({}, plan, { contentsNotice: contentsFallbackNotice_(plan.bookForContents.ref, plan.textRef) });
+      }
     }
+    if (plan.sectionForContents) {
+      const part = plan.sectionForContents;
+      const node = sectionPartShape_(part);
+      const contents = node && buildSectionContents_(part, node);
+      if (contents) return { resolved: contents };
+      if (!plan.fallbackRef) throw sefariaUnavailableError_();
+      return { indexTitle: plan.indexTitle, textRef: plan.fallbackRef,
+        contentsNotice: contentsFallbackNotice_(part.ref, plan.fallbackRef) };
+    }
+    if (plan.whole) return sizeWholeSectionPlan_(plan);
     if (!plan.nextRef) return plan;
     expectedIndex = plan.indexTitle;
     current = plan.nextRef;
@@ -555,6 +813,13 @@ function resolveSefariaRefPlansBatch_(refs, fetchAll) {
       if (!plan) return;
       const indexTitle = plan.indexTitle || (plan.resolved && plan.resolved.indexTitle) || '';
       if (item.indexTitle && indexTitle && item.indexTitle !== indexTitle) return;
+      // A batch reads a part above the section from its first section (a
+      // preview, a translation check) and keeps the part as the ref found.
+      if (plan.whole) {
+        plan = plan.fallbackRef
+          ? { indexTitle: plan.indexTitle, textRef: plan.fallbackRef, wholeOf: plan.whole.ref, wholeHeRef: plan.whole.heRef }
+          : { indexTitle: plan.indexTitle, textRef: plan.textRef };
+      }
       if (plan.nextRef) {
         if (item.visited.indexOf(plan.nextRef) >= 0) return;
         following.push({
@@ -814,8 +1079,15 @@ function flattenSpanningSections_(data) {
 /** Fetch one exact reference; `properties` defaults to the stored preferences. */
 function fetchReference_(safeReference, versions, properties) {
   const plan = resolveSefariaTextRef_(safeReference, versions && versions.browseBook === true);
+  if (plan.unavailable) throw sefariaUnavailableError_();
   if (plan.resolved) return plan.resolved;
   if (!plan.textRef) return;
+  // A part too long to insert whole is never fetched whole: its callers say so.
+  if (plan.whole && wholeSectionSize_(plan.wholeSegments, 0) === 'tooLong') {
+    const info = wholeSectionInfo_(plan.whole, plan.wholeSegments, null);
+    return { ref: plan.textRef, heRef: '', indexTitle: plan.indexTitle, he: [], text: [], versions: [],
+      wholeSection: Object.assign(info, longSectionMessage_(info, false)) };
+  }
   const selectedVersions = resolveSefariaVersionSelectors_(plan.textRef, versions, plan.indexTitle);
   const url = sefariaTextsUrl_(plan.textRef, selectedVersions);
 
@@ -860,6 +1132,11 @@ function fetchReference_(safeReference, versions, properties) {
     data = applyPunctuationPreferences(data, userProperties);
     data = applyHebrewDivineNamePreferences(data, userProperties);
     applyEnglishDivineNamePreference(data, userProperties);
+    if (plan.whole) {
+      const info = wholeSectionInfo_(plan.whole, plan.wholeSegments, wholeSectionCharacters_(data));
+      data.wholeSection = Object.assign(info, longSectionMessage_(info, false));
+    }
+    if (plan.contentsNotice) data.contentsNotice = plan.contentsNotice;
     return data;
 
   } catch (error) {

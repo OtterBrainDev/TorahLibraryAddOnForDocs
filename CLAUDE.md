@@ -88,8 +88,16 @@ over the other (`cp CLAUDE.md AGENTS.md`) in the same commit.
    commit, add a row to `docs/regression-log.md`, and search the
    client HTML to update every caller.
 9. **Keep text retrieval on Sefaria Texts v3 and normalize every response at
-   the API boundary.** Ref metadata bounds a book to its first section before
-   a text request; replies must match that planned ref and index. The picker
+   the API boundary.** Never request text above a section without bounds. In
+   the sidebar, a reference above a text's section level (a book; a part such
+   as an amud of Tosafot) shows its contents, read from Sefaria's Ref and
+   shape data; a section, a whole part or a range is fetched only when chosen.
+   Elsewhere a part is fetched as its whole range (its parts with text) and a
+   book as its first section. Above the size limit (`WHOLE_SECTION_LIMITS_`)
+   a part is inserted only once the reader confirms, and none above its
+   ceiling is fetched whole. Where contents can't be read, the first section
+   opens and the reader is told. Replies must match the planned ref and
+   index. The picker
    catalog and fetched editions are separate fields. Preserve exact edition
    titles, including whitespace, and never fill gaps from another edition
    under a single-edition credit. In `server/sefaria-fetch.gs`, preserve
@@ -197,7 +205,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1301 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1314 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -299,7 +307,9 @@ and fix it before touching the feature you came to change.
   by the source (titled with it, link kept); one inside a sentence is kept.
   The review dialog's "Customize this insertion" overrides reach the insert
   and the fetch (vowels are stripped at fetch time), filtered by key and
-  value, and are never stored.
+  value, and are never stored. A long whole part (`Rashi on Genesis 1`) is
+  refused before any fetch unless `confirmLong`, too long always, also when
+  only its characters make it long.
 - `selection-workflows.test.js` — work on a selection: a whole selected
   paragraph is read, and of two identical citations the selected one is mapped
   by position; a selection scan uploads only the selected slice and maps its
@@ -345,7 +355,9 @@ and fix it before touching the feature you came to change.
 - `sidebar-edition-selection.test.js` — single/multi/source choices survive
   refreshes, exact titles and range anchors persist, pending display saves
   delay edition/reference fetches, stale callbacks cannot enable insertion,
-  and Texts refreshes safely after switching tabs.
+  and Texts refreshes safely after switching tabs. A part's contents open its whole
+  range or one line; a long whole part keeps Add Source off until *Insert
+  all* is ticked, a too-long one is never fetched, and *‹ Contents* goes back.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
@@ -396,6 +408,16 @@ and fix it before touching the feature you came to change.
   only Hebrew is transliterated.
 - `insert-title.test.js` — a sidebar insert is titled with the text chosen
   (its ref), never with what was typed in the search box.
+- `whole-section.test.js` — contents below the book (captured Ref and shape
+  payloads): *Tosafot on Berakhot 2a* lists *Whole amud · 5 comments* and the
+  lines with comments; *Rashi on Genesis 1* its verses with comments; a whole
+  part is the range of its parts with text, fetched as one source with its
+  size; above `WHOLE_SECTION_LIMITS_` it is long (inserted only when
+  confirmed), above the ceiling too long (never requested whole); unreadable
+  or mismatched shape data opens the first section with a notice; Link Texts'
+  batch recovery and `getLinkedSourceSizes` (by comments and by characters)
+  agree, and the sidebar's sentence is the server's. Live:
+  `node tools/check-sefaria-v3.js "whole part"`.
 - `sefaria-unavailable.test.js` — "couldn't reach Sefaria" and a find-refs
   timeout throw, instead of reading as "no match" / "no citations".
 - `sefaria-v3.test.js` — real captured v3 and Ref payloads, exact editions and

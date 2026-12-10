@@ -447,8 +447,11 @@ selectable. A translation runs in the direction Sefaria gives its edition
 (Yiddish or Persian right to left, a Latin-script Ladino edition left to
 right), in the preview and in every layout; its title stays left to right.
 The edition list reflects Sefaria's catalog for the requested passage and
-may differ between passages. A book name opens a bounded first section;
-the preview title says which passage will be inserted.
+may differ between passages. A book name shows its table of contents, and a
+commentary's chapter or amud (*Rashi on Genesis 1*, *Tosafot on Berakhot 2a*)
+lists its verses or lines with *Whole …* first; a long whole part is
+inserted only once you tick *Insert all*. The preview title says which
+passage will be inserted.
 
 The preview uses the insertion rules for words, commentary and notes. It is
 not a complete rendering of a Google Docs page: generated line numbers,

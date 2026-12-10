@@ -1,6 +1,7 @@
 # Plan: tables of contents below the book, tiers, and selecting several sections
 
-Status: **proposed, not built.** Written 2026-12-10 for the owner's review. Nothing
+Status: **steps 0 and 1 built** (2026-12-10); steps 2 and 3 and the Library
+window proposed, not built. Written 2026-12-10 for the owner's review. Nothing
 here has been run in Google Docs. The Sefaria figures below were read live
 from Sefaria's API on that date, most of them through the add-on's own fetch
 code (`findReference`, `buildAlignedLinePairs_`).
@@ -94,8 +95,11 @@ Proposed:
 > the contents can't be read, the first section is opened and the reader is
 > told. Every reply must match its planned ref and index.
 
-The rule changes in step 1's commit, with the regression-log row and the
-API doc's *Reference bounds* section (`docs/sefaria-api-migration.md`).
+The rule changed in step 1's commit, with the regression-log row and the
+API doc's *Reference bounds* section (`docs/sefaria-api-migration.md`). The
+wording in CLAUDE.md/AGENTS.md describes what step 1 built: parts (an amud
+of a commentary) but not yet headings of a book with named parts, which
+step 2 adds.
 
 ## Step 0: headings of a commentary range (done)
 
@@ -120,6 +124,35 @@ Fixed on 2026-12-10, ahead of the rest:
   Step 1's whole-section fetches of a commentary's chapter rely on this.
 
 ## Step 1: contents below the book, and the whole section
+
+**Built 2026-12-10**, as described below, with these differences:
+
+- The long-part sentence and tickbox appear **above the preview**, not in
+  place of it, so the reader sees what they would insert. *‹ Contents of …*
+  under it goes back to the list.
+- **Whole** is not `first_subref`–`last_subref`: for *Rashi on Exodus 12*
+  Sefaria's `last_subref` is 12:430. It runs from the first to the last
+  child with text in the shape data (`Tosafot on Berakhot 2a:1-13`,
+  `Rashi on Exodus 12:1-49`), and the shape node must have as many children
+  as the Ref reply implies, or the first section opens with a notice.
+- **The ceiling is provisional**: 600 comments or 250,000 characters
+  (`WHOLE_SECTION_LIMITS_`), not measured. Live checks F10c and J26 time the
+  inserts it allows; question 2 below stays open until then.
+- **Characters are known only from the text.** The sidebar checks them after
+  its preview fetch; Link Texts asks `getLinkedSourceSizes`, which fetches
+  each whole part to count them (*Or HaChaim on Genesis 1*: 121 comments,
+  about 165,000 characters, long by characters alone). The insert checks the
+  fetched text again.
+- **Only parts are limited.** A long ordinary section (*Psalms 119*,
+  *Mishnah Berurah 32* with 235 se'ifim) inserts as before, with no
+  confirmation.
+- A part of a book with named parts (a complex index) falls back to its
+  first section with a notice, until step 2.
+- In Link Texts' *Just link and report a count* mode there is no dialog to
+  tick, so a long part is linked, not inserted, and the report says so.
+- Tests: `whole-section.test.js` (captured Ref, shape and v3 payloads), with
+  additions to `linker-insert-replace` and `sidebar-edition-selection`.
+
 
 **What the reader sees.** Searching *Tosafot on Berakhot 2a* (or opening 2a
 from the book's contents) shows:
@@ -312,7 +345,7 @@ amud, a commentary chapter and a siddur heading.
 
 ## Questions for the owner
 
-Answered 2026-12-10: the limit with a clear path, whole sections outside
+Answered 2026-12-10: go ahead with step 1; the limit with a clear path, whole sections outside
 the sidebar with a confirmation, labels in the interface's language, one
 source per part (see *Decisions already taken*). Still open:
 

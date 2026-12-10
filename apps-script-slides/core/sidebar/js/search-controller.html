@@ -393,19 +393,137 @@ function checkTextsTranslationLanguages_(run, searchParameters, done) {
   }).getSearchTranslationMatches(refs, languages);
 }
 
+// A "Whole …" entry chosen from a part's contents (Rashi on Genesis 1 ·
+// Whole chapter), with its size and whether "Insert all" is ticked. Kept
+// while its range is shown, edition changes and refreshes included.
+var wholeChoice = null;
+
+function wholeChoiceFor(response) {
+  return wholeChoice && response && response.ref === wholeChoice.ref ? wholeChoice : null;
+}
+
+// As the server counts (wholeSectionCharacters_): both languages, without
+// markup or spaces.
+function countWholeSectionCharacters(response) {
+  function count(value) {
+    if (typeof value === 'string') return value.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, 'x').replace(/\s+/g, '').length;
+    return Array.isArray(value) ? value.reduce(function (sum, item) { return sum + count(item); }, 0) : 0;
+  }
+  return count(response && response.he) + count(response && response.text);
+}
+
+// As the server sizes it (wholeSectionSize_), with the limits it sent.
+function wholeSectionSize(segments, characters, limits) {
+  var count = Number(segments) || 0;
+  var length = Number(characters) || 0;
+  if (count > limits.ceilingSegments || length > limits.ceilingCharacters) return 'tooLong';
+  if (count > limits.segments || length > limits.characters) return 'long';
+  return 'ok';
+}
+
+function formatWholeSectionCount(n, about) {
+  var value = about && n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(Number(n) || 0);
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+// The words for a long part: the same message as the server's
+// longSectionMessage_, and the sidebar's own action.
+function longSectionMessage(info) {
+  var count = Number(info.segments) || 0;
+  var noun = count === 1 ? info.noun[0] : info.noun[1];
+  var size = info.of + ' is ' + formatWholeSectionCount(count) + ' ' + noun +
+    (info.characters >= 1000 ? ', about ' + formatWholeSectionCount(info.characters, true) + ' characters' : '');
+  var parts = info.childNoun[1];
+  if (info.size === 'tooLong') {
+    return { message: size + ', too long to insert at once.', action: 'Choose ' + parts + ' below.', confirmLabel: '' };
+  }
+  return {
+    message: size + '. Inserting it all can take a minute and makes a long passage.',
+    action: 'Choose ' + parts + ' from its contents, or tick to insert it all.',
+    confirmLabel: 'Insert all ' + formatWholeSectionCount(count) + ' ' + noun
+  };
+}
+
+// Add Source waits for "Insert all" on a long part, and never takes one too
+// long for it (setFooterButtonStates).
+function wholeSectionAwaitsConfirmation() {
+  var choice = appMode === 'texts' ? wholeChoiceFor(data) : null;
+  return !!(choice && choice.size !== 'ok' && !(choice.size === 'long' && choice.confirmed));
+}
+
+// Above a previewed passage: why only a first part was opened, and a long
+// part's size with its "Insert all" tickbox and the way back to its contents.
+function prependPassageNotes(response) {
+  var $target = $('.suggestions').not('.voices-suggestions');
+  var choice = wholeChoiceFor(response);
+  if (choice) {
+    choice.characters = countWholeSectionCharacters(response);
+    choice.size = wholeSectionSize(choice.segments, choice.characters, choice.limits);
+    if (choice.size !== 'ok') {
+      var words = longSectionMessage(choice);
+      var $note = $('<div class="noninsertable-warning whole-section-note" role="status"></div>');
+      $note.append($('<p class="preview-state-message"></p>').text(words.message + ' ' + words.action));
+      if (choice.size === 'long') {
+        var $confirm = $('<input type="checkbox" id="whole-section-confirm">').prop('checked', !!choice.confirmed);
+        $confirm.on('change', function () {
+          choice.confirmed = this.checked;
+          setFooterButtonStates();
+        });
+        $note.append($('<label for="whole-section-confirm" class="whole-section-confirm"></label>')
+          .append($confirm, $('<span></span>').text(words.confirmLabel)));
+      }
+      var $back = $('<button type="button" class="contents-back"></button>').text('‹ Contents of ' + choice.of);
+      $back.on('click', function () { resolveSelectedResult(choice.of, choice.of); });
+      $note.append($back);
+      $target.prepend($note);
+    }
+  }
+  if (response && response.contentsNotice) {
+    $target.prepend($('<p class="preview-state-message contents-notice" role="status"></p>').text(response.contentsNotice));
+  }
+  if (typeof setFooterButtonStates === 'function') setFooterButtonStates();
+}
+
+function bookContentsEntryText(response, entry) {
+  var text = entry.label;
+  if (entry.segments && Array.isArray(response.segmentNoun)) {
+    text += ' · ' + formatWholeSectionCount(entry.segments) + ' ' + response.segmentNoun[entry.segments === 1 ? 0 : 1];
+  }
+  if (entry.whole && entry.size === 'long') text += ' (long)';
+  if (entry.whole && entry.size === 'tooLong') text += ' (too long to insert whole)';
+  return text;
+}
+
+// A book's contents (its chapters, dapim or named parts), or a part's below
+// the section (Tosafot on Berakhot 2a: Whole amud, then each line with
+// comments). Choosing an entry opens it, or its own contents.
 function showBookContents(response) {
   clearVersionSelectors();
-  var $picker = $('<select id="book-contents-section" size="6" aria-label="Book section"></select>');
-  response.bookContents.forEach(function (section) {
-    $picker.append($('<option></option>').val(section.ref).text(section.label));
+  var section = response.contentsOf === 'section';
+  var $picker = $('<select id="book-contents-section" size="6"></select>')
+    .attr('aria-label', section ? 'Part of ' + response.ref : 'Book section');
+  response.bookContents.forEach(function (entry) {
+    $picker.append($('<option></option>').val(entry.ref).text(bookContentsEntryText(response, entry)));
   });
   $picker.val(response.bookContents[0].ref);
-  var $open = $('<button type="button" class="submit">Open section</button>');
+  var $status = $('<p class="preview-state-message" role="status"></p>');
+  var $open = $('<button type="button" class="submit book-contents-open">Open section</button>');
   function openSection() {
     var ref = $picker.val();
-    if (!ref || data !== response || appMode !== 'texts') return;
-    if (selectedResultSummary) selectedResultSummary.label = ref;
-    resolveSelectedResult(ref, ref);
+    var entry = response.bookContents.filter(function (item) { return item.ref === ref; })[0];
+    if (!entry || data !== response || appMode !== 'texts') return;
+    $status.text('');
+    if (entry.whole) {
+      if (entry.size === 'tooLong') {
+        var words = longSectionMessage(entry);
+        $status.text(words.message + ' ' + words.action);
+        return;
+      }
+      wholeChoice = { ref: entry.ref, of: entry.of, segments: entry.segments, noun: entry.noun,
+        childNoun: entry.childNoun, size: entry.size, limits: response.wholeLimits, confirmed: false };
+    }
+    if (selectedResultSummary) selectedResultSummary.label = entry.ref;
+    resolveSelectedResult(entry.ref, entry.ref);
   }
   $open.on('click', openSection);
   $picker.on('dblclick', openSection).on('keydown', function (event) {
@@ -415,8 +533,15 @@ function showBookContents(response) {
     openSection();
   });
   var $contents = $('<div class="book-contents"></div>');
-  $contents.append($('<label for="book-contents-section"></label>').text(response.ref + ' · Table of contents'), $picker, $open);
+  $contents.append($('<label for="book-contents-section"></label>').text(response.ref + (section ? ' · Contents' : ' · Table of contents')),
+    $picker, $status, $open);
+  if (response.parentRef) {
+    var $back = $('<button type="button" class="contents-back"></button>').text('‹ ' + response.parentRef);
+    $back.on('click', function () { resolveSelectedResult(response.parentRef, response.parentRef); });
+    $contents.prepend($back);
+  }
   $('.suggestions').not('.voices-suggestions').empty().append($contents);
+  if (response.contentsNotice) $contents.before($('<p class="preview-state-message contents-notice" role="status"></p>').text(response.contentsNotice));
   $('.preview-section .preview-accordion').prop('open', true);
   updateModeDependentSections();
 }
@@ -459,6 +584,8 @@ function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {
     return;
   }
   selectedRefValue = selectedRef;
+  // Another passage: a "Whole …" choice applies only to its own range.
+  if (wholeChoice && selectedRef !== wholeChoice.ref) wholeChoice = null;
   if (typeof selectedResultRefreshPending !== 'undefined' && selectedResultRefreshPending) {
     // Keep the newly picked reference, but let the existing refresh wait for
     // fetch-time option saves before requesting its text.

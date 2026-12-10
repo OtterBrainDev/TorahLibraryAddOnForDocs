@@ -81,6 +81,35 @@ despite the current documentation's first-section description. A Ref
 preflight bounds the request: `Genesis` opens `Genesis 1`, while an explicit
 segment, chapter or cross-chapter range retains its bounds.
 
+A reference between the book and its section level, such as *Tosafot on
+Berakhot 2a* (Daf → Line → Comment) or *Rashi on Genesis 1* (Chapter → Verse
+→ Comment), is a part. The Ref reply gives its address (`start_indexes`,
+1-based; Talmud 2a is 3) and its section names and address types;
+`/api/shape/<book>` gives the comment count of every line or verse, nested
+by level. The part's node in the shape must have as many children as the
+Ref reply's address implies, under a shape whose title is the book's;
+otherwise the shape is not trusted. From it:
+
+- the sidebar lists the part's contents: *Whole amud · 5 comments*, then each
+  line or verse with comments (`buildSectionContents_`);
+- the whole part is the range from its first to its last child with text,
+  `Tosafot on Berakhot 2a:1-13` (`wholeSectionRange_`). Ref's own
+  `last_subref` is not used: for *Rashi on Exodus 12* it is 12:430;
+- outside the sidebar (Link Texts, Insert from Selection, Surprise Me) the
+  part is fetched as that range, and v3 answers it under the same ref.
+
+`WHOLE_SECTION_LIMITS_` sets two sizes. Above 150 comments or 60,000
+characters (Hebrew and translation, tags left out) a whole part is *long*:
+it is inserted only once the reader ticks *Insert all N comments*. Above 600
+comments or 250,000 characters it is *too long* and never requested whole.
+The comment count comes from the shape before any text is fetched; the
+characters only from the text, so Link Texts' `getLinkedSourceSizes` reads
+each part to count them (*Or HaChaim on Genesis 1*: 121 comments, about
+165,000 characters). The ceiling is provisional until it is measured in a
+live document. When the shape is missing or doesn't match, the first section
+opens, as for a book, with a notice that says so (`contentsFallbackNotice_`).
+A part of a book with named parts (a complex index) falls back the same way.
+
 Complex books enter their default text before choosing a section; an
 introduction must not displace the main text. Metadata traversal is limited
 to four requests and rejects a change of work. A heading without default

@@ -107,6 +107,7 @@ function updateMultiSelectPreviewNotice() {
   $notice.append($list);
   $notice.append($('<span></span>').text('The preview shows one translation at a time: remove the others to preview it.'));
   $('.suggestions').not('.voices-suggestions').empty().append($notice);
+  prependPassageNotes(data);
 }
 
 // Called after a multi-version insert reports translations the server skipped
@@ -848,6 +849,7 @@ function updateSuggestion(dataIn, inputTitle) {
   var transliterationSources = [];
   // Shared source processor emits escaped text and fixed tags; meta fields are escaped.
   $('.suggestions').not('.voices-suggestions').html(renderPreviewHTML(dataIn, inputTitle, transliterationSources));
+  prependPassageNotes(dataIn);
 
   if (pendingPreferredVersions) {
     var preferredEn = pendingPreferredVersions.en || '';

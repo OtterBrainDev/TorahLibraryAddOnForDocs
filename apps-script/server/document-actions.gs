@@ -636,7 +636,7 @@ function recoverUnmatchedCitations_(unmatched, fetchAll, docText) {
     const textPlans = [];
     outcomes.forEach(function (plan, b) {
       if (plan.textRef) {
-        textPlans.push({ index: b, ref: plan.textRef, indexTitle: plan.indexTitle });
+        textPlans.push({ index: b, ref: plan.textRef, indexTitle: plan.indexTitle, wholeOf: plan.wholeOf, wholeHeRef: plan.wholeHeRef });
       }
     });
     if (textPlans.length) {
@@ -649,8 +649,14 @@ function recoverUnmatchedCitations_(unmatched, fetchAll, docText) {
         textResponses = null;
       }
       textPlans.forEach(function (plan, t) {
-        outcomes[plan.index] = interpretTextsResponse_(
+        const outcome = interpretTextsResponse_(
           Array.isArray(textResponses) ? textResponses[t] : null, plan.ref, plan.indexTitle);
+        // A part above the section (Rashi on Genesis 1) is previewed from its
+        // first section but found, linked and inserted as the part itself.
+        if (plan.wholeOf && outcome.resolved) {
+          outcome.resolved = Object.assign({}, outcome.resolved, { ref: plan.wholeOf, heRef: plan.wholeHeRef || '' });
+        }
+        outcomes[plan.index] = outcome;
       });
     }
 
@@ -758,13 +764,18 @@ function interpretTextsResponse_(response, expectedRef, expectedIndexTitle) {
   }
 }
 
-/** A review-table candidate from a texts-API payload, like buildLinkerCandidate_. */
+/**
+ * A review-table candidate from a texts-API payload, like buildLinkerCandidate_.
+ * A part fetched whole (Rashi on Genesis 1, as its range 1:1-31) is the part:
+ * linked as cited, and sized again when it is inserted.
+ */
 function buildLinkerCandidateFromText_(data) {
   const english = htmlToPlainText_(firstTextSegment_(data.text), null);
   const hebrew = htmlToPlainText_(firstTextSegment_(data.he), null);
+  const whole = data.wholeSection && data.wholeSection.of;
   return {
-    ref: String(data.ref || ''),
-    heRef: String(data.heRef || ''),
+    ref: String(whole || data.ref || ''),
+    heRef: whole ? '' : String(data.heRef || ''),
     preview: truncateLinkerPreview_(english || hebrew, 220),
     category: String(data.primary_category || '')
   };
@@ -1327,6 +1338,11 @@ function runQuietLinkPass_(scope) {
     decisions.forEach(function (decision) {
       try {
         const outcome = insertLinkedSourceAtPosition(decision.ref, decision);
+        // A long part is linked, not inserted: no dialog here to confirm it.
+        if (outcome && outcome.reason === 'long') {
+          notices.push('Linked but not inserted: ' + outcome.message + ' To insert it, open it in the sidebar.');
+          return;
+        }
         if (outcome && outcome.success) inserted++; else insertFailed++;
         if (outcome && outcome.notice && notices.indexOf(outcome.notice) < 0) notices.push(outcome.notice);
       } catch (error) {
@@ -1385,9 +1401,14 @@ function runQuietLinkPass_(scope) {
  * panel: preference keys from LINKER_INSERT_OVERRIDE_KEYS_ that apply to this
  * insert only. Nothing is saved.
  *
- * @returns {{success: boolean, ref: string, notice?: string, reason?: string}}
+ * A part above the section (Rashi on Genesis 1) is inserted whole. Above the
+ * size limit it is inserted only with `confirmLong` (the dialog's "Insert all"
+ * tickbox), and above the ceiling never: the answer is then reason 'long'
+ * with the sentence that says why (getLinkedSourceSizes).
+ *
+ * @returns {{success: boolean, ref: string, notice?: string, reason?: string, message?: string}}
  */
-function insertLinkedSourceAtPosition(ref, position, overrides) {
+function insertLinkedSourceAtPosition(ref, position, overrides, confirmLong) {
   const doc = DocumentApp.getActiveDocument();
   const body = doc.getBody();
   const decision = (position && typeof position === 'object') ? position : { startChar: Number(position) };
@@ -1400,9 +1421,19 @@ function insertLinkedSourceAtPosition(ref, position, overrides) {
   const anchor = found.block;
 
   const overrideValues = sanitizeInsertOverrides_(overrides);
+  // Sized before any text is fetched, then again by its characters.
+  const refused = function (whole) {
+    return whole && (whole.size === 'tooLong' || (whole.size === 'long' && confirmLong !== true));
+  };
+  const planned = plannedWholeSection_(ref);
+  if (refused(planned)) return Object.assign({ success: false, ref: ref, reason: 'long', size: planned.size }, longSectionMessage_(planned, false));
   const resolved = findReferenceWithPreferences_(ref, overrideValues);
   if (!resolved || !resolved.ref) {
     return { success: false, ref: ref, reason: 'unresolved' };
+  }
+  if (refused(resolved.wholeSection)) {
+    const whole = resolved.wholeSection;
+    return { success: false, ref: ref, reason: 'long', size: whole.size, message: whole.message, action: whole.action, confirmLabel: whole.confirmLabel };
   }
 
   const prefs = Object.assign({}, getPreferences(), overrideValues);
@@ -1418,7 +1449,70 @@ function insertLinkedSourceAtPosition(ref, position, overrides) {
   }
   const outcome = insertReference(resolved, options);
   if (replaceCitation) removeLinkerCitationBlock_(anchor);
-  return { success: true, ref: ref, notice: (outcome && outcome.notice) || '' };
+  const notice = [(outcome && outcome.notice) || '', resolved.contentsNotice || ''].filter(Boolean).join(' ');
+  return { success: true, ref: ref, notice: notice };
+}
+
+/**
+ * The review dialog's sizes for its Insert column: each ref that is a part
+ * above the section (Rashi on Genesis 1) and too long to insert without
+ * asking, with the sentence and the tickbox label to show. Counted from
+ * Sefaria's metadata and shape data, then by the characters of the part's
+ * text as Sefaria sends it, before any display setting removes marks: the
+ * insert counts after them, so it never finds long a part found short here.
+ * A ref left out needs no confirmation, or its size could not be read:
+ * Insert then works as before, and insertLinkedSourceAtPosition still checks.
+ *
+ * @param {string[]} refs
+ * @returns {Object<string, {size: string, segments: number, message: string, action: string, confirmLabel: string}>}
+ */
+function getLinkedSourceSizes(refs) {
+  const list = Array.from(new Set((Array.isArray(refs) ? refs : []).map(function (ref) {
+    return typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
+  }).filter(Boolean))).slice(0, 60);
+  const sizes = {};
+  if (!list.length) return sizes;
+  const fetchAll = makeRetryingFetchAll_();
+  let responses;
+  try {
+    responses = fetchAll(list.map(function (ref) {
+      return { url: sefariaRefUrl_(ref), muteHttpExceptions: true };
+    }));
+  } catch (error) {
+    return sizes;
+  }
+  const parts = [];
+  list.forEach(function (ref, i) {
+    let plan;
+    try { plan = interpretSefariaRefResponse_(responses && responses[i]); } catch (error) { return; }
+    if (!plan || !plan.whole) return;
+    const sized = sizeWholeSectionPlan_(plan);
+    if (sized.whole) parts.push({ ref: ref, plan: sized });
+  });
+  // Only what may be fetched whole is fetched, to count its characters.
+  const counted = parts.filter(function (part) { return wholeSectionSize_(part.plan.wholeSegments, 0) !== 'tooLong'; });
+  let texts = [];
+  try {
+    texts = counted.length ? fetchAll(counted.map(function (part) {
+      return { url: sefariaTextsUrl_(part.plan.textRef), muteHttpExceptions: true };
+    })) : [];
+  } catch (error) {
+    texts = [];
+  }
+  parts.forEach(function (part) {
+    let characters = null;
+    const index = counted.indexOf(part);
+    const response = index >= 0 && Array.isArray(texts) ? texts[index] : null;
+    try {
+      const data = response && response.getResponseCode() === 200
+        ? normalizeSefariaV3TextResponse_(parseJsonOrNull_(response.getContentText())) : null;
+      if (data && data.ref === part.plan.textRef) characters = wholeSectionCharacters_(data);
+    } catch (error) { /* Counted by its segments alone. */ }
+    const info = wholeSectionInfo_(part.plan.whole, part.plan.wholeSegments, characters);
+    if (info.size === 'ok') return;
+    sizes[part.ref] = Object.assign({ size: info.size, segments: info.segments }, longSectionMessage_(info, false));
+  });
+  return sizes;
 }
 
 /**

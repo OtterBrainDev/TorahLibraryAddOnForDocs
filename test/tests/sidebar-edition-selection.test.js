@@ -71,6 +71,8 @@ function page() {
       empty() { return api.html(''); },
       append(...others) { list.forEach((node) => others.forEach((other) => other.get().forEach((child) => node.appendChild(child)))); return api; },
       after(other) { if (list[0]) other.get().forEach((node) => list[0].after(node)); return api; },
+      before(other) { if (list[0]) other.get().forEach((node) => list[0].before(node)); return api; },
+      prepend(other) { list.forEach((node) => other.get().slice().reverse().forEach((child) => node.prepend(child))); return api; },
       off(events) { list.forEach((node) => { const h = handlers.get(node) || {}; delete h[events]; handlers.set(node, h); }); return api; },
       on(events, selector, fn) { const handler = typeof selector === 'function' ? selector : fn; list.forEach((node) => { const h = handlers.get(node) || {}; h[events] = handler; handlers.set(node, h); }); return api; },
       addClass() { return api; }, removeClass() { return api; }, toggleClass() { return api; }, show() { return api; }, hide() { return api; },
@@ -543,4 +545,85 @@ test('a root book opens its table of contents and clicking a chapter then enable
   env.answer(payload('Default', 'Source default', 'Genesis 2'));
   assert.equal(env.insertStates.at(-1), true);
   assert.equal(env.ctx.data.ref, 'Genesis 2');
+});
+
+test('a part’s contents open its whole range, which a long one inserts only once "Insert all" is ticked', () => {
+  const env = load();
+  const gates = [];
+  env.ctx.setFooterButtonStates = () => gates.push(env.ctx.wholeSectionAwaitsConfirmation());
+  const limits = { segments: 150, characters: 60000, ceilingSegments: 600, ceilingCharacters: 250000 };
+  const whole = { ref: 'Rashi on Genesis 1:1-31', label: 'Whole chapter', whole: true, of: 'Rashi on Genesis 1',
+    noun: ['comment', 'comments'], childNoun: ['verse', 'verses'] };
+  const contents = (size, segments) => ({
+    ref: 'Rashi on Genesis 1', indexTitle: 'Rashi on Genesis', contentsOf: 'section', parentRef: 'Rashi on Genesis',
+    segmentNoun: ['comment', 'comments'], wholeLimits: limits,
+    bookContents: [{ ...whole, segments, size }, { ref: 'Rashi on Genesis 1:1', label: 'Verse 1', segments: 3 }],
+  });
+
+  env.ctx.resolveSelectedResult('Rashi on Genesis 1', 'Rashi on Genesis 1');
+  assert.equal(env.fetches().at(-1).versions.browseBook, true);
+  env.answer(contents('long', 260));
+  const listed = env.$('.suggestions').text();
+  assert.match(listed, /Rashi on Genesis 1 · Contents/);
+  assert.match(listed, /Whole chapter · 260 comments \(long\)/);
+  assert.match(listed, /Verse 1 · 3 comments/);
+
+  // The first option, set directly: linkedom's option.selected = false on a
+  // later option clears an earlier one, so the adapter's val() can't pick it.
+  env.document.querySelector('#book-contents-section option').selected = true;
+  env.click('.book-contents-open');
+  assert.equal(env.fetches().at(-1).ref, 'Rashi on Genesis 1:1-31');
+  env.answer(payload('Default', 'Source default', 'Rashi on Genesis 1:1-31'));
+  assert.match(env.$('.whole-section-note').text(),
+    /Rashi on Genesis 1 is 260 comments\. Inserting it all can take a minute and makes a long passage\. Choose verses from its contents, or tick to insert it all\./);
+  assert.match(env.$('.whole-section-confirm').text(), /Insert all 260 comments/);
+  // Add Source is enabled through setFooterButtonStates, which asks this.
+  assert.equal(env.ctx.wholeSectionAwaitsConfirmation(), true, 'Add Source waits for the tick');
+
+  env.document.querySelector('#whole-section-confirm').checked = true;
+  env.change('#whole-section-confirm', 'on');
+  assert.equal(gates.at(-1), false);
+  // A refresh of the same range keeps the tick.
+  env.ctx.refreshSelectedResult();
+  env.answer(payload('Default', 'Source default', 'Rashi on Genesis 1:1-31'));
+  assert.equal(env.document.querySelector('#whole-section-confirm').checked, true);
+  assert.equal(env.ctx.wholeSectionAwaitsConfirmation(), false);
+
+  // Back to the contents; another passage needs no tick.
+  env.click('.whole-section-note .contents-back');
+  assert.equal(env.fetches().at(-1).ref, 'Rashi on Genesis 1');
+  assert.equal(env.fetches().at(-1).versions.browseBook, true);
+  env.answer(contents('long', 260));
+  env.click('.book-contents .contents-back');
+  assert.equal(env.fetches().at(-1).ref, 'Rashi on Genesis');
+  env.ctx.resolveSelectedResult('Genesis 1:1', 'Genesis 1:1');
+  env.answer(payload());
+  assert.equal(env.ctx.wholeSectionAwaitsConfirmation(), false);
+});
+
+test('a part too long to insert whole is not fetched; its contents say to choose parts', () => {
+  const env = load();
+  env.ctx.resolveSelectedResult('Rashi on Genesis 1', 'Rashi on Genesis 1');
+  env.answer({
+    ref: 'Rashi on Genesis 1', indexTitle: 'Rashi on Genesis', contentsOf: 'section', segmentNoun: ['comment', 'comments'],
+    wholeLimits: { segments: 150, characters: 60000, ceilingSegments: 600, ceilingCharacters: 250000 },
+    bookContents: [{ ref: 'Rashi on Genesis 1:1-31', label: 'Whole chapter', whole: true, of: 'Rashi on Genesis 1', segments: 900,
+      size: 'tooLong', noun: ['comment', 'comments'], childNoun: ['verse', 'verses'] }, { ref: 'Rashi on Genesis 1:1', label: 'Verse 1', segments: 3 }],
+  });
+  assert.match(env.$('.suggestions').text(), /Whole chapter · 900 comments \(too long to insert whole\)/);
+  const before = env.fetches().length;
+  // The first option, set directly: linkedom's option.selected = false on a
+  // later option clears an earlier one, so the adapter's val() can't pick it.
+  env.document.querySelector('#book-contents-section option').selected = true;
+  env.click('.book-contents-open');
+  assert.equal(env.fetches().length, before);
+  assert.match(env.$('.book-contents').text(), /Rashi on Genesis 1 is 900 comments, too long to insert at once\. Choose verses below\./);
+});
+
+test('a first part opened because the contents could not be read says so above the preview', () => {
+  const env = load();
+  env.ctx.resolveSelectedResult('Rashi on Genesis 1', 'Rashi on Genesis 1');
+  env.answer({ ...payload('Default', 'Source default', 'Rashi on Genesis 1:1'),
+    contentsNotice: 'Sefaria’s contents for Rashi on Genesis 1 couldn’t be read, so only its first part, Rashi on Genesis 1:1, was opened.' });
+  assert.match(env.$('.contents-notice').text(), /only its first part, Rashi on Genesis 1:1, was opened/);
 });

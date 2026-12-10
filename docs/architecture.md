@@ -157,7 +157,13 @@ edition/language-family requests. Its adapter retains the internal `he` /
 publication may give both roles the same title; identity includes the edition's
 language/role, not the title alone. Link Texts'
 batch recovery uses the same metadata planner and response normalizer, with
-bounded traversal and response-identity checks. Other Sefaria operations
+bounded traversal and response-identity checks. A reference above a text's
+section level that is not a book (*Tosafot on Berakhot 2a*, *Rashi on Genesis
+1*) is a part: the sidebar lists its contents from the Ref and shape data,
+and elsewhere it is fetched as its whole range, within
+`WHOLE_SECTION_LIMITS_` (a confirmation above the limit, never whole above
+the ceiling; `getLinkedSourceSizes` tells the Link Texts dialog which parts
+need one). Other Sefaria operations
 keep their current routes. Do not reintroduce a v1 passage-reader fallback:
 the supported Versions metadata endpoint is distinct from the deprecated
 v1 content endpoint.

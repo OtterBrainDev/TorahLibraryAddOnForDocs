@@ -411,6 +411,16 @@
         font-style: italic;
       }
 
+      /* A long part ticked for Insert (Rashi on Genesis 1): its size, and the
+         tickbox without which it is linked but not inserted. */
+      .long-note {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .long-note label { display: flex; gap: 6px; align-items: center; margin-top: 2px; color: inherit; }
+
       .done-message { margin: 0 0 14px; font-size: 14px; white-space: pre-line; }
       .error-message { color: #a32017; }
     </style>
@@ -532,6 +542,8 @@
         // Insert are independent, so a row can be linked, inserted, both, or
         // neither (skipped).
         var rows = [];
+        // getLinkedSourceSizes: the refs too long to insert without asking.
+        var longSizes = {};
         // Apply-time outcomes the done message reports.
         var missingCount = 0;
         var notices = [];
@@ -858,6 +870,43 @@
 
           syncMasterCheckboxes();
           updateSelectionCount();
+          readLongSizes();
+        }
+
+        // A part above the section (Rashi on Genesis 1) is inserted whole; a
+        // long one needs its "Insert all" tickbox. Asked once for every
+        // candidate, without fetching any text. Unanswered, Insert works as
+        // before: the server still checks each insert.
+        function readLongSizes() {
+          var refs = [];
+          rows.forEach(function (row) {
+            row.match.candidates.forEach(function (candidate) {
+              if (candidate && candidate.ref && refs.indexOf(candidate.ref) < 0) refs.push(candidate.ref);
+            });
+          });
+          if (!refs.length) return;
+          google.script.run
+            .withSuccessHandler(function (sizes) {
+              longSizes = sizes || {};
+              rows.forEach(syncLongNote);
+            })
+            .withFailureHandler(function () {})
+            .getLinkedSourceSizes(refs);
+        }
+
+        function rowCandidate(row) {
+          var index = row.select ? parseInt(row.select.value, 10) : 0;
+          return row.match.candidates[index] || row.match.candidates[0];
+        }
+
+        function syncLongNote(row) {
+          var info = longSizes[rowCandidate(row).ref];
+          var shown = !!(info && row.insertCb.checked);
+          row.longNote.hidden = !shown;
+          if (!shown) return;
+          row.longMessage.textContent = info.message + ' ' + info.action;
+          row.longLabel.hidden = info.size !== 'long';
+          row.longText.textContent = info.confirmLabel || '';
         }
 
         // ---- not matched ------------------------------------------------------
@@ -976,6 +1025,7 @@
           cb.addEventListener('change', function () {
             syncMasterCheckboxes();
             updateSelectionCount();
+            rows.forEach(syncLongNote);
           });
           return cb;
         }
@@ -1041,6 +1091,7 @@
               }
               syncMasterCheckboxes();
               updateSelectionCount();
+              rows.forEach(syncLongNote);
             });
             tdRef.appendChild(select);
           } else {
@@ -1060,9 +1111,25 @@
 
           tdRef.appendChild(preview);
           renderPreview(preview, match.candidates[0]);
+
+          var longNote = document.createElement('span');
+          longNote.className = 'long-note';
+          longNote.hidden = true;
+          var longMessage = document.createElement('span');
+          longNote.appendChild(longMessage);
+          var longLabel = document.createElement('label');
+          var longCb = document.createElement('input');
+          longCb.type = 'checkbox';
+          longCb.className = 'long-confirm-cb';
+          var longText = document.createElement('span');
+          longLabel.appendChild(longCb);
+          longLabel.appendChild(longText);
+          longNote.appendChild(longLabel);
+          tdRef.appendChild(longNote);
           tr.appendChild(tdRef);
 
-          rows.push({ match: match, linkCb: linkCb, insertCb: insertCb, select: select });
+          rows.push({ match: match, linkCb: linkCb, insertCb: insertCb, select: select,
+            longNote: longNote, longMessage: longMessage, longLabel: longLabel, longCb: longCb, longText: longText });
           return tr;
         }
 
@@ -1106,6 +1173,7 @@
           rows.forEach(function (row) { row[key].checked = checked; });
           syncMasterCheckboxes();
           updateSelectionCount();
+          rows.forEach(syncLongNote);
         }
 
         byId('master-link-cb').addEventListener('change', function () { setColumn('linkCb', this.checked); });
@@ -1123,8 +1191,7 @@
         // ---- apply ----------------------------------------------------------
 
         function decisionFor(row) {
-          var index = row.select ? parseInt(row.select.value, 10) : 0;
-          var candidate = row.match.candidates[index] || row.match.candidates[0];
+          var candidate = rowCandidate(row);
           // documentText + occurrence let the server re-find the citation in
           // the document as it is at Apply time, in case it was edited while
           // this dialog was open.
@@ -1136,15 +1203,28 @@
             selectionPrefixHash: row.match.selectionPrefixHash,
             selectionDocumentId: row.match.selectionDocumentId,
             selectionTabId: row.match.selectionTabId,
-            ref: candidate.ref
+            ref: candidate.ref,
+            confirmLong: !!(row.longCb && row.longCb.checked)
           };
+        }
+
+        // A long part without its tickbox (or too long for one) is linked, if
+        // Link is ticked, but not inserted; the done message says why.
+        function heldBack(row) {
+          var info = longSizes[rowCandidate(row).ref];
+          return !!(info && (info.size === 'tooLong' || !row.longCb.checked));
         }
 
         byId('apply-btn').addEventListener('click', function () {
           var toLink = rows.filter(function (row) { return row.linkCb.checked; }).map(decisionFor);
-          var toInsert = rows.filter(function (row) { return row.insertCb.checked; }).map(decisionFor);
+          var ticked = rows.filter(function (row) { return row.insertCb.checked; });
+          ticked.filter(heldBack).forEach(function (row) {
+            notNowNotice(longSizes[rowCandidate(row).ref]);
+          });
+          var toInsert = ticked.filter(function (row) { return !heldBack(row); }).map(decisionFor);
 
           if (!toLink.length && !toInsert.length) {
+            if (notices.length) { finish(buildDoneMessage(0, 0, 0, 0)); return; }
             google.script.host.close();
             return;
           }
@@ -1177,6 +1257,10 @@
             .applyLinkerDecisions(JSON.stringify(toLink));
         });
 
+        function notNowNotice(info) {
+          addNotice('Not inserted: ' + info.message + (info.size === 'tooLong' ? ' ' + info.action : ''));
+        }
+
         // Insertion is done one source at a time so the reader sees it advance;
         // end-to-start so an earlier insertion cannot shift a later position.
         function insertSources(chosen, linked, skipped) {
@@ -1203,6 +1287,8 @@
               .withSuccessHandler(function (result) {
                 if (result && result.success) inserted++;
                 else if (result && result.reason === 'moved') moved++;
+                // Long after all (its characters, counted on the fetched text).
+                else if (result && result.reason === 'long') notNowNotice(result);
                 else failed++;
                 addNotice(result && result.notice);
                 step(index + 1);
@@ -1216,7 +1302,7 @@
                   '. Anything already inserted for it may be incomplete.');
                 step(index + 1);
               })
-              .insertLinkedSourceAtPosition(item.ref, item, overrides);
+              .insertLinkedSourceAtPosition(item.ref, item, overrides, item.confirmLong);
           }
 
           step(0);
@@ -1243,7 +1329,7 @@
           // Why something went somewhere unexpected (below a table), or why an
           // insert failed: once each.
           notices.forEach(function (notice) { lines.push('', notice); });
-          return lines.join('\n') || 'Nothing was changed.';
+          return lines.join('\n').trim() || 'Nothing was changed.';
         }
 
         function finish(message) {
