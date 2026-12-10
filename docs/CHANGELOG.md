@@ -48,6 +48,10 @@ is a fix; the second follows each style's tradition where readings differ.
   no text of its own; it now opens at its tier. Opening a heading whole (all
   its prayers at once) is not offered yet: it comes with selecting several
   sections.
+- **Enhanced: every passage opened from a table of contents leads back to
+  it.** *Genesis 2*, opened from *Genesis*'s contents, has **‹ Genesis** above
+  its preview, as *Line 7* has **‹ Tosafot on Berakhot 2a** and a prayer its
+  tier. A whole chapter or amud keeps its own **‹ Contents of …**.
 
 ### Commentary chapters and amudim: contents, and the whole part
 

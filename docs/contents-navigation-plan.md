@@ -242,8 +242,10 @@ Berakhot*'s contents shows 2a's contents, with a way back to the book.
   kind, so nothing pairs and its contents are as before.
 - **A part opened from a tier leads back to it**: *‹ Preparatory Prayers*
   above Modeh Ani's preview. The path line replaces the *‹ book* button in a
-  tier. A chapter opened from an ordinary book's contents (*Genesis 2*) has
-  no such button yet; that could be added the same way.
+  tier. Added after step 2 at the owner's request: every passage opened from
+  a list of contents leads back the same way (*‹ Genesis* above Genesis 2,
+  *‹ Tosafot on Berakhot 2a* above Line 7); a *Whole …* entry keeps its
+  *‹ Contents of …*.
 - **The cache key changed** (`sefaria_v3b_` for `sefaria_v3_`), so plans and
   contents cached by an earlier build (for six hours) aren't served after a
   deploy.

@@ -398,9 +398,10 @@ function checkTextsTranslationLanguages_(run, searchParameters, done) {
 // while its range is shown, edition changes and refreshes included.
 var wholeChoice = null;
 
-// A part opened from a tier of a book with named parts (Modeh Ani, from
-// Preparatory Prayers): its preview leads back to that tier.
-var tierReturn = null;
+// A passage opened from a list of contents (Genesis 2 from Genesis, Line 7
+// from Tosafot on Berakhot 2a, Modeh Ani from Preparatory Prayers): its
+// preview leads back to that list. A "Whole …" choice has its own way back.
+var contentsReturn = null;
 
 function wholeChoiceFor(response) {
   return wholeChoice && response && response.ref === wholeChoice.ref ? wholeChoice : null;
@@ -485,11 +486,11 @@ function prependPassageNotes(response) {
   if (response && response.contentsNotice) {
     $target.prepend($('<p class="preview-state-message contents-notice" role="status"></p>').text(response.contentsNotice));
   }
-  if (tierReturn && response && selectedRefValue === tierReturn.ref) {
-    var back = tierReturn;
-    var $tierBack = $('<button type="button" class="contents-back"></button>').text('‹ ' + back.label);
-    $tierBack.on('click', function () { resolveSelectedResult(back.tierRef, back.tierRef); });
-    $target.prepend($tierBack);
+  if (contentsReturn && response && selectedRefValue === contentsReturn.ref) {
+    var back = contentsReturn;
+    var $contentsBack = $('<button type="button" class="contents-back"></button>').text('‹ ' + back.label);
+    $contentsBack.on('click', function () { resolveSelectedResult(back.contentsRef, back.contentsRef); });
+    $target.prepend($contentsBack);
   }
   if (typeof setFooterButtonStates === 'function') setFooterButtonStates();
 }
@@ -540,7 +541,7 @@ function showBookContents(response) {
         childNoun: entry.childNoun, size: entry.size, limits: response.wholeLimits, confirmed: false };
     }
     if (selectedResultSummary) selectedResultSummary.label = entry.ref;
-    tierReturn = tierPath && !entry.tier ? { ref: entry.ref, tierRef: response.ref, label: title } : null;
+    contentsReturn = entry.whole ? null : { ref: entry.ref, contentsRef: response.ref, label: title };
     resolveSelectedResult(entry.ref, entry.ref);
   }
   $open.on('click', openSection);
@@ -614,9 +615,9 @@ function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {
   }
   selectedRefValue = selectedRef;
   // Another passage: a "Whole …" choice applies only to its own range, and
-  // the way back to a tier only to the part opened from it.
+  // the way back to a list of contents only to the passage opened from it.
   if (wholeChoice && selectedRef !== wholeChoice.ref) wholeChoice = null;
-  if (tierReturn && selectedRef !== tierReturn.ref) tierReturn = null;
+  if (contentsReturn && selectedRef !== contentsReturn.ref) contentsReturn = null;
   if (typeof selectedResultRefreshPending !== 'undefined' && selectedResultRefreshPending) {
     // Keep the newly picked reference, but let the existing refresh wait for
     // fetch-time option saves before requesting its text.

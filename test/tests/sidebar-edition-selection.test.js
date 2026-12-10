@@ -545,6 +545,14 @@ test('a root book opens its table of contents and clicking a chapter then enable
   env.answer(payload('Default', 'Source default', 'Genesis 2'));
   assert.equal(env.insertStates.at(-1), true);
   assert.equal(env.ctx.data.ref, 'Genesis 2');
+  // The chapter leads back to the book's contents; a refresh keeps the way back.
+  assert.equal(env.$('.contents-back').text(), '‹ Genesis');
+  env.ctx.refreshSelectedResult();
+  env.answer(payload('Default', 'Source default', 'Genesis 2'));
+  assert.equal(env.$('.contents-back').length, 1);
+  env.click('.contents-back');
+  assert.equal(env.fetches().at(-1).ref, 'Genesis');
+  assert.equal(env.fetches().at(-1).versions.browseBook, true);
 });
 
 test('a part’s contents open its whole range, which a long one inserts only once "Insert all" is ticked', () => {
@@ -579,6 +587,7 @@ test('a part’s contents open its whole range, which a long one inserts only on
   assert.match(env.$('.whole-section-confirm').text(), /Insert all 260 comments/);
   // Add Source is enabled through setFooterButtonStates, which asks this.
   assert.equal(env.ctx.wholeSectionAwaitsConfirmation(), true, 'Add Source waits for the tick');
+  assert.equal(env.document.querySelectorAll('.contents-back').length, 1, 'one way back: the note’s own');
 
   env.document.querySelector('#whole-section-confirm').checked = true;
   env.change('#whole-section-confirm', 'on');

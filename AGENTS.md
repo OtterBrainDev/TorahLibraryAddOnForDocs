@@ -361,7 +361,8 @@ and fix it before touching the feature you came to change.
   range or one line; a long whole part keeps Add Source off until *Insert
   all* is ticked, a too-long one is never fetched, and *‹ Contents* goes back.
   A tier shows the tiers above it as a path line whose names open them, and
-  a part opened from a tier has *‹ tier* above its preview.
+  a passage opened from any list of contents (a book's, a part's, a tier) has
+  *‹ list* above its preview; a *Whole …* entry only its own way back.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
