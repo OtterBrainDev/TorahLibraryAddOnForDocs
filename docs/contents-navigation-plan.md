@@ -31,6 +31,19 @@ features were built; this plan brings it back for tables of contents only.
   translations: no full preview of each.
 - Rewrite hard rule 9's bounding sentence to say what the code does and
   should do (below), in the commit that changes the behavior.
+- **Long passages are allowed after a confirmation.** Above the size limit
+  the reader is told how long the passage is and what to do instead, and
+  inserts it only by ticking a confirmation. This applies in the sidebar,
+  Link Texts and Insert from Selection alike.
+- **Outside the sidebar**, a citation such as "Tosafot Berakhot 2a" inserts
+  the whole amud, with that confirmation when it is long.
+- **Labels follow the interface's language.** The interface is English
+  today (there is no interface-language setting), so the labels are
+  English; the Hebrew titles are kept with the contents, ready for a Hebrew
+  interface.
+- **A heading opened whole inserts one source per part.**
+- **Browsing can move to a larger window** (proposed below, *Where contents
+  are browsed*), because the sidebar is narrow.
 
 ## What Sefaria gives us
 
@@ -74,9 +87,10 @@ Proposed:
 > reference above the text's section level (a book, an amud of a
 > commentary, a heading of a book with named parts) shows its contents, read
 > from Sefaria's shape and index data; a section, a whole sub-section or a
-> range of neighbouring sections is fetched only when chosen, and only
-> within the size limit. Elsewhere such a reference is fetched as its whole
-> range within the limit, or refused with a message naming the limit. Where
+> range of neighbouring sections is fetched only when chosen. Elsewhere
+> such a reference is fetched as its whole range. Above the size limit the
+> reader confirms before the text is fetched for insertion, and nothing
+> exceeds the hard ceiling. Where
 > the contents can't be read, the first section is opened and the reader is
 > told. Every reply must match its planned ref and index.
 
@@ -123,15 +137,26 @@ levels (Genesis, Berakhot) is unchanged: a chapter or amud opens as today.
   returns (`2a:1-14`), fetched as a spanning ref. It needs no new fetch
   path: ranges already pair by chapter and verse.
 - Without browse (Link Texts' insert, Insert from Selection, Surprise Me),
-  the same reference is fetched as its whole range when within the limit.
-  Over the limit, Link Texts lists it under Not inserted with the reason,
-  and Insert from Selection hands it to the sidebar's contents, as it does
-  an unresolved citation.
-- The size limit: a count of segments and of fetched characters. A first
-  guess of 150 segments and 60,000 characters, to be measured in a live
-  document before release (a 79-row table is untested). An entry over the
-  limit is listed, greyed, with *too long to insert at once*. The limit is a
-  constant, not a preference.
+  the same reference is fetched as its whole range.
+- **Two numbers, both constants (not preferences):**
+  - The **size limit**, where a confirmation starts: a first guess of 150
+    segments or 60,000 characters, tuned in a live document. Its counts
+    come from the shape data, so it is known before any text is fetched.
+  - The **hard ceiling**, what one insert can finish within Apps Script's
+    time limit. Unknown until measured live (a 79-row table is untested);
+    above it the passage is not offered whole, and the message says to
+    choose parts.
+- **The resolution path is always on screen.** Above the limit, the entry
+  reads *Whole chapter · 260 lines (long)*. Choosing it shows, in place of
+  the preview: *Rashi on Genesis 1 is 260 lines, about 75,000 characters.
+  Inserting it can take a minute and makes a long table. Choose verses
+  below, or tick to insert it all.* with a **Insert all 260 lines** tickbox;
+  Add Source stays off until it is ticked. Above the ceiling the tickbox
+  is absent and the sentence ends *Choose verses below.*
+- **Link Texts**: a long section's Insert row shows the same sentence and
+  tickbox; unticked, it is linked but not inserted, and the summary says so.
+  **Insert from Selection** shows the same in its review. Neither inserts a
+  long passage without the tick.
 - The fallback, when shape data is missing or does not match `/api/ref`'s
   bounds: open the first section, as today, **with a notice** naming what
   was opened.
@@ -150,7 +175,7 @@ Berakhot*'s contents shows 2a's contents, with a way back to the book.
 *Weekday* shows *Shacharit, Mincha, Maariv*; *Shacharit*, its eight parts;
 and so on down to *Modeh Ani*. A path line above the list (*Siddur Ashkenaz
 › Weekday › Shacharit*) goes back up one tier or more. Each entry shows its
-English and Hebrew titles.
+title in the interface's language (English).
 
 **Opening a heading** (*Preparatory Prayers*) inserts its parts in order,
 each as its own source with its own title and credit, through the same path
@@ -168,12 +193,51 @@ children, so it obeys step 3's limits; within them it is offered as
   Preparatory Prayers`) opens the contents at that tier, instead of the
   *no text of its own* notice.
 
+## Where contents are browsed: the sidebar and the Library window
+
+The sidebar is about 300 pixels wide. A tier list, a path line, a Select
+multiple checkbox, counts and size warnings would crowd it. The Session
+Library window (680 × 640) is twice as wide, and it already hands a chosen
+passage back to the sidebar: the window writes its answer to the user cache
+as it closes, the sidebar checks every second for two minutes and opens
+what it names (`saveSessionLibraryAction` / `checkSessionLibraryAction`,
+`_handleSlDialogResult` → `openSessionEntry`). Contents can use the same
+path.
+
+Proposed, without a preference toggle:
+
+- **The sidebar keeps a compact list:** one tier at a time, single choice,
+  with the path line, as in steps 1 and 2. That is enough for an amud's few
+  lines or a book's chapters.
+- **A *Browse…* button** on every contents list opens the Library window on
+  a new **Contents** tab, at the same tier. There: the tiers with room for
+  counts and size notes, **Select multiple**, and **Send to sidebar**
+  (*Send 3 to sidebar*). The window closes; the sidebar shows the summary
+  preview and Add Source is ready.
+- **Select multiple lives in the window only.** The sidebar's list stays a
+  single choice, so it never needs the checkbox, the summary of picks or
+  their warnings.
+- **Slides** has no Library window yet, so its sidebar keeps the compact
+  list and hides *Browse…*.
+
+A toggle (*Open tables of contents in the Library window*) can come later if
+readers want the window to open by itself. It would be a new preference:
+default, migration and schema bump (hard rules 1 and 2). Proposed: wait and
+see whether *Browse…* is enough.
+
+**Server.** A new `contentsLibraryPopup(sessionDataJson, ref)` opens the
+window on its Contents tab (a new function: `sessionLibraryPopup`'s arity
+stays). The window reads tiers through a new `getContents(ref)`; the
+hand-off gains `selectedRefs`, a list, beside today's `selectedRef`, which
+an older sidebar still reads.
+
 ## Step 3: Select multiple
 
-**What the reader sees.** A **Select multiple** checkbox above any contents
-list. Ticked, a click adds or removes an entry (the translation list's
-pattern: Shift-click a run, the order is the list's), the button reads
-**Open 3 sections**, and the preview becomes a summary:
+**What the reader sees.** In the Library window's Contents tab, a **Select
+multiple** checkbox. Ticked, a click adds or removes an entry (the
+translation list's pattern: Shift-click a run, the order is the list's), the
+button reads **Send 3 to sidebar**, and the sidebar's preview becomes a
+summary:
 
 ```
 3 sections selected. They will be inserted in this order:
@@ -211,8 +275,8 @@ against the requested languages (`required-output`), and writes nothing if
 any fails, then inserts them one after another at the target. Limits: 20
 sources, and the size limit summed. Added to `docs/rpc-surface.json`; in
 Slides, listed in `docs/rpc-surface-slides.json` and answering *Inserting
-several sections is not available in Slides yet*, the checkbox hidden by
-`slides/sidebar-overlay.html`.
+several sections is not available in Slides yet* (Slides has no Library
+window, so nothing there can send several).
 
 **Session Library.** Each inserted source is recorded in Recent as itself.
 A pin is for one section; with several selected, the pin button is hidden.
@@ -227,7 +291,8 @@ no schema bump.
 | 0 | `text-processing.gs` | — | `aligned-rows`, `sefaria-v3` (captured payloads) | CHANGELOG |
 | 1 | `sefaria-fetch.gs`, Link Texts and Insert from Selection callers | `search-controller` contents list | `sefaria-v3`, `non-insertable-results`, `linker-insert-replace`, `selection-workflows`, a new `section-contents` | hard rule 9 (CLAUDE.md/AGENTS.md), API doc, regression log, Help *Texts*, CHANGELOG, live checklist |
 | 2 | `sefaria-fetch.gs` (schema tiers) | tiers and path line | new `book-tiers` with a captured Siddur Ashkenaz schema and shape | Help, CHANGELOG |
-| 3 | `insertion.gs` (`insertReferences`), RPC surfaces | checkbox, summary preview | new `multi-section-insert`, `rpc-surface`, `rpc-surface-slides`, `slides-sidebar`, `session-pins` | Help, CHANGELOG, Slides Help *Not in Slides yet*, `slides-user-guide.md` |
+| Window | `menu.gs` (`contentsLibraryPopup`, `getContents`), RPC surfaces | *Browse…*, hand-off of `selectedRefs` | `session-library-handoff`, `rpc-surface`, `rpc-surface-slides`, `slides-sidebar`, template snapshots | Help *Session Library*, CHANGELOG |
+| 3 | `insertion.gs` (`insertReferences`) | Contents tab's checkbox; sidebar summary preview | new `multi-section-insert`, `session-pins` | Help, CHANGELOG, Slides Help *Not in Slides yet*, `slides-user-guide.md` |
 
 Every step: `npm test` green, `node tools/sync-core.js` (the fetch code and
 sidebar are shared with Slides), both QC scripts, the affected
@@ -236,20 +301,20 @@ amud, a commentary chapter and a siddur heading.
 
 ## Questions for the owner
 
-1. **The limit.** 150 segments and 60,000 characters as a starting point,
-   tuned in a live document? Rashi on a long chapter will exceed it and
-   would need verses chosen.
-2. **Outside the sidebar.** Should Link Texts and Insert from Selection
-   insert the whole amud for "Tosafot Berakhot 2a" (proposed), or keep
-   today's first comment, or always ask?
-3. **Tier labels.** English with Hebrew beside it (proposed), or follow the
-   interface's language only?
-4. **A heading opened whole** (step 2), up to 20 parts: one source per part
-   (proposed), or one source with a sub-heading per part?
+Answered 2026-12-10: the limit with a clear path, whole sections outside
+the sidebar with a confirmation, labels in the interface's language, one
+source per part (see *Decisions already taken*). Still open:
+
+1. **The Library window** (*Where contents are browsed*): build *Browse…*
+   with Select multiple in the window only, and no toggle for now?
+2. **The two numbers**: start at 150 segments / 60,000 characters for the
+   confirmation, and measure the hard ceiling in a live document before
+   step 1 ships?
 
 ## Live checks before release
 
 None of this can be proven outside Google Docs: time to insert a 79-row
-table, the 20-source insert within Apps Script's limits, the sidebar's list
-height with 29 entries, and the Slides sidebar with the checkbox hidden.
+table, the hard ceiling, the 20-source insert within Apps Script's limits,
+the sidebar's list height with 29 entries, the Library window's hand-off
+time, and the Slides sidebar without *Browse…*.
 They go into the live test checklist of the build that ships each step.
