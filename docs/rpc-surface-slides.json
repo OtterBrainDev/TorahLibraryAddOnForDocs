@@ -1,5 +1,5 @@
 {
-  "_description": "Frozen list of every server-side function of the Slides add-on (apps-script-slides/) reachable from its pages via `google.script.run`: the shared sidebar and Session Library dialog (core/, copied from the Docs add-on), the Slides Preferences dialog and the length warning. Renaming, removing, or changing the arity of any of these silently breaks a page. `test/ui/rpc-surface-slides.test.js` enforces it in both directions: every listed function must still exist at the listed arity, and every `google.script.run.X` call in the Slides project's HTML must resolve to a listed function. Functions under core/ are the Docs add-on's own (docs/rpc-surface.json lists them for that project); the rest are the Slides project's, including the ones in server/slides-host.gs that only say a feature is not built for Slides yet. Update this file in the same commit that legitimately changes the surface.",
+  "_description": "Frozen list of every server-side function of the Slides add-on (apps-script-slides/) reachable from its pages via `google.script.run`: the shared sidebar and Session Library dialog (core/, copied from the Docs add-on), the Slides Preferences dialog, the length warning and the sidebar overlay. Renaming, removing, or changing the arity of any of these silently breaks a page. `test/ui/rpc-surface-slides.test.js` enforces it in both directions: every listed function must still exist at the listed arity, and every `google.script.run.X` call in the Slides project's HTML must resolve to a listed function. Functions under core/ are the Docs add-on's own (docs/rpc-surface.json lists them for that project); the rest are the Slides project's, including the ones in server/slides-host.gs that only say a feature is not built for Slides yet. Update this file in the same commit that legitimately changes the surface.",
   "_knownBrokenCalls": [],
   "functions": [
     {
@@ -11,6 +11,11 @@
       "name": "checkSessionLibraryAction",
       "arity": 0,
       "definedIn": "apps-script-slides/core/server/session-library.gs"
+    },
+    {
+      "name": "checkSlidesInsertOutcome",
+      "arity": 1,
+      "definedIn": "apps-script-slides/server/slides-insert.gs"
     },
     {
       "name": "clearSidebarSessionState",

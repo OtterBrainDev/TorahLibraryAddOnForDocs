@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1290 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1292 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -637,7 +637,9 @@ and fix it before touching the feature you came to change.
   place; the insert answers `pending`, keeps its plan (in parts, once, ten
   minutes) and opens the dialog; Insert anyway writes exactly what a short
   source gets, Cancel makes nothing; the shared sidebar does not record a
-  pending source as inserted. A requested language with no words is refused
+  pending source as inserted until `checkSlidesInsertOutcome` answers
+  "inserted" (once; "not yet" while waiting or writing, "gone" after Cancel,
+  a failed write or expiry). A requested language with no words is refused
   before anything is made.
 
 and in `test/ui/`:
@@ -807,7 +809,10 @@ and in `test/ui/`:
   Slides yet answer with a sentence; the Session Library opens the shared
   dialog in Slides, hands back through the cache, and shows Texts' entries
   only while every other stored entry survives removals and resets (the Docs
-  add-on shows all); the Preferences dialog's two settings,
+  add-on shows all); a long source added with Insert anyway is recorded when
+  the overlay's `watchPendingInsert` hears "inserted" (it asks every two, then
+  five seconds, stops at "gone" or eleven minutes, and says so after three
+  failures); the Preferences dialog's two settings,
   its arithmetic equal to the server's, and what Save may write. Help (menu
   and the sidebar's Help link) is Slides' own page: what it says of the menu,
   the targets, the warning's buttons and range and the missing features
@@ -900,7 +905,8 @@ its place than `slides_insert_warning_chars` allows (a dialog with Insert
 anyway and Cancel; the insert is in two steps, see `docs/slides-addon.md`);
 its own Help (`slides/help-modal.html`); the Session Library, for Texts'
 entries only (the overlay's `sessionLibraryShowsEntry`; any other entry is
-kept in storage untouched). A feature that arrives in Slides
+kept in storage untouched), long sources added with Insert anyway included
+(`watchPendingInsert`). A feature that arrives in Slides
 updates Help's *Not in Slides yet* and `docs/slides-user-guide.md` in the same
 commit. Not built: tables
 (side-by-side, Line by line; the arithmetic is there), splitting across

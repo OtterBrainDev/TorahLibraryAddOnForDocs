@@ -43,4 +43,43 @@ window.translationMultiSelectAllowed = function () { return false; };
 // The shared library asks this function; an entry it is told no is kept in
 // storage as it was (sidebar/js/session-library).
 window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };
+
+// A long source is answered "pending": the length warning asks first. Ask
+// the server what became of it (checkSlidesInsertOutcome, server/
+// slides-insert.gs) every two seconds for two minutes, then every five, until
+// its kept plan would have expired; if it went in, record it in the Session
+// Library as any other insert. The shared insert calls this function.
+var SLIDES_OUTCOME_FAST_MS_ = 2000;
+var SLIDES_OUTCOME_SLOW_MS_ = 5000;
+var SLIDES_OUTCOME_FAST_FOR_MS_ = 2 * 60 * 1000;
+var SLIDES_OUTCOME_GIVE_UP_MS_ = 11 * 60 * 1000;
+var SLIDES_OUTCOME_MAX_FAILURES_ = 3;
+window.watchPendingInsert = function (result, entry) {
+  var token = result && result.pendingToken;
+  if (!token || !entry) return;
+  var started = Date.now();
+  var failures = 0;
+  function next() {
+    var elapsed = Date.now() - started;
+    if (elapsed > SLIDES_OUTCOME_GIVE_UP_MS_) return;
+    setTimeout(ask, elapsed < SLIDES_OUTCOME_FAST_FOR_MS_ ? SLIDES_OUTCOME_FAST_MS_ : SLIDES_OUTCOME_SLOW_MS_);
+  }
+  function ask() {
+    google.script.run
+      .withSuccessHandler(function (outcome) {
+        failures = 0;
+        if (outcome === 'inserted') upsertSessionEntry('inserted', entry);
+        else if (outcome !== 'gone') next();
+      })
+      .withFailureHandler(function () {
+        if (++failures >= SLIDES_OUTCOME_MAX_FAILURES_) {
+          showSidebarToast('Couldn\u2019t tell whether the long source was added, so it isn\u2019t in the Session Library. If it was, pin it with \ud83d\udccc to keep it there.', 8000);
+          return;
+        }
+        next();
+      })
+      .checkSlidesInsertOutcome(token);
+  }
+  next();
+};
 </script>

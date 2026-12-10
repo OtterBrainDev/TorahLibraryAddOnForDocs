@@ -194,11 +194,13 @@ test('a long source asks first: nothing is inserted, the plan waits, and the dia
   const loaded = loadSlidesAddon();
   const { ctx, presentation } = loaded;
   const result = ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false });
-  // What the sidebar is answered: not inserted yet, and a notice saying where to look.
-  assert.deepEqual({ ...result }, { notice: 'This source is long. Choose Insert anyway or Cancel in the dialog.', pending: true });
-  assert.deepEqual(presentation._log, [], 'no box and no slide yet');
+  // What the sidebar is answered: not inserted yet, a notice saying where to
+  // look, and the token it asks with whether the source went in.
   const warnings = lengthWarnings(loaded);
   assert.equal(warnings.length, 1);
+  assert.deepEqual({ ...result }, { notice: 'This source is long. Choose Insert anyway or Cancel in the dialog.', pending: true,
+    pendingToken: warnings[0].token });
+  assert.deepEqual(presentation._log, [], 'no box and no slide yet');
   assert.equal(warnings[0].title, 'This source is long');
   assert.match(warnings[0].token, /^[A-Za-z0-9-]{8,64}$/);
   const estimate = warnings[0].estimate;
@@ -274,7 +276,7 @@ test('a plan is inserted once: a second Insert anyway, an expired plan and a mad
   const token = lengthWarnings(loaded)[0].token;
   ctx.confirmSlidesInsert(token);
   assert.equal(presentation._slides[0]._elements.length, 1);
-  assert.deepEqual(cache.store, {}, 'the plan is cleared once used');
+  assert.deepEqual(Object.keys(cache.store).filter((key) => key.startsWith('slides_pending_insert_')), [], 'the plan is cleared once used');
   assert.throws(() => ctx.confirmSlidesInsert(token), /no longer waiting.*Insert the source again from the sidebar/);
   assert.equal(presentation._slides[0]._elements.length, 1);
 
@@ -411,12 +413,63 @@ test('the warning page: the estimate in words, two buttons that say what they do
 test('the shared sidebar does not record a source as inserted while the warning is open', () => {
   const footer = fs.readFileSync(path.join(__dirname, '../../apps-script/sidebar/js/footer-actions.html'), 'utf8');
   const handler = footer.slice(footer.lastIndexOf('google.script.run.withSuccessHandler(function (result) {', footer.indexOf('.insertReference(data, {')), footer.indexOf('.insertReference(data, {'));
-  const pending = handler.indexOf("if (result && result.pending === true) { showInsertNotice(result); return; }");
+  const pending = handler.indexOf("if (result && result.pending === true) { showInsertNotice(result); watchPendingInsert(result, insertedEntry); return; }");
   assert.ok(pending > 0, 'the pending answer is not handled');
   assert.ok(pending < handler.indexOf("upsertSessionEntry('inserted'"), 'it must return before the source is recorded');
+  // It hands the entry it would have recorded to the host, which records it if the source goes in.
+  assert.ok(handler.indexOf('var insertedEntry = buildSessionEntry(') < pending);
+  assert.match(footer, /^function watchPendingInsert\(result, entry\) \{\}$/m, 'the Docs add-on watches nothing');
   // The Docs add-on never answers "pending".
   const docsInsert = fs.readFileSync(path.join(__dirname, '../../apps-script/server/insertion.gs'), 'utf8');
   assert.doesNotMatch(docsInsert, /pending:/);
+});
+
+test('the sidebar can ask what became of a long insert: not yet, inserted once, or gone', () => {
+  const loaded = loadSlidesAddon();
+  const { ctx, presentation, cache } = loaded;
+  const ask = () => ctx.insertReference(LONG(), { singleLanguage: 'he', pasukPreference: false }).pendingToken;
+
+  // Waiting for the dialog: not yet. Insert anyway: inserted, once.
+  const first = ask();
+  assert.equal(ctx.checkSlidesInsertOutcome(first), null);
+  assert.equal(ctx.checkSlidesInsertOutcome(first), null, 'asking changes nothing');
+  ctx.confirmSlidesInsert(first);
+  assert.equal(ctx.checkSlidesInsertOutcome(first), 'inserted');
+  assert.equal(ctx.checkSlidesInsertOutcome(first), 'gone', 'told once');
+  assert.deepEqual(cache.store, {});
+
+  // Cancel: gone, and nothing is left behind.
+  const second = ask();
+  ctx.cancelSlidesInsert(second);
+  assert.equal(ctx.checkSlidesInsertOutcome(second), 'gone');
+  assert.deepEqual(cache.store, {});
+
+  // The ten minutes pass with no answer: gone.
+  const third = ask();
+  cache._expire();
+  assert.equal(ctx.checkSlidesInsertOutcome(third), 'gone');
+
+  // While Insert anyway is writing, the plan is taken but the answer is not yet in.
+  const fourth = ask();
+  const write = ctx.writeSlidesPlan_;
+  let during = 'unasked';
+  ctx.writeSlidesPlan_ = (...args) => { during = ctx.checkSlidesInsertOutcome(fourth); return write(...args); };
+  ctx.confirmSlidesInsert(fourth);
+  assert.equal(during, null);
+  assert.equal(ctx.checkSlidesInsertOutcome(fourth), 'inserted');
+  assert.equal(presentation._slides[0]._elements.length, 2, 'the two sources inserted');
+
+  // A write that fails is not an insert.
+  const fifth = ask();
+  ctx.writeSlidesPlan_ = () => { throw new Error('Slides refused'); };
+  assert.throws(() => ctx.confirmSlidesInsert(fifth), /Slides refused/);
+  ctx.writeSlidesPlan_ = write;
+  assert.equal(ctx.checkSlidesInsertOutcome(fifth), 'gone');
+  assert.deepEqual(cache.store, {});
+
+  for (const junk of ['', null, undefined, 'x', '../../etc', 'a'.repeat(80), {}]) {
+    assert.equal(ctx.checkSlidesInsertOutcome(junk), 'gone', String(junk));
+  }
 });
 
 test('a requested language with no words is refused before anything is made or asked', () => {

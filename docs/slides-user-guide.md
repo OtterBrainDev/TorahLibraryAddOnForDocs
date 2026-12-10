@@ -133,9 +133,6 @@ sidebar, or Ctrl/⌘ + Shift + L. In it you can:
 - **Clear Recent** (all but the pins) or **Reset Session** (everything). Both
   ask first, and removing a single source can be undone.
 
-A source added with **Insert anyway**, after the length warning, is not added
-to the list: pin it if you want to keep it.
-
 In Slides the Session Library lists texts only, as the sidebar has only Texts.
 It is kept in this browser only, not on other computers or for collaborators.
 

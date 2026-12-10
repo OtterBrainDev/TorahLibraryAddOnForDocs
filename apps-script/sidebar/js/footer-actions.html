@@ -1,4 +1,11 @@
 <script>
+// An insert answered {pending: true} is not in the document yet: the host has
+// asked the reader first in a dialog of its own. A host that can say later
+// whether the source went in replaces this function (the Slides add-on's
+// length warning: slides/sidebar-overlay) and records `entry` in the Session
+// Library when it did. The Docs add-on never answers pending.
+function watchPendingInsert(result, entry) {}
+
 function setInsertButtonState(enabled) {
   var isEnabled = !!enabled;
   $('#insert-source').prop('disabled', !isEnabled).toggleClass('is-active', isEnabled);
@@ -176,10 +183,12 @@ $('#insert-source').click(function () {
     hideBusyOverlay();
     // A host may answer that nothing is inserted yet: it has put a question to
     // the reader in a dialog of its own (the Slides add-on's length warning).
-    // The notice says so, and the source is not recorded as inserted. The
-    // Docs add-on never answers this way.
-    if (result && result.pending === true) { showInsertNotice(result); return; }
-    upsertSessionEntry('inserted', buildSessionEntry(data.ref, selectedResultSummary && selectedResultSummary.label ? selectedResultSummary.label : data.ref, getCurrentCorpusForRef(data.ref)));
+    // The notice says so, and the source is recorded as inserted only if the
+    // host later says it went in (watchPendingInsert). The Docs add-on never
+    // answers this way.
+    var insertedEntry = buildSessionEntry(data.ref, selectedResultSummary && selectedResultSummary.label ? selectedResultSummary.label : data.ref, getCurrentCorpusForRef(data.ref));
+    if (result && result.pending === true) { showInsertNotice(result); watchPendingInsert(result, insertedEntry); return; }
+    upsertSessionEntry('inserted', insertedEntry);
     showInsertNotice(result);
   }).withFailureHandler(showInsertFailure).insertReference(data, {
     singleLanguage: language,

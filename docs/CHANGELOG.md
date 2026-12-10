@@ -304,8 +304,10 @@ its permissions are as they were.
   sidebar (or Ctrl/⌘ + Shift + L) opens the Docs add-on's Session Library:
   the sources you added and pinned, to open again, copy or clear. It lists
   texts only, as the Slides sidebar has only Texts; any other entry the
-  browser holds is kept as it was, never shown or removed. A source added
-  after the length warning's Insert anyway is not listed. Help and the user
+  browser holds is kept as it was, never shown or removed. A long source
+  added with the length warning's Insert anyway is listed too: the sidebar
+  asks the server whether it went in, since the dialog, not the sidebar,
+  made the insert. Help and the user
   guide describe it. To share it, the dialog's page and hand-off moved from
   `server/menu.gs` into `server/session-library.gs`, with no change in the
   Docs add-on. Like the rest of the Slides add-on, it has not yet been run in

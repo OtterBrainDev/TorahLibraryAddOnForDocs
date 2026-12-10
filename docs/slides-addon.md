@@ -124,8 +124,9 @@ or word. Whether the Slides sidebar's browser storage can hold any such entry
 is not known (check 17); if it is separate from the Docs add-on's, there are
 none.
 
-As in Docs, a source added after the length warning's **Insert anyway** is
-not recorded: the sidebar is not told when it finishes.
+A source added after the length warning's **Insert anyway** is recorded
+too, once the server says it went in ([the overflow
+warning](#the-overflow-warning), step 3).
 
 ## Placement
 
@@ -205,18 +206,27 @@ steps:
 
 1. `insertReference` plans the source, sees it is long, keeps the plan in the
    user cache for ten minutes under a random token, opens the dialog, and
-   answers the sidebar `{pending: true}` with a notice. Nothing is written and
-   no box or slide is made. The sidebar shows the notice and does not record
-   the source as inserted (`sidebar/js/footer-actions.html`; the Docs add-on
-   never answers this way).
+   answers the sidebar `{pending: true, pendingToken}` with a notice. Nothing
+   is written and no box or slide is made. The sidebar shows the notice and
+   does not record the source as inserted yet (`sidebar/js/footer-actions.html`;
+   the Docs add-on never answers this way).
 2. **Insert anyway** calls `confirmSlidesInsert(token)`, which finds the place
    again and writes the kept plan. **Cancel** calls `cancelSlidesInsert(token)`.
+3. Meanwhile the sidebar asks `checkSlidesInsertOutcome(pendingToken)`
+   (`watchPendingInsert`, in `slides/sidebar-overlay.html`): every two seconds
+   for two minutes, then every five, for eleven minutes at most. The answer
+   is "not yet" while the plan waits or is being written; "inserted", once,
+   after Insert anyway has written it (the sidebar then records it in the
+   Session Library, as any insert); "gone" after Cancel, a failed write or
+   ten minutes. Insert anyway marks the token "writing" before it takes the
+   plan, so there is no moment when a source on its way reads as gone. Three
+   failed asks in a row stop it, and the sidebar says the source may not be
+   in the Session Library.
 
 The plan is used once: a second Insert anyway, an expired plan or an unknown
 token is refused with a sentence. What is kept is the planned text and its
 styles, not the payload the sidebar sent, in parts under the cache's 100 KB
-value limit. The sidebar is not told when Insert anyway finishes, so that
-source is not added to the session's inserted list.
+value limit.
 
 Two things follow from the rule and are worth knowing:
 
@@ -375,7 +385,9 @@ None of these has been done. Each is something the tests cannot show.
     in the sidebar, and that its list survives closing and reopening the
     sidebar. And whether the Slides sidebar's browser storage is its own or
     the Docs add-on's: pin a source in Docs, then open the Library in Slides
-    (with Voices or Lexicon pins in Docs, they must not appear).
+    (with Voices or Lexicon pins in Docs, they must not appear). And that a
+    long source added with Insert anyway reaches Recent within a few seconds,
+    and one cancelled does not.
 
 ## The path to 1.0
 

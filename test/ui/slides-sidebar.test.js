@@ -134,16 +134,19 @@ function overlaySelectors() {
   return [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].flatMap((m) => m[1].split(',').map((selector) => selector.trim()).filter(Boolean));
 }
 
-test('the overlay hides with CSS only, and changes two things in script', () => {
+test('the overlay hides with CSS only, and changes three things in script', () => {
   const css = /<style>([\s\S]*?)<\/style>/.exec(OVERLAY)[1].replace(/\/\*[\s\S]*?\*\//g, '');
   const declarations = [...css.matchAll(/\{([^}]*)\}/g)].map((m) => m[1].trim().replace(/\s+/g, ' '));
   assert.deepEqual(declarations, ['display: none !important;', 'grid-template-columns: repeat(2, minmax(0, 1fr));']);
   const script = /<script>([\s\S]*?)<\/script>/.exec(OVERLAY)[1].replace(/\/\/.*$/gm, '').trim().split(/\n\s*\n/);
-  assert.deepEqual(script, [
-    'window.translationMultiSelectAllowed = function () { return false; };',
-    "window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };",
-  ]);
-  assert.doesNotMatch(OVERLAY, /innerHTML|\.remove\(|removeChild|google\.script\.run/);
+  assert.equal(script.length, 3);
+  assert.equal(script[0], 'window.translationMultiSelectAllowed = function () { return false; };');
+  assert.equal(script[1], "window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };");
+  assert.match(script[2], /^var SLIDES_OUTCOME_[\s\S]*\nwindow\.watchPendingInsert = function \(result, entry\) \{[\s\S]*\};$/);
+  // One server call, the length warning's outcome; nothing written into the page.
+  assert.equal((OVERLAY.match(/google\.script\.run/g) || []).length, 1);
+  assert.match(OVERLAY, /\.checkSlidesInsertOutcome\(token\);/);
+  assert.doesNotMatch(OVERLAY, /innerHTML|\.html\(|\.remove\(|removeChild/);
 });
 
 test('every overlay selector still matches something in the shared sidebar', needsDom, () => {
@@ -178,6 +181,65 @@ test('what the overlay hides, and what it leaves', needsDom, () => {
     assert.ok(document.querySelector(selector), selector + ' is not in the sidebar');
     assert.ok(!isHidden(selector), selector + ' should stay in Slides');
   }
+});
+
+test('a long source added with Insert anyway is recorded once the server says it went in', () => {
+  const run = (answers) => {
+    const calls = [];
+    const timers = [];
+    const recorded = [];
+    const toasts = [];
+    let now = 0;
+    const context = vm.createContext({
+      Date: { now: () => now },
+      setTimeout: (fn, ms) => { timers.push({ fn, at: now + ms }); },
+      upsertSessionEntry: (list, entry) => recorded.push([list, entry]),
+      showSidebarToast: (message) => toasts.push(message),
+      google: { script: { run: {
+        withSuccessHandler(ok) { this.ok = ok; return this; },
+        withFailureHandler(fail) { this.fail = fail; return this; },
+        checkSlidesInsertOutcome(token) {
+          const answer = answers.shift();
+          calls.push({ token, at: now });
+          if (answer instanceof Error) this.fail(answer); else this.ok(answer === undefined ? null : answer);
+        },
+      } } },
+    });
+    context.window = context;
+    vm.runInContext(/<script>([\s\S]*?)<\/script>/.exec(OVERLAY)[1], context);
+    const entry = { ref: 'Genesis 1', label: 'Genesis 1', corpusLabel: 'Tanakh', mode: 'text' };
+    context.watchPendingInsert({ pending: true, pendingToken: 'token-12345' }, entry);
+    for (let i = 0; i < 1000 && timers.length; i++) {
+      const timer = timers.shift();
+      now = timer.at;
+      timer.fn();
+    }
+    return { calls, recorded, toasts, entry, now };
+  };
+
+  // Not yet, not yet, inserted: recorded as any insert, and no more asking.
+  const inserted = run([null, null, 'inserted']);
+  assert.deepEqual(inserted.calls.map((call) => call.token), ['token-12345', 'token-12345', 'token-12345']);
+  assert.deepEqual(inserted.calls.map((call) => call.at), [2000, 4000, 6000]);
+  assert.deepEqual(inserted.recorded, [['inserted', inserted.entry]]);
+  // Cancelled (or failed, or expired): nothing recorded, nothing said.
+  const cancelled = run([null, 'gone']);
+  assert.deepEqual(cancelled.recorded, []);
+  assert.equal(cancelled.calls.length, 2);
+  assert.deepEqual(cancelled.toasts, []);
+  // Never answered: every two seconds for two minutes, then every five, and it stops after eleven minutes.
+  const waiting = run([]);
+  assert.deepEqual(waiting.recorded, []);
+  assert.ok(waiting.calls.length > 160 && waiting.calls.length < 175, String(waiting.calls.length));
+  assert.ok(waiting.now <= 11 * 60 * 1000 + 5000);
+  // A failure is retried; three in a row stop and say so.
+  const flaky = run([new Error('x'), null, 'inserted']);
+  assert.equal(flaky.recorded.length, 1);
+  const broken = run([new Error('x'), new Error('x'), new Error('x')]);
+  assert.deepEqual(broken.recorded, []);
+  assert.equal(broken.calls.length, 3);
+  assert.equal(broken.toasts.length, 1);
+  assert.match(broken.toasts[0], /isn\u2019t in the Session Library/);
 });
 
 test('the one function the overlay replaces is still the one the shared sidebar asks', () => {
