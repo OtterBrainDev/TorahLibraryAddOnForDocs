@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1283 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1285 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -781,6 +781,10 @@ and in `test/ui/`:
 - `preferences-layers.test.js` — the Preferences tab bar, pinned while the
   panel scrolls, paints over every open section (it went under them), and an
   open menu, the overlays and the dialogs still cover it.
+- `results-busy-card.test.js` — the sidebar's *Searching Sefaria…* card
+  enters in place: not with the insert overlay's centring animation, whose
+  transform beat its `transform: none` and drew it up and to the left until
+  the animation ended; reduced motion stops it.
 - `slides-core-sync.test.js` — `apps-script-slides/core/` is the files in
   `tools/core-manifest.json`, each identical to its source in `apps-script/`
   under a "generated" header, and nothing else; no listed file calls
