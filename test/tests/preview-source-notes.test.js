@@ -360,6 +360,12 @@ test('Hebrew marks and line options the previewed text cannot use are hidden', (
   render({ ...payload(), ref: 'Genesis 1:1', he: 'ראשון', text: 'First verse.', heTransliterationSource: 'בְּרֵאשִׁ֖ית' });
   assert.deepEqual(all(), { vowels: false, cantillation: false, lines: true, lineByLine: true });
 
+  // A list of one segment (Tosafot on Berakhot 2a:1, one comment): numbered,
+  // but with one line Line by line has nothing to pair.
+  render({ ...payload(), ref: 'Tosafot on Berakhot 2a:1', he: ['ראשון'], text: ['First comment.'], heTransliterationSource: ['ראשון'] });
+  assert.equal(hidden('layout-rows-toggle'), true);
+  assert.equal(hidden('cc-lines-toggle'), false);
+
   // A translation-only display does not judge the Hebrew; an older reply
   // without the fetched Hebrew is unknown, and shows them.
   state.output = 'en';

@@ -344,7 +344,8 @@ and fix it before touching the feature you came to change.
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
   Hebrew (`heTransliterationSource`) has no such marks, Line numbers and Line
-  by line for a single segment; unknown or nothing previewed shows them. With
+  by line for a single segment, Line by line for a list of one (one Tosafot
+  comment); unknown or nothing previewed shows them. With
   Both, a reply with no translation (or no Hebrew) text sets
   `sidebarMissingRoles` with a message for the tray. A right-to-left translation edition previews
   right-to-left, its title not.
@@ -446,7 +447,7 @@ and fix it before touching the feature you came to change.
   refs, missing segments, per-row transliteration); Stacked, the two titles
   then each verse, its transliteration and its translation down the page
   (with several translations, each one's line in the order picked); off keeps
-  one row, or one block per language. And the side-by-side transliteration's
+  one row, or one block per language, and so does a passage of one line. And the side-by-side transliteration's
   `transliteration_position` (schema 30): below the Hebrew (the default, and
   anything unknown), or a column of its own left or right of it, per row with
   Line by line; Stacked keeps it under the Hebrew, with several translations

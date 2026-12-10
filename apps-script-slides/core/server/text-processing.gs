@@ -669,9 +669,11 @@ function formatDataForPesukim(data, pesukim) {
  * spanning ref starts at 1), and with line markers on, a spanning ref gets the
  * same chapter heading before each chapter, in a row of its own.
  *
- * Returns null when the payload has no segments to pair (a single string, or
- * segments nested deeper than chapters), so the caller falls back to one row
- * for the whole passage. Segments the other language lacks are left blank.
+ * Returns null when the payload has no segments to pair (a single string, one
+ * segment, or segments nested deeper than chapters), so the caller falls back
+ * to one row for the whole passage, as with "Line by line" off: one line has
+ * nothing to pair, and the sidebar hides the switch for it. Segments the
+ * other language lacks are left blank.
  *
  * @param {Array<Object>} [peerData] Other editions in the same insertion.
  *   Their chapter lengths reserve shared row positions for every edition.
@@ -723,7 +725,7 @@ function buildAlignedLinePairs_(data, includeLineMarkers, peerData) {
       const he = data.he[i] || '';
       addPair(he, data.text[i] || '', fromVerse + i, false, sourceAligned ? source[i] || '' : he);
     }
-    return pairs.length ? pairs : null;
+    return alignedLineCount_(pairs) > 1 ? pairs : null;
   }
   // Pair within each chapter before moving to the next. Missing/short
   // chapters keep blank cells instead of consuming the next chapter's words.
@@ -758,5 +760,10 @@ function buildAlignedLinePairs_(data, includeLineMarkers, peerData) {
       addPair(heChapter[i] || '', enChapter[i] || '', firstVerse + i, false, rawChapter[i] || '');
     }
   }
-  return pairs.length ? pairs : null;
+  return alignedLineCount_(pairs) > 1 ? pairs : null;
+}
+
+/** The lines buildAlignedLinePairs_ pairs, not counting chapter headings. */
+function alignedLineCount_(pairs) {
+  return pairs.filter(function (pair) { return !pair.heading; }).length;
 }

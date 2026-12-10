@@ -78,6 +78,14 @@ search, not repairs.
 
 ### Fixes
 
+- **Line by line showed for a passage of one line, such as a single Tosafot
+  comment.** Searching *Tosafot on Berakhot 2a* opens its first comment,
+  2a:1, which Sefaria gives as one segment. The switch showed but had
+  nothing to pair: side by side it made the same single row, and Stacked it
+  only moved the translation's title up beside the Hebrew title. It is now
+  hidden for a one-line passage, as it already was for a single verse, and
+  such a passage is inserted as with Line by line off. Your choice is kept
+  for the next passage with more than one line.
 - **The *Searching Sefaria…* card appeared up and to the left of the result
   list**, half off the sidebar, then jumped into place a moment later. It
   borrowed the insert overlay's entrance animation, which centres that card

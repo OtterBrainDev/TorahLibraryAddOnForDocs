@@ -531,9 +531,10 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   // filter: heTransliterationSource) has none of those marks, so every choice
   // inserts the same words; Line numbers when the server would number nothing
   // (formatDataForPesukim's lineMarkersAvailable: no segment list); Line by
-  // line when there are no lines to pair (buildAlignedLinePairs_ needs both
-  // languages as segment lists). An older reply without the fetched Hebrew is
-  // unknown, and shows them.
+  // line when there are not two lines to pair (buildAlignedLinePairs_ needs
+  // both languages as segment lists, and more than one line: a commentary
+  // passage such as Tosafot on Berakhot 2a:1 is a list of one). An older reply
+  // without the fetched Hebrew is unknown, and shows them.
   var marks = previewHebrewMarksPresent_(dataIn && mode !== 'en' ? dataIn : null);
   function hideRow(control, disabled) {
     var node = document.querySelector('#' + control);
@@ -544,7 +545,7 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
   hideRow('cc-vowels-toggle', !!marks && !marks.vowels);
   hideRow('cc-cantillation-toggle', !!marks && !marks.cantillation);
   hideRow('cc-lines-toggle', !!dataIn && !previewHasLineSegments_(dataIn.he) && !previewHasLineSegments_(dataIn.text));
-  hideRow('layout-rows-toggle', !!dataIn && (!Array.isArray(dataIn.he) || !Array.isArray(dataIn.text)));
+  hideRow('layout-rows-toggle', !!dataIn && previewAlignedLineCount_(dataIn) < 2);
   // The Layout pickers too (Arrangement, Line by line), not only the groups.
   if (typeof updateInsertionOptions === 'function') updateInsertionOptions();
   else if (typeof updateGroupedInsertionOptions === 'function') updateGroupedInsertionOptions();
@@ -554,6 +555,21 @@ function updateSidebarTextOptionsAvailability(dataIn, prepared) {
 // chapters) is numbered; a single segment's string is not.
 function previewHasLineSegments_(value) {
   return Array.isArray(value) && value.some(function (item) { return Array.isArray(item) || typeof item === 'string'; });
+}
+
+// How many lines buildAlignedLinePairs_ would pair: a row for each segment
+// position, each chapter's longer side in a spanning ref (headings aside).
+// Zero when a language is not a segment list, so nothing is paired.
+function previewAlignedLineCount_(dataIn) {
+  if (!Array.isArray(dataIn.he) || !Array.isArray(dataIn.text)) return 0;
+  var count = 0;
+  for (var c = 0; c < Math.max(dataIn.he.length, dataIn.text.length); c++) {
+    var he = dataIn.he[c], en = dataIn.text[c];
+    count += Array.isArray(he) || Array.isArray(en)
+      ? Math.max(Array.isArray(he) ? he.length : 0, Array.isArray(en) ? en.length : 0)
+      : 1;
+  }
+  return count;
 }
 
 // Which Hebrew marks the fetched Hebrew has at all (text-processing.gs's
@@ -575,8 +591,9 @@ function previewHebrewMarksPresent_(dataIn) {
 
 // Match the insert's line-by-line grouping, omitting only the generated
 // verse numbers/chapter headings that the preview has never displayed.
-// Empty segments occupy their original positions; unsupported shapes use
-// the whole-passage preview, just as buildAlignedLinePairs_ falls back.
+// Empty segments occupy their original positions; unsupported shapes and a
+// single line use the whole-passage preview, just as buildAlignedLinePairs_
+// falls back.
 function previewAlignedSourcePairs_(dataIn, pointedHebrew) {
   if (!dataIn || !Array.isArray(dataIn.he) || !Array.isArray(dataIn.text) ||
       !hasRenderableText(dataIn.he) || !hasRenderableText(dataIn.text)) return null;
@@ -612,7 +629,7 @@ function previewAlignedSourcePairs_(dataIn, pointedHebrew) {
       pairs.push({ he: he || '', en: en || '', heRaw: (sourceAligned ? pointedHebrew[c] : he) || '' });
     }
   }
-  return pairs.length ? pairs : null;
+  return pairs.length > 1 ? pairs : null;
 }
 
 function renderPreviewHTML(dataIn, inputTitle, transliterationSources) {

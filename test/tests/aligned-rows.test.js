@@ -36,8 +36,8 @@ test('pairs each verse with its translation, numbered like formatDataForPesukim'
     { he: '(ה) א1', en: '(5) e1', heRaw: 'א1', number: 5, heading: false },
     { he: '(ו) א2', en: '(6) e2', heRaw: 'א2', number: 6, heading: false },
   ]);
-  const unmarked = ctx.buildAlignedLinePairs_({ he: ['א1'], text: ['e1'], sections: [1, 5] }, false);
-  assert.deepEqual(plain(unmarked), [{ he: 'א1', en: 'e1', heRaw: 'א1', number: null, heading: false }]);
+  const unmarked = ctx.buildAlignedLinePairs_({ he: ['א1', 'א2'], text: ['e1', 'e2'], sections: [1, 5] }, false);
+  assert.deepEqual(plain(unmarked)[0], { he: 'א1', en: 'e1', heRaw: 'א1', number: null, heading: false });
 });
 
 test('a spanning ref gets a heading row per chapter and restarts the numbering', () => {
@@ -90,11 +90,18 @@ test('pointed transliteration source must match chapter coordinates, not just to
   assert.deepEqual(plain(ctx.buildAlignedLinePairs_(data, false)).map((p) => p.heRaw), ['h31', 'h1', 'h2']);
 });
 
-test('nothing to pair falls back (null): a single string, or deeper nesting', () => {
+test('nothing to pair falls back (null): a single string, one line, or deeper nesting', () => {
   const ctx = loadPure();
   assert.equal(ctx.buildAlignedLinePairs_({ he: 'whole', text: ['A'] }, true), null);
   assert.equal(ctx.buildAlignedLinePairs_({ he: [['nested']], text: [['N']] }, true), null);
   assert.equal(ctx.buildAlignedLinePairs_({ he: [], text: [] }, true), null);
+  // One line has nothing to pair (Tosafot on Berakhot 2a:1 is a list of one
+  // comment): the insert is the one it makes with Line by line off.
+  assert.equal(ctx.buildAlignedLinePairs_({ he: ['תוספות'], text: ['Tosafot'] }, true), null);
+  assert.equal(ctx.buildAlignedLinePairs_({ he: ['תוספות'], text: [] }, false), null);
+  assert.equal(ctx.buildAlignedLinePairs_({ isSpanning: true, he: [['a'], []], text: [['A'], []] }, true), null,
+    'a heading row is not a line');
+  assert.equal(ctx.buildAlignedLinePairs_({ isSpanning: true, he: [['a'], ['b']], text: [['A'], ['B']] }, false).length, 2);
   assert.equal(ctx.buildAlignedLinePairs_({ isSpanning: true, he: [[['deeper']]], text: [['verse']] }, true), null);
   assert.equal(ctx.buildAlignedLinePairs_({ isSpanning: true, he: ['whole chapter'], text: [['verse']] }, true), null);
 });
