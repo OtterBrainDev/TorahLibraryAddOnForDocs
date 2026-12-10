@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1298 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1301 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -229,7 +229,9 @@ and fix it before touching the feature you came to change.
   headings: the level Sefaria nests the range by (the first address where
   its start and end differ: *Verse 4* for Rashi, *Line 7* for Tosafot), named
   in Hebrew from `HEBREW_SECTION_NAMES_` (Texts v3 sends no
-  `heSectionNames`), an unknown name in English.
+  `heSectionNames`), an unknown name in English. Line numbers start at the
+  first segment's address (`firstSegmentNumber_`: a Rashi verse's comments
+  from 1, not from the verse's number).
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
   rewrites the search box.
@@ -397,7 +399,10 @@ and fix it before touching the feature you came to change.
 - `sefaria-unavailable.test.js` — "couldn't reach Sefaria" and a find-refs
   timeout throw, instead of reading as "no match" / "no citations".
 - `sefaria-v3.test.js` — real captured v3 and Ref payloads, exact editions and
-  credit, French/Yiddish and source roles, bounded books/default nodes, ranges,
+  credit, French/Yiddish and source roles, bounded books/default nodes, ranges
+  (a commentary range across chapters, nested chapter → verse → comment, is
+  flattened to its verses at the boundary, `flattenSpanningSections_`, each
+  keeping its address for a *Chapter 2, Verse 1* heading),
   metadata caching, nullable segments and unavailable/mismatched responses.
   Hebrew and English editions may share a title: exclude the selected edition
   itself from the other role, not every edition carrying that title.

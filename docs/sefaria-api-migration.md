@@ -66,7 +66,11 @@ Surprise Me all receive the add-on's internal `he` / `text` payload.
   becomes the internal `versions` picker catalog. This catalog can be filtered
   to the requested passage; it is not necessarily every edition of the book.
   Reference/category metadata and nested segment arrays survive; null segment
-  gaps become empty strings. Selected edition metadata is also retained as
+  gaps become empty strings. A range Sefaria nests deeper than sections of
+  segments (a commentary across chapters: chapter, verse, comment) becomes
+  its sections in order, each keeping its address in `spanningSections`
+  (`flattenSpanningSections_`), so every reader sees the shape of a verse
+  range. Selected edition metadata is also retained as
   `sourceVersion` and `translationVersion` for the edition-specific commentary
   rules below.
 

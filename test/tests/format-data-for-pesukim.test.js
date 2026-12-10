@@ -224,6 +224,26 @@ test('every Hebrew section name is Hebrew', () => {
   }
 });
 
+// A commentary's section is a verse; its comments are numbered from 1, or
+// from the comment the passage starts at, never from the verse's number.
+test('line numbers start at the first segment, not at the section', () => {
+  const ctx = loadContext();
+  const meta = { textDepth: 3, sectionNames: ['Chapter', 'Verse', 'Comment'] };
+  // Rashi on Genesis 1:4 was numbered (4), (5).
+  const verse = ctx.formatDataForPesukim(Object.assign({ sections: ['1', '4'], he: ['a', 'b'], text: ['A', 'B'] }, meta), true);
+  assert.equal(verse.text, '(1) A\n(2) B\n');
+  assert.deepEqual(Array.from(verse.lineMarkerNumbers), [1, 2]);
+  // Rashi on Genesis 1:4:2-3 starts at its second comment.
+  const comments = ctx.formatDataForPesukim(Object.assign({ sections: ['1', '4', '2'], he: ['b', 'c'], text: ['B', 'C'] }, meta), true);
+  assert.equal(comments.he, '(ב) b\n(ג) c\n');
+  // A Tanakh range is numbered from its first verse, as before.
+  const tanakh = ctx.formatDataForPesukim({ textDepth: 2, sections: ['1', '3'], he: ['a'], text: ['A'] }, true);
+  assert.equal(tanakh.text, '(3) A\n');
+  // Line by line numbers the same way.
+  const rows = ctx.buildAlignedLinePairs_(Object.assign({ sections: ['1', '4'], he: ['a', 'b'], text: ['A', 'B'] }, meta), true);
+  assert.deepEqual(Array.from(rows, (row) => row.number), [1, 2]);
+});
+
 test('formatting the same payload twice is a no-op (multi-version insert)', () => {
   const ctx = loadContext();
   const data = {

@@ -112,9 +112,12 @@ Fixed on 2026-12-10, ahead of the rest:
 - Checked live: *Verse 1, 2, 4* / *פסוק א, ב, ד* for Rashi; *Line 1, 7, 10,
   13* / *שורה א…* for Tosafot; Genesis 1:31-2:1 *Chapter 1, 2*; Berakhot
   2a-3b *Daf 2a…* / *דף ב ע״א…*.
-- Not fixed, reported: a commentary section's line numbers start at the
-  verse's number (*Rashi on Genesis 1:4* numbers its comments (4), (5)…), and
-  a commentary range across chapters is nested three deep and inserts badly.
+- Then fixed as well: a commentary section's line numbers started at the
+  verse's number (*Rashi on Genesis 1:4* numbered its comments (4), (5)…),
+  and a commentary range across chapters, nested three deep, inserted out of
+  shape. `flattenSpanningSections_` (`server/sefaria-fetch.gs`) makes it a
+  list of verses at the API boundary, each headed *Chapter 2, Verse 1*.
+  Step 1's whole-section fetches of a commentary's chapter rely on this.
 
 ## Step 1: contents below the book, and the whole section
 

@@ -549,22 +549,48 @@ function spanningSectionLevel_(data) {
 }
 
 /**
+ * The number of a passage's first segment, for its first line marker: the
+ * address at the segment level (Genesis 1:3-5 starts at 3, Rashi on Genesis
+ * 1:4:2-3 at comment 2), or 1 when the passage starts with its section
+ * (Rashi on Genesis 1:4: its comments are 1, 2, 3, not 4, 5, 6). Without the
+ * text's depth, the second address, as before.
+ */
+function firstSegmentNumber_(data) {
+  const sections = (data && Array.isArray(data.sections)) ? data.sections : [];
+  const depth = Number(data && data.textDepth) ||
+    (data && Array.isArray(data.sectionNames) ? data.sectionNames.length : 0);
+  return Number(depth ? sections[depth - 1] : sections[1]) || 1;
+}
+
+/**
  * The heading line for one section of a spanning range ("Chapter 2" /
  * "פרק ב", "Daf 2b" / "דף ב ע״ב", "Line 7" / "שורה ז"). `offset` counts
  * sections from the first one requested, at spanningSectionLevel_'s level;
- * Talmud dapim are numbered by amud, 3 = 2a. A section name with no known
- * Hebrew is written in English in both languages, never as another name.
+ * Talmud dapim are numbered by amud, 3 = 2a. A section of a range Sefaria
+ * nested deeper (flattenSpanningSections_) is named at every level from the
+ * one where the range's ends differ: "Chapter 2, Verse 1". A section name
+ * with no known Hebrew is written in English in both languages, never as
+ * another name.
  */
 function spanningSectionHeading_(data, offset, lang) {
-  const sections = (data && Array.isArray(data.sections)) ? data.sections : [];
-  const level = spanningSectionLevel_(data || {});
+  data = data || {};
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  const nested = Array.isArray(data.spanningSections) && Array.isArray(data.spanningSections[offset]);
+  const level = nested ? Number(data.spanningSectionLevel) || 0 : spanningSectionLevel_(data);
+  const parts = nested ? data.spanningSections[offset] : [[sections[level], offset]];
+  return parts.map(function (part, k) {
+    return sectionHeadingPart_(data, level + k, part[0], part[1], lang);
+  }).join(', ');
+}
+
+/** One level's name and address: "Verse 4", "דף ב ע״ב". */
+function sectionHeadingPart_(data, level, start, offset, lang) {
   const enName = (Array.isArray(data.sectionNames) && data.sectionNames[level]) ? String(data.sectionNames[level]) : '';
   const heGiven = (Array.isArray(data.heSectionNames) && data.heSectionNames[level]) ? String(data.heSectionNames[level]) : '';
   const heName = heGiven || (enName ? (HEBREW_SECTION_NAMES_[enName] || '') : 'פרק');
   const hebrew = (lang === 'he') && !!heName;
   const name = hebrew ? heName : (enName || 'Chapter');
   const addressType = Array.isArray(data.addressTypes) ? data.addressTypes[level] : '';
-  const start = sections[level];
 
   let label;
   const daf = /^(\d+)([ab])$/.exec(String(start));
@@ -602,11 +628,8 @@ function formatDataForPesukim(data, pesukim) {
   data.lineMarkersApplied = !!(lineMarkersAvailable && pesukim);
 
   // `sections` is absent on some resolved payloads (dictionary entries, complex
-  // book-level refs). insertion.gs already guards this read; do the same here so
-  // a missing `sections` can't throw on the insertion path. Number() also keeps
-  // the `fromVerse + index` arithmetic below numeric.
-  const rawFromVerse = (data && Array.isArray(data.sections)) ? data.sections[1] : undefined;
-  let heTextWrapper = "", enTextWrapper = "", fromVerse = Number(rawFromVerse) || 1;
+  // book-level refs); firstSegmentNumber_ reads it safely and numerically.
+  let heTextWrapper = "", enTextWrapper = "", fromVerse = firstSegmentNumber_(data);
 
   function addHebrewVerse(text, wrapper, pesukim, number) {
     // When line markers are on, each verse gets a numbered header and its own
@@ -725,8 +748,7 @@ function formatDataForPesukim(data, pesukim) {
  */
 function buildAlignedLinePairs_(data, includeLineMarkers, peerData) {
   if (!data || !Array.isArray(data.he) || !Array.isArray(data.text)) return null;
-  const rawFromVerse = Array.isArray(data.sections) ? data.sections[1] : undefined;
-  const fromVerse = Number(rawFromVerse) || 1;
+  const fromVerse = firstSegmentNumber_(data);
   const markers = !!includeLineMarkers;
   // Every edition in a stacked multi-translation insert uses this same shape.
   // Otherwise a longer early chapter in one edition would shift later rows.

@@ -78,6 +78,19 @@ search, not repairs.
 
 ### Fixes
 
+- **A commentary's comments were numbered from its verse's number.** With
+  Line numbers on, *Rashi on Genesis 1:4* numbered its comments (4), (5)…
+  They are now numbered from 1 in each verse, or from the comment a passage
+  starts at (*Rashi on Genesis 1:4:2-3* from 2). Verses are numbered as
+  before.
+- **A commentary range across chapters inserted out of shape.** Sefaria sends
+  *Rashi on Genesis 1:30-2:2* by chapter, then verse, then comment; the add-on
+  read it as a range of verses, so a verse with no comment showed as an
+  empty numbered line and a verse's comments ran together. Such a range (and
+  a whole range of chapters, such as *Rashi on Genesis 1-2*) now goes in verse
+  by verse, each headed with its chapter: *Chapter 1, Verse 31*,
+  *Chapter 2, Verse 2*. A verse with no comment is left out, as in a range
+  within one chapter.
 - **Headings in a commentary range named the wrong section, and Hebrew
   headings always said פרק.** With Line numbers on, a range is headed where
   each section starts. *Rashi on Genesis 1:1-31* was headed *Chapter 1,

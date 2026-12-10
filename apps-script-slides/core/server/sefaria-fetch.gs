@@ -753,7 +753,63 @@ function normalizeSefariaV3TextResponse_(payload, versions) {
   data.translationVersion = en ? metadata(en) : null;
   if (he && he.sources) data.heSources = he.sources;
   if (en && en.sources) data.sources = en.sources;
-  return data;
+  return flattenSpanningSections_(data);
+}
+
+/**
+ * A range Sefaria nests deeper than sections of segments, a commentary's
+ * Rashi on Genesis 1:30-2:2 (chapters, then verses, then comments), becomes
+ * a list of its sections (here verses) in order, so every reader of `he` and
+ * `text` sees the shape a range of verses has. Each section keeps its
+ * address in `spanningSections`, read as [start, offset] per level from
+ * `spanningSectionLevel`, so its heading can name it whole ("Chapter 2,
+ * Verse 1"). The languages are walked together: a section one of them lacks
+ * stays, empty, in its place. A shape it cannot read is left as it came.
+ */
+function flattenSpanningSections_(data) {
+  if (!data || data.isSpanning !== true) return data;
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  const to = Array.isArray(data.toSections) ? data.toSections : [];
+  const depth = Number(data.textDepth) || (Array.isArray(data.sectionNames) ? data.sectionNames.length : 0);
+  let top = 0;
+  while (top < Math.min(sections.length, to.length) && String(sections[top]) === String(to[top])) top++;
+  const parent = depth - 2;
+  if (!(depth >= 3) || top >= parent) return data;
+  const keys = ['he', 'text', 'heSources', 'sources'].filter(function (key) { return Array.isArray(data[key]); });
+  const groups = {};
+  keys.forEach(function (key) { groups[key] = []; });
+  const addresses = [];
+  let readable = true;
+  function walk(nodes, level, address, first) {
+    if (!readable) return;
+    if (level === parent) {
+      keys.forEach(function (key, k) {
+        const node = nodes[k];
+        if (node !== undefined && node !== '' && !Array.isArray(node)) readable = false;
+        groups[key].push(Array.isArray(node) ? node : []);
+      });
+      addresses.push(address);
+      return;
+    }
+    if (nodes.some(function (node) { return node !== undefined && node !== '' && !Array.isArray(node); })) {
+      readable = false;
+      return;
+    }
+    const count = nodes.reduce(function (most, node) { return Math.max(most, Array.isArray(node) ? node.length : 0); }, 0);
+    const start = first && level + 1 < sections.length ? sections[level + 1] : null;
+    for (let i = 0; i < count; i++) {
+      walk(nodes.map(function (node) { return Array.isArray(node) ? node[i] : undefined; }),
+        level + 1, address.concat([[start, i]]), first && i === 0);
+    }
+  }
+  const count = keys.reduce(function (most, key) { return Math.max(most, data[key].length); }, 0);
+  for (let c = 0; c < count; c++) {
+    walk(keys.map(function (key) { return data[key][c]; }), top, [[sections[top], c]], c === 0);
+  }
+  if (!readable) return data;
+  const flat = Object.assign({}, data, { spanningSections: addresses, spanningSectionLevel: top });
+  keys.forEach(function (key) { flat[key] = groups[key]; });
+  return flat;
 }
 
 /** Fetch one exact reference; `properties` defaults to the stored preferences. */

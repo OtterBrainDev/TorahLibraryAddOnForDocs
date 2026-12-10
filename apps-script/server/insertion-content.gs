@@ -301,7 +301,7 @@ function transliteratorFor_(scheme, prefs, data) {
       return normalizeTransliterationLineMarkersToGematria(raw,
         (Array.isArray(formattedData.lineMarkerNumbers) && formattedData.lineMarkerNumbers.length)
           ? formattedData.lineMarkerNumbers
-          : ((formattedData.sections && formattedData.sections[1]) ? formattedData.sections[1] : 1));
+          : firstSegmentNumber_(formattedData));
     },
     line: function (pair) {
       if (!pair || !pair.heRaw) return "";
