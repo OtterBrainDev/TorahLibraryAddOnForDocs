@@ -26,7 +26,7 @@ const pythonFetch = [
 function fetchResponse(url) {
   const parsed = new URL(url);
   assert.equal(parsed.origin, 'https://www.sefaria.org');
-  assert.match(parsed.pathname, /^\/api\/(ref\/|v3\/texts\/|texts\/versions\/|shape\/)/);
+  assert.match(parsed.pathname, /^\/api\/(ref\/|v3\/texts\/|texts\/versions\/|shape\/|v2\/raw\/index\/)/);
   const started = Date.now();
   const response = JSON.parse(execFileSync('python3', ['-c', pythonFetch, url], {
     encoding: 'utf8', timeout: 45000, maxBuffer: 8 * 1024 * 1024,
@@ -166,6 +166,35 @@ check('whole part: Or HaChaim on Genesis 1 is long by its characters', () => {
   assert.ok(d.wholeSection.segments < ctx.WHOLE_SECTION_LIMITS_.segments);
   assert.ok(d.wholeSection.characters > ctx.WHOLE_SECTION_LIMITS_.characters);
   return { ref: d.ref, segments: d.wholeSection.segments, characters: d.wholeSection.characters, message: d.wholeSection.message };
+});
+// Tiers of a book with named parts: its index schema paired with its shape.
+check('tiers: Siddur Ashkenaz opens at its parts', () => {
+  const plan = ctx.resolveSefariaTextRef_('Siddur Ashkenaz', true);
+  const tier = plan.resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  const labels = Array.from(tier.bookContents, (e) => e.label);
+  assert.ok(labels.includes('Weekday'), labels.join(', '));
+  assert.equal(requests.filter((r) => r.path.includes('/v3/texts/')).length, 0);
+  return { ref: tier.ref, labels };
+});
+check('tiers: Preparatory Prayers lists Modeh Ani, under three tiers', () => {
+  const tier = ctx.resolveSefariaTextRef_('Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers', true).resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  assert.equal(tier.bookContents[0].ref, 'Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Modeh Ani');
+  assert.deepEqual(Array.from(tier.path, (p) => p.label), ['Siddur Ashkenaz', 'Weekday', 'Shacharit']);
+  return { ref: tier.ref, entries: tier.bookContents.length };
+});
+check('tiers: Tanya Part I lists its chapters inline', () => {
+  const tier = ctx.resolveSefariaTextRef_('Tanya, Part I; Likkutei Amarim', true).resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  const chapter = Array.from(tier.bookContents).find((e) => e.label === 'Chapter 1');
+  assert.equal(chapter && chapter.ref, 'Tanya, Part I; Likkutei Amarim 1');
+  return { ref: tier.ref, entries: tier.bookContents.length };
+});
+check('tiers: Pesach Haggadah pairs its parts', () => {
+  const tier = ctx.resolveSefariaTextRef_('Pesach Haggadah', true).resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  return { ref: tier.ref, labels: Array.from(tier.bookContents, (e) => e.label) };
 });
 check('structural heading without arbitrary chapter', () => {
   const before = requests.length;

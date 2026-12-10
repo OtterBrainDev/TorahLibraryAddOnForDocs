@@ -30,6 +30,25 @@ is a fix; the second follows each style's tradition where readings differ.
   engine. Help → Transliteration styles explains both, and which styles follow
   which reading.
 
+### Siddurim and other books with named parts, tier by tier
+
+- **Enhanced: a book with named parts lists one tier at a time.** *Siddur
+  Ashkenaz* shows *Weekday · 3 parts* (and its other parts); choosing it shows
+  *Shacharit*, *Minchah* and *Maariv*, and so on down to the prayers, instead
+  of one list of 456 prayers. A path line above the list (*Siddur Ashkenaz ›
+  Weekday › Shacharit*) goes back up, and a prayer opened from a tier has
+  **‹ Preparatory Prayers** above its preview. A part whose chapters are its
+  main text (*Tanya, Part I; Likkutei Amarim*) lists its named parts, then its
+  chapters. The tiers are read from Sefaria's index for the book and used only
+  when they match its table of contents entry for entry; otherwise the book's
+  contents are one list, as before. This works in the Slides add-on's sidebar
+  too.
+- **Fixed: a heading such as *Siddur Ashkenaz, Weekday, Shacharit, Preparatory
+  Prayers* couldn't be opened.** Typed or searched, it read as a heading with
+  no text of its own; it now opens at its tier. Opening a heading whole (all
+  its prayers at once) is not offered yet: it comes with selecting several
+  sections.
+
 ### Commentary chapters and amudim: contents, and the whole part
 
 - **Enhanced: a commentary's chapter or amud lists its contents.** Searching

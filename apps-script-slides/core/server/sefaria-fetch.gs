@@ -352,9 +352,13 @@ function sefariaRefUrl_(reference) {
   return 'https://www.sefaria.org/api/ref/' + encodeURIComponent(reference);
 }
 
-/** Small, public metadata only, in the user's ephemeral cache. */
+/**
+ * Small, public metadata only, in the user's ephemeral cache. The prefix
+ * changes when what a cached plan means changes (v3b: contents below the
+ * book, tiers), so an update never answers from an older version's plans.
+ */
 function sefariaMetadataCacheKey_(kind, reference) {
-  return 'sefaria_v3_' + kind + ':' + Utilities.base64EncodeWebSafe(
+  return 'sefaria_v3b_' + kind + ':' + Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, reference, Utilities.Charset.UTF_8));
 }
 
@@ -377,6 +381,13 @@ function writeSefariaMetadataCache_(kind, reference, value) {
 /** Shape data is optional. Keep ordinary text lookup when it is unavailable
  * or its addresses can't be verified against Ref metadata. */
 function fetchBookContents_(book) {
+  // A book with named parts lists its first tier (Siddur Ashkenaz: Weekday,
+  // Shabbat…); its flat list of every part is the fallback.
+  if (book.complex) {
+    const tiers = fetchBookTiers_(book.ref);
+    const tier = tiers && buildTierContents_(tiers, book.ref, book.ref);
+    if (tier) return Object.assign(tier, { heRef: book.heRef });
+  }
   const cached = readSefariaMetadataCache_('contents', book.ref);
   if (cached) return cached;
   const contents = buildBookContents_(book, fetchShapePayload_(book.ref));
@@ -660,6 +671,169 @@ function buildBookContents_(book, payload) {
   return sections.length ? { ref: book.ref, heRef: book.heRef, indexTitle: book.ref, bookContents: sections } : null;
 }
 
+/**
+ * The tiers of a book with named parts (Siddur Ashkenaz → Weekday →
+ * Shacharit → Preparatory Prayers → Modeh Ani), from its index schema, one
+ * request per book. Titles are never split at commas ("Amida for Maariv,
+ * Shacharit, Mincha" is one title): each tier is a schema node. Each part
+ * with text is paired with Sefaria's shape data by position, and every one
+ * must be the shape entry its path names, or the tiers aren't trusted (null)
+ * and the book keeps its flat list. Compact, so it fits the cache:
+ * a heading {t, h, c: [children]}; a part {t, h, d: depth, n: its segment
+ * count (depth 1) or each chapter's, a: address type, s: section name,
+ * df: true for a default node, which has no tier of its own}.
+ */
+function fetchBookTiers_(indexTitle) {
+  const cached = readSefariaMetadataCache_('tiers', indexTitle);
+  if (cached) return cached.tree || null;
+  let index = null;
+  try {
+    const response = UrlFetchApp.fetch('https://www.sefaria.org/api/v2/raw/index/' + encodeURIComponent(indexTitle),
+      { muteHttpExceptions: true });
+    if (!(response.getResponseCode && response.getResponseCode() >= 400)) index = parseJsonOrNull_(response.getContentText());
+  } catch (error) {
+    index = null;
+  }
+  if (!index) return null;
+  const shape = fetchShapePayload_(indexTitle);
+  if (!shape) return null;
+  const tree = buildBookTiers_(indexTitle, index, shape);
+  writeSefariaMetadataCache_('tiers', indexTitle, { tree: tree });
+  return tree;
+}
+
+function schemaNodeTitle_(node, lang) {
+  const titles = node && Array.isArray(node.titles) ? node.titles : [];
+  const primary = titles.filter(function (title) { return title && title.primary && title.lang === lang; })[0];
+  return primary && typeof primary.text === 'string' ? primary.text : '';
+}
+
+function buildBookTiers_(indexTitle, index, shapePayload) {
+  const schema = index && index.schema;
+  if (!schema || !Array.isArray(schema.nodes) || !schema.nodes.length) return null;
+  const shapes = Array.isArray(shapePayload) ? shapePayload : [shapePayload];
+  const root = shapes.find(function (shape) {
+    return shape && shape.book === indexTitle && shape.isComplex === true && Array.isArray(shape.chapters);
+  });
+  if (!root) return null;
+  const leaves = [];
+  (function flatten(children) {
+    children.forEach(function (child) {
+      if (child && child.isComplex === true && Array.isArray(child.chapters)) flatten(child.chapters);
+      else leaves.push(child);
+    });
+  })(root.chapters);
+  let next = 0;
+  let trusted = true;
+  function build(node, parentRef) {
+    const title = schemaNodeTitle_(node, 'en');
+    const isDefault = node.default === true;
+    if (!isDefault && !title) { trusted = false; return null; }
+    const ref = isDefault ? parentRef : parentRef + ', ' + title;
+    const compact = { t: isDefault ? '' : title, h: isDefault ? '' : schemaNodeTitle_(node, 'he') };
+    if (Array.isArray(node.nodes) && node.nodes.length) {
+      if (isDefault) { trusted = false; return null; }
+      compact.c = node.nodes.map(function (child) { return build(child, ref); });
+      return compact;
+    }
+    const leaf = leaves[next++];
+    const depth = Number(node.depth);
+    if (!leaf || leaf.title !== ref || !(depth >= 1)) { trusted = false; return null; }
+    compact.d = depth;
+    compact.n = depth === 1 ? countShapeSegments_(leaf.chapters)
+      : (Array.isArray(leaf.chapters) ? leaf.chapters.map(countShapeSegments_) : []);
+    compact.a = Array.isArray(node.addressTypes) ? String(node.addressTypes[0] || '') : '';
+    compact.s = Array.isArray(node.sectionNames) ? String(node.sectionNames[0] || '') : '';
+    if (isDefault) compact.df = true;
+    return compact;
+  }
+  const tree = { t: indexTitle, h: schemaNodeTitle_(schema, 'he'),
+    c: schema.nodes.map(function (child) { return build(child, indexTitle); }) };
+  return trusted && next === leaves.length ? tree : null;
+}
+
+/** A heading whose own text is a default part with one level: it opens as that text, not a tier. */
+function tierOpensAsText_(node) {
+  return Array.isArray(node.c) && node.c.some(function (child) { return child && child.df && child.d === 1; });
+}
+
+/** Segments under a tier node, counted from its parts. */
+function tierSegments_(node) {
+  if (Array.isArray(node.c)) return node.c.reduce(function (sum, child) { return sum + tierSegments_(child); }, 0);
+  return Array.isArray(node.n) ? node.n.reduce(function (sum, n) { return sum + (Number(n) || 0); }, 0) : Number(node.n) || 0;
+}
+
+/** A chapter's address in a part (Chapter 3; a daf, 2a, for Talmud). */
+function tierChapterAddress_(node, i) {
+  return node.a === 'Talmud' ? Math.floor(i / 2) + 1 + (i % 2 ? 'b' : 'a') : String(i + 1);
+}
+
+/** The chapters with text of a part with more than one level. */
+function tierChapterEntries_(node, ref) {
+  if (!Array.isArray(node.n)) return [];
+  const name = node.s || 'Chapter';
+  const entries = [];
+  node.n.forEach(function (count, i) {
+    if (!(count > 0)) return;
+    const address = tierChapterAddress_(node, i);
+    entries.push({ ref: ref + ' ' + address, label: name + ' ' + address, segments: count });
+  });
+  return entries;
+}
+
+/** One tier's entries: its headings and parts, a default node's chapters in its parent's tier. */
+function tierEntries_(node, ref) {
+  if (!Array.isArray(node.c)) return node.d > 1 ? tierChapterEntries_(node, ref) : [];
+  const entries = [];
+  node.c.forEach(function (child) {
+    if (!tierSegments_(child)) return;
+    if (child.df) {
+      // Its text is the heading's own: a chapter list, or the heading itself.
+      if (child.d > 1) Array.prototype.push.apply(entries, tierChapterEntries_(child, ref));
+      return;
+    }
+    const childRef = ref + ', ' + child.t;
+    const entry = { ref: childRef, label: child.t, heLabel: child.h };
+    if ((Array.isArray(child.c) || child.d > 1) && !tierOpensAsText_(child)) {
+      entry.tier = true;
+      entry.count = tierEntries_(child, childRef).length;
+      entry.noun = Array.isArray(child.c) ? ['part', 'parts'] : sectionNameNoun_(child.s || 'Chapter');
+    }
+    entries.push(entry);
+  });
+  return entries;
+}
+
+/**
+ * The contents of one tier of a book with named parts, or null when the ref
+ * names no tier (a part with one level opens as text). path: the tiers above
+ * it, for the sidebar's path line.
+ */
+function buildTierContents_(tree, indexTitle, targetRef) {
+  function find(node, ref, path) {
+    if (ref === targetRef) return { node: node, ref: ref, path: path };
+    if (!Array.isArray(node.c) || targetRef.indexOf(ref + ', ') !== 0) return null;
+    const here = path.concat([{ ref: ref, label: node.t }]);
+    for (let i = 0; i < node.c.length; i++) {
+      const child = node.c[i];
+      if (!child || child.df) continue;
+      const found = find(child, ref + ', ' + child.t, here);
+      if (found) return found;
+    }
+    return null;
+  }
+  const found = find(tree, indexTitle, []);
+  if (!found || !(Array.isArray(found.node.c) || found.node.d > 1) || tierOpensAsText_(found.node)) return null;
+  const entries = tierEntries_(found.node, found.ref);
+  if (!entries.length) return null;
+  const parent = found.path[found.path.length - 1];
+  return {
+    ref: found.ref, heRef: '', indexTitle: indexTitle, contentsOf: 'tier',
+    title: found.node.t, heTitle: found.node.h, path: found.path,
+    parentRef: parent ? parent.ref : '', bookContents: entries
+  };
+}
+
 /** A metadata response, without ever logging a URL or its body. */
 function interpretSefariaRefResponse_(response, browseBook) {
   if (!response) return { unavailable: true };
@@ -690,6 +864,13 @@ function interpretSefariaRefResponse_(response, browseBook) {
         addressType: (meta.address_types || [])[0], sectionName: (meta.section_names || [])[0] || 'Section'
       };
     }
+  }
+  // A heading of a book with named parts, or one of its parts with chapters:
+  // the sidebar lists its tier; what follows is the fallback.
+  if (browseBook && meta.normalized !== meta.index_title && (meta.node_type === 'SchemaNode' ||
+      meta.node_type === 'JaggedArrayNode' && Number(meta.depth) > 1 && Array.isArray(meta.start_labels) &&
+      meta.start_labels.length === 0)) {
+    base.tierForContents = { ref: meta.normalized, heRef: meta.hebrew || '' };
   }
   if (meta.node_type === 'SchemaNode') {
     const child = meta.default_child_node;
@@ -749,6 +930,12 @@ function resolveSefariaTextRef_(reference, browseBook) {
   const cacheKind = browseBook ? 'browse-ref' : 'ref';
   let current = reference;
   let expectedIndex = '';
+  // A tier whose contents couldn't be read: the text opened instead says so.
+  let unreadTier = '';
+  function withTierNotice(plan) {
+    if (!unreadTier || !plan.textRef || plan.contentsNotice || plan.textRef === unreadTier) return plan;
+    return Object.assign({}, plan, { contentsNotice: contentsFallbackNotice_(unreadTier, plan.textRef) });
+  }
   for (let hop = 0; hop < 4; hop++) {
     let plan = readSefariaMetadataCache_(cacheKind, current);
     if (!plan) {
@@ -763,6 +950,16 @@ function resolveSefariaTextRef_(reference, browseBook) {
     if (plan.unavailable) throw sefariaUnavailableError_(plan.status);
     const indexTitle = plan.indexTitle || (plan.resolved && plan.resolved.indexTitle);
     if (expectedIndex && indexTitle && indexTitle !== expectedIndex) throw sefariaUnavailableError_();
+    if (plan.tierForContents) {
+      const tiers = fetchBookTiers_(plan.indexTitle);
+      const tier = tiers && buildTierContents_(tiers, plan.indexTitle, plan.tierForContents.ref);
+      if (tier) return { resolved: Object.assign(tier, { heRef: plan.tierForContents.heRef }) };
+      // A heading with no text of its own stays one; a part opens its first
+      // chapter, and the reader is told.
+      if (plan.textRef && plan.textRef !== plan.tierForContents.ref || plan.nextRef) {
+        unreadTier = unreadTier || plan.tierForContents.ref;
+      }
+    }
     if (plan.bookForContents) {
       const contents = fetchBookContents_(plan.bookForContents);
       if (contents) return { resolved: contents };
@@ -779,8 +976,8 @@ function resolveSefariaTextRef_(reference, browseBook) {
       return { indexTitle: plan.indexTitle, textRef: plan.fallbackRef,
         contentsNotice: contentsFallbackNotice_(part.ref, plan.fallbackRef) };
     }
-    if (plan.whole) return sizeWholeSectionPlan_(plan);
-    if (!plan.nextRef) return plan;
+    if (plan.whole) return withTierNotice(sizeWholeSectionPlan_(plan));
+    if (!plan.nextRef) return withTierNotice(plan);
     expectedIndex = plan.indexTitle;
     current = plan.nextRef;
   }

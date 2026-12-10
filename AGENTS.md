@@ -90,8 +90,10 @@ over the other (`cp CLAUDE.md AGENTS.md`) in the same commit.
 9. **Keep text retrieval on Sefaria Texts v3 and normalize every response at
    the API boundary.** Never request text above a section without bounds. In
    the sidebar, a reference above a text's section level (a book; a part such
-   as an amud of Tosafot) shows its contents, read from Sefaria's Ref and
-   shape data; a section, a whole part or a range is fetched only when chosen.
+   as an amud of Tosafot; a heading of a book with named parts) shows its
+   contents, read from Sefaria's Ref and shape data, and a book's tiers from
+   its index schema, trusted only when its leaves pair with the shape; a
+   section, a whole part or a range is fetched only when chosen.
    Elsewhere a part is fetched as its whole range (its parts with text) and a
    book as its first section. Above the size limit (`WHOLE_SECTION_LIMITS_`)
    a part is inserted only once the reader confirms, and none above its
@@ -205,7 +207,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1314 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1324 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -358,6 +360,8 @@ and fix it before touching the feature you came to change.
   and Texts refreshes safely after switching tabs. A part's contents open its whole
   range or one line; a long whole part keeps Add Source off until *Insert
   all* is ticked, a too-long one is never fetched, and *‹ Contents* goes back.
+  A tier shows the tiers above it as a path line whose names open them, and
+  a part opened from a tier has *‹ tier* above its preview.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
@@ -418,6 +422,15 @@ and fix it before touching the feature you came to change.
   batch recovery and `getLinkedSourceSizes` (by comments and by characters)
   agree, and the sidebar's sentence is the server's. Live:
   `node tools/check-sefaria-v3.js "whole part"`.
+- `book-tiers.test.js` — tiers of a book with named parts (captured Ref,
+  index and shape payloads): *Siddur Ashkenaz* lists *Weekday · 3 parts*,
+  *Weekday* its three services under a `path`, a typed heading (*Preparatory
+  Prayers*) its prayers, a prayer opens as text; one index and one shape
+  request a book, cached; *Tanya, Part I* lists its named parts, then its
+  default's chapters inline. A missing index or a shape that doesn't pair
+  leaf by leaf leaves the flat list, and a part then opens its first section
+  with a notice; outside the sidebar no tier is read. Live:
+  `node tools/check-sefaria-v3.js tiers`.
 - `sefaria-unavailable.test.js` — "couldn't reach Sefaria" and a find-refs
   timeout throw, instead of reading as "no match" / "no citations".
 - `sefaria-v3.test.js` — real captured v3 and Ref payloads, exact editions and
@@ -1013,10 +1026,11 @@ different repo.
 - `docs/slides-user-guide.md` — the Slides add-on's end-user guide; its Help
   says the same, more briefly. README *Try the Slides add-on* installs it as
   a test deployment.
-- `docs/contents-navigation-plan.md` — proposed, not built: tables of contents
-  below the book (a commentary's amud or chapter), tiers for books with named
-  parts (liturgy), and Select multiple; with the hard rule 9 rewording it
-  needs and the owner's open questions.
+- `docs/contents-navigation-plan.md` — tables of contents below the book (a
+  commentary's amud or chapter) and tiers for books with named parts
+  (liturgy), built, each with what differs from the plan; Select multiple and
+  the Library window's contents, proposed, not built; the owner's open
+  questions.
 - `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
 - `docs/VERSION-slides.json` — the Slides add-on's version (0.1).
 - `apps-script-slides/` — the Slides add-on's project. `core/` is generated.

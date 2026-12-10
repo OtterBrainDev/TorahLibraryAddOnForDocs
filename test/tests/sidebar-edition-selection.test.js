@@ -627,3 +627,62 @@ test('a first part opened because the contents could not be read says so above t
     contentsNotice: 'Sefaria’s contents for Rashi on Genesis 1 couldn’t be read, so only its first part, Rashi on Genesis 1:1, was opened.' });
   assert.match(env.$('.contents-notice').text(), /only its first part, Rashi on Genesis 1:1, was opened/);
 });
+
+test('a tier of a book with named parts shows the tiers above it as a path, and a part opened from it leads back', () => {
+  const env = load();
+  const prep = 'Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers';
+  const tier = {
+    ref: prep, indexTitle: 'Siddur Ashkenaz', contentsOf: 'tier', title: 'Preparatory Prayers', parentRef: 'Siddur Ashkenaz, Weekday, Shacharit',
+    path: [{ ref: 'Siddur Ashkenaz', label: 'Siddur Ashkenaz' }, { ref: 'Siddur Ashkenaz, Weekday', label: 'Weekday' },
+      { ref: 'Siddur Ashkenaz, Weekday, Shacharit', label: 'Shacharit' }],
+    bookContents: [{ ref: prep + ', Modeh Ani', label: 'Modeh Ani' },
+      { ref: prep + ', Korbanot', label: 'Korbanot', tier: true, count: 8, noun: ['part', 'parts'] }],
+  };
+  env.ctx.resolveSelectedResult(prep, prep);
+  assert.equal(env.fetches().at(-1).versions.browseBook, true);
+  env.answer(tier);
+  assert.equal(env.ctx.hasResolvedReference, false);
+  const contents = env.$('.book-contents');
+  assert.match(contents.find('label').text(), /^Preparatory Prayers · Contents$/);
+  assert.deepEqual(contents.find('.contents-path-link').map(function () { return this.textContent; }).get(),
+    ['Siddur Ashkenaz', 'Weekday', 'Shacharit']);
+  assert.equal(contents.find('.contents-path-here').text(), 'Preparatory Prayers');
+  assert.equal(contents.find('.contents-back').length, 0, 'the path replaces the back button');
+  assert.match(contents.text(), /Korbanot · 8 parts/);
+
+  // A tier above opens its own list.
+  env.click('.contents-path-link');
+  assert.equal(env.fetches().at(-1).ref, 'Siddur Ashkenaz');
+  assert.equal(env.fetches().at(-1).versions.browseBook, true);
+
+  // A prayer opened from the tier leads back to it; another passage doesn't.
+  env.ctx.resolveSelectedResult(prep, prep);
+  env.answer(tier);
+  env.document.querySelector('#book-contents-section option').selected = true;
+  env.click('.book-contents-open');
+  assert.equal(env.fetches().at(-1).ref, prep + ', Modeh Ani');
+  env.answer(payload('Default', 'Source default', prep + ', Modeh Ani'));
+  assert.equal(env.$('.contents-back').text(), '‹ Preparatory Prayers');
+  env.click('.contents-back');
+  assert.equal(env.fetches().at(-1).ref, prep);
+  env.answer(tier);
+  env.ctx.resolveSelectedResult('Genesis 1:1', 'Genesis 1:1');
+  env.answer(payload());
+  assert.equal(env.$('.contents-back').length, 0);
+});
+
+test('a book with named parts opens at its top tier, with no path above it', () => {
+  const env = load();
+  env.ctx.resolveSelectedResult('Siddur Ashkenaz', 'Siddur Ashkenaz');
+  env.answer({
+    ref: 'Siddur Ashkenaz', indexTitle: 'Siddur Ashkenaz', contentsOf: 'tier', title: 'Siddur Ashkenaz', path: [],
+    bookContents: [{ ref: 'Siddur Ashkenaz, Weekday', label: 'Weekday', tier: true, count: 3, noun: ['part', 'parts'] }],
+  });
+  assert.match(env.$('.book-contents label').text(), /^Siddur Ashkenaz · Table of contents$/);
+  assert.equal(env.$('.contents-path').length, 0);
+  assert.match(env.$('.book-contents').text(), /Weekday · 3 parts/);
+  env.document.querySelector('#book-contents-section option').selected = true;
+  env.click('.book-contents-open');
+  assert.equal(env.fetches().at(-1).ref, 'Siddur Ashkenaz, Weekday');
+  assert.equal(env.fetches().at(-1).versions.browseBook, true);
+});

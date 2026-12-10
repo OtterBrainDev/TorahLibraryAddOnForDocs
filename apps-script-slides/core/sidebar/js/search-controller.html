@@ -173,7 +173,7 @@ function searchTextsRun(run) {
       if (response && response.ref) markResultRefNonInsertable(response.ref, run.postState);
       setSearchRunHint(run, buildNonInsertableHint(directLookupInput, directRefState.prompt));
     } else if (directRefState.isBrowsable) {
-      directRefMatch.subtitle = 'Table of contents';
+      directRefMatch.subtitle = response.ref !== response.indexTitle ? 'Contents' : 'Table of contents';
       setLibraryMatches([directRefMatch].concat(qs.rawLibraryMatches));
       setSearchRunHint(run, '');
     } else if (directRefState.isInsertable) {
@@ -398,6 +398,10 @@ function checkTextsTranslationLanguages_(run, searchParameters, done) {
 // while its range is shown, edition changes and refreshes included.
 var wholeChoice = null;
 
+// A part opened from a tier of a book with named parts (Modeh Ani, from
+// Preparatory Prayers): its preview leads back to that tier.
+var tierReturn = null;
+
 function wholeChoiceFor(response) {
   return wholeChoice && response && response.ref === wholeChoice.ref ? wholeChoice : null;
 }
@@ -481,6 +485,12 @@ function prependPassageNotes(response) {
   if (response && response.contentsNotice) {
     $target.prepend($('<p class="preview-state-message contents-notice" role="status"></p>').text(response.contentsNotice));
   }
+  if (tierReturn && response && selectedRefValue === tierReturn.ref) {
+    var back = tierReturn;
+    var $tierBack = $('<button type="button" class="contents-back"></button>').text('‹ ' + back.label);
+    $tierBack.on('click', function () { resolveSelectedResult(back.tierRef, back.tierRef); });
+    $target.prepend($tierBack);
+  }
   if (typeof setFooterButtonStates === 'function') setFooterButtonStates();
 }
 
@@ -489,19 +499,26 @@ function bookContentsEntryText(response, entry) {
   if (entry.segments && Array.isArray(response.segmentNoun)) {
     text += ' · ' + formatWholeSectionCount(entry.segments) + ' ' + response.segmentNoun[entry.segments === 1 ? 0 : 1];
   }
+  if (entry.tier && entry.count && Array.isArray(entry.noun)) {
+    text += ' · ' + formatWholeSectionCount(entry.count) + ' ' + entry.noun[entry.count === 1 ? 0 : 1];
+  }
   if (entry.whole && entry.size === 'long') text += ' (long)';
   if (entry.whole && entry.size === 'tooLong') text += ' (too long to insert whole)';
   return text;
 }
 
-// A book's contents (its chapters, dapim or named parts), or a part's below
+// A book's contents (its chapters, dapim or named parts), a part's below
 // the section (Tosafot on Berakhot 2a: Whole amud, then each line with
-// comments). Choosing an entry opens it, or its own contents.
+// comments), or one tier of a book with named parts (Siddur Ashkenaz ›
+// Weekday: Shacharit, Minchah, Maariv), with the tiers above it as a path.
+// Choosing an entry opens it, or its own contents.
 function showBookContents(response) {
   clearVersionSelectors();
   var section = response.contentsOf === 'section';
+  var tierPath = response.contentsOf === 'tier' && Array.isArray(response.path) ? response.path : null;
+  var title = response.title || response.ref;
   var $picker = $('<select id="book-contents-section" size="6"></select>')
-    .attr('aria-label', section ? 'Part of ' + response.ref : 'Book section');
+    .attr('aria-label', section || (tierPath && tierPath.length) ? 'Part of ' + response.ref : 'Book section');
   response.bookContents.forEach(function (entry) {
     $picker.append($('<option></option>').val(entry.ref).text(bookContentsEntryText(response, entry)));
   });
@@ -523,6 +540,7 @@ function showBookContents(response) {
         childNoun: entry.childNoun, size: entry.size, limits: response.wholeLimits, confirmed: false };
     }
     if (selectedResultSummary) selectedResultSummary.label = entry.ref;
+    tierReturn = tierPath && !entry.tier ? { ref: entry.ref, tierRef: response.ref, label: title } : null;
     resolveSelectedResult(entry.ref, entry.ref);
   }
   $open.on('click', openSection);
@@ -533,9 +551,20 @@ function showBookContents(response) {
     openSection();
   });
   var $contents = $('<div class="book-contents"></div>');
-  $contents.append($('<label for="book-contents-section"></label>').text(response.ref + (section ? ' · Contents' : ' · Table of contents')),
+  var below = section || (tierPath && tierPath.length);
+  $contents.append($('<label for="book-contents-section"></label>').text(title + (below ? ' · Contents' : ' · Table of contents')),
     $picker, $status, $open);
-  if (response.parentRef) {
+  if (tierPath && tierPath.length) {
+    // Siddur Ashkenaz › Weekday › Shacharit: each tier above opens its list.
+    var $path = $('<nav class="contents-path"></nav>').attr('aria-label', 'Tiers above ' + title);
+    tierPath.forEach(function (tier) {
+      var $up = $('<button type="button" class="contents-path-link"></button>').text(tier.label);
+      $up.on('click', function () { resolveSelectedResult(tier.ref, tier.ref); });
+      $path.append($up, $('<span class="contents-path-sep" aria-hidden="true"></span>').text('›'));
+    });
+    $path.append($('<span class="contents-path-here" aria-current="location"></span>').text(title));
+    $contents.prepend($path);
+  } else if (response.parentRef) {
     var $back = $('<button type="button" class="contents-back"></button>').text('‹ ' + response.parentRef);
     $back.on('click', function () { resolveSelectedResult(response.parentRef, response.parentRef); });
     $contents.prepend($back);
@@ -584,8 +613,10 @@ function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {
     return;
   }
   selectedRefValue = selectedRef;
-  // Another passage: a "Whole …" choice applies only to its own range.
+  // Another passage: a "Whole …" choice applies only to its own range, and
+  // the way back to a tier only to the part opened from it.
   if (wholeChoice && selectedRef !== wholeChoice.ref) wholeChoice = null;
+  if (tierReturn && selectedRef !== tierReturn.ref) tierReturn = null;
   if (typeof selectedResultRefreshPending !== 'undefined' && selectedResultRefreshPending) {
     // Keep the newly picked reference, but let the existing refresh wait for
     // fetch-time option saves before requesting its text.

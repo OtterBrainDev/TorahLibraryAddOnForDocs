@@ -450,7 +450,9 @@ The edition list reflects Sefaria's catalog for the requested passage and
 may differ between passages. A book name shows its table of contents, and a
 commentary's chapter or amud (*Rashi on Genesis 1*, *Tosafot on Berakhot 2a*)
 lists its verses or lines with *Whole …* first; a long whole part is
-inserted only once you tick *Insert all*. The preview title says which
+inserted only once you tick *Insert all*. A book with named parts (*Siddur
+Ashkenaz*) shows one tier at a time, *Weekday*, then *Shacharit*, down to the
+prayers, with a path line above to go back up. The preview title says which
 passage will be inserted.
 
 The preview uses the insertion rules for words, commentary and notes. It is

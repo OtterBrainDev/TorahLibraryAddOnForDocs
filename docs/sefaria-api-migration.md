@@ -108,7 +108,29 @@ each part to count them (*Or HaChaim on Genesis 1*: 121 comments, about
 165,000 characters). The ceiling is provisional until it is measured in a
 live document. When the shape is missing or doesn't match, the first section
 opens, as for a book, with a notice that says so (`contentsFallbackNotice_`).
-A part of a book with named parts (a complex index) falls back the same way.
+
+A book with named parts (a complex index such as *Siddur Ashkenaz* or
+*Tanya*) is shown in tiers in the sidebar: the book, then *Weekday*, then
+*Shacharit*, down to the prayers. The tiers come from the index schema,
+`/api/v2/raw/index/<title>` (the `schema` tree with each node's `titles`,
+`depth`, `addressTypes`, `sectionNames` and `default`), one request per book,
+cached with the shape (`fetchBookTiers_`). They are trusted only when the
+schema's leaves, depth first, pair one for one with `/api/shape/<book>`'s
+entries, each leaf's joined path equal to its shape title, every entry used
+(`buildBookTiers_`). A default node takes no tier: its chapters are listed in
+its parent (*Tanya, Part I; Likkutei Amarim* lists *Title Page …* then
+*Chapter 1 … 53*), and a heading whose default is a single run of segments
+opens as text. A heading typed or searched opens at its tier
+(`buildTierContents_`, with a `path` of the tiers above it), not as a heading
+with no text of its own. When the schema is missing or doesn't pair, the book
+keeps its flat list and a heading opens its first section with the notice. A
+book whose root is a default node (*Sefer HaChinukh*) has a shape of the
+simple kind, so nothing pairs and its contents are as before. Outside the
+sidebar a heading is bounded as before; no tier is read.
+
+Plans and contents are cached for six hours under `sefaria_v3b_…` keys; the
+prefix changed with the tiers so a deploy doesn't serve an earlier build's
+plans.
 
 Complex books enter their default text before choosing a section; an
 introduction must not displace the main text. Metadata traversal is limited

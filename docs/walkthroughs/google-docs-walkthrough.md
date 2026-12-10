@@ -234,7 +234,9 @@ keeps **Add Source** disabled until you pick a specific passage. Searching for
 data. Pick a chapter and select **Open section** to preview and insert it.
 A commentary's chapter or amud (*Rashi on Genesis 1*) lists *Whole chapter*
 first, then its verses with comments; a long whole chapter is inserted only
-once you tick **Insert all**.
+once you tick **Insert all**. A book with named parts (*Siddur Ashkenaz*)
+lists one tier at a time, *Weekday*, then *Shacharit*, down to the prayers,
+with a path line above the list to go back up.
 
 ## Versions & Preview
 

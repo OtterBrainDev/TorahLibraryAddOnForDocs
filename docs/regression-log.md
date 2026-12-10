@@ -203,6 +203,16 @@ the Link Texts dialog is their only caller.
 | *Or HaChaim on Genesis 1* (121 comments, about 165,000 characters) passed a limit that counted comments only. | **a size known before the fetch treated as the whole size.** Link Texts asks `getLinkedSourceSizes`, which reads each part's text to count its characters, and the insert checks the fetched text again. | `test/tests/whole-section.test.js`, `test/tests/linker-insert-replace.test.js` — refused by characters alone |
 | A Link Texts dialog still open from before this change calls `insertLinkedSourceAtPosition` with three arguments. | **RPC arity change.** A missing `confirmLong` means not confirmed: a long part is refused with the sentence that says why, a short one inserts as before. | `test/ui/rpc-surface.test.js`, `test/ui/linker-dialog.test.js` |
 
+### Tiers for books with named parts (2026-12-10)
+
+Hard rule 9 now names headings of a book with named parts beside parts. No
+RPC changed.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| *Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers* couldn't be opened: picked, it read as a heading with no text of its own, and the siddur's contents were one list of 456 prayers. | **a book's tiers ignored.** The sidebar now lists one tier at a time, from the index schema paired leaf by leaf with the shape data, and a heading opens at its tier; when they don't pair the flat list stays. | `test/tests/book-tiers.test.js`; `sidebar-edition-selection.test.js` |
+| (Guarded before it shipped.) Plans and contents cached for six hours by the build before a deploy would have gone on answering in the old shape. | **a cache key unchanged when its value's meaning changed.** The prefix moved from `sefaria_v3_` to `sefaria_v3b_`; change it again whenever a cached plan's shape changes. | `docs/sefaria-api-migration.md` *Reference bounds* |
+
 ## Process
 
 - Add a row in the same change that fixes the regression and ships the

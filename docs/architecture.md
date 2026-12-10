@@ -163,7 +163,10 @@ section level that is not a book (*Tosafot on Berakhot 2a*, *Rashi on Genesis
 and elsewhere it is fetched as its whole range, within
 `WHOLE_SECTION_LIMITS_` (a confirmation above the limit, never whole above
 the ceiling; `getLinkedSourceSizes` tells the Link Texts dialog which parts
-need one). Other Sefaria operations
+need one). A book with named parts (*Siddur Ashkenaz*, *Tanya*) is listed
+in tiers in the sidebar, read from its index schema
+(`/api/v2/raw/index/<title>`) paired leaf by leaf with its shape; when they
+don't pair, its flat list stays. Other Sefaria operations
 keep their current routes. Do not reintroduce a v1 passage-reader fallback:
 the supported Versions metadata endpoint is distinct from the deprecated
 v1 content endpoint.

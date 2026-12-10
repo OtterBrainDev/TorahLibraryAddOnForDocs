@@ -269,7 +269,10 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
      and the section (`Tosafot on Berakhot 2a`) lists its contents, built
      from `/api/shape/{book}`, and its *Whole …* entry is the range of its
      lines or verses with text, confirmed above `WHOLE_SECTION_LIMITS_`
-     (`whole-section.test.js`). Display requests use
+     (`whole-section.test.js`). A book with named parts lists one tier at a
+     time, from its index schema (`GET /api/v2/raw/index/{title}`) paired
+     with the shape, and a heading opens at its tier (`book-tiers.test.js`).
+     Display requests use
      repeated `version` selectors, `fill_in_missing_segments=0` and
      `return_format=default`.
    - `findSearchAdvanced(q, …)`: full text,
@@ -288,7 +291,10 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
    shows its table of contents where Sefaria gives section data, and **Open
    section** previews the chosen chapter (`non-insertable-results.test.js`).
    A commentary's chapter or amud lists its verses or lines in the same way,
-   with *Whole …* first and **‹** back to the book's contents.
+   with *Whole …* first and **‹** back to the book's contents. A book with
+   named parts (*Siddur Ashkenaz*) shows one tier at a time with a path line
+   above it (*Siddur Ashkenaz › Weekday › Shacharit*); a prayer opened from a
+   tier has **‹ Preparatory Prayers** above its preview.
    With a language selected in **A א**, a hit in a translation proves its
    language; rows of unknown language stay listed while
    `getSearchTranslationMatches` checks them, twelve a request, and only a

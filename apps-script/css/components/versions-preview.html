@@ -236,6 +236,34 @@
   text-align: left;
 }
 
+/* The tiers above a book's list (Siddur Ashkenaz › Weekday › Shacharit):
+   each opens its own list. */
+.contents-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.contents-path-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sefaria-blue);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.contents-path-sep {
+  color: var(--muted);
+}
+
+.contents-path-here {
+  font-weight: 600;
+}
+
 /* =============================================================
    NON-INSERTABLE WARNING (shown inside preview)
    ============================================================= */

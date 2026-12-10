@@ -1,7 +1,7 @@
 # Plan: tables of contents below the book, tiers, and selecting several sections
 
-Status: **steps 0 and 1 built** (2026-12-10); steps 2 and 3 and the Library
-window proposed, not built. Written 2026-12-10 for the owner's review. Nothing
+Status: **steps 0, 1 and 2 built** (2026-12-10; step 2's *All of …* entry
+waits for step 3); step 3 and the Library window proposed, not built. Written 2026-12-10 for the owner's review. Nothing
 here has been run in Google Docs. The Sefaria figures below were read live
 from Sefaria's API on that date, most of them through the add-on's own fetch
 code (`findReference`, `buildAlignedLinePairs_`).
@@ -97,9 +97,8 @@ Proposed:
 
 The rule changed in step 1's commit, with the regression-log row and the
 API doc's *Reference bounds* section (`docs/sefaria-api-migration.md`). The
-wording in CLAUDE.md/AGENTS.md describes what step 1 built: parts (an amud
-of a commentary) but not yet headings of a book with named parts, which
-step 2 adds.
+wording in CLAUDE.md/AGENTS.md describes what steps 1 and 2 built: parts (an
+amud of a commentary) and, since step 2, headings of a book with named parts.
 
 ## Step 0: headings of a commentary range (done)
 
@@ -146,8 +145,9 @@ Fixed on 2026-12-10, ahead of the rest:
 - **Only parts are limited.** A long ordinary section (*Psalms 119*,
   *Mishnah Berurah 32* with 235 se'ifim) inserts as before, with no
   confirmation.
-- A part of a book with named parts (a complex index) falls back to its
-  first section with a notice, until step 2.
+- A part of a book with named parts (a complex index) fell back to its
+  first section with a notice; step 2 shows its tier instead, and keeps the
+  fallback where the tiers can't be trusted.
 - In Link Texts' *Just link and report a count* mode there is no dialog to
   tick, so a long part is linked, not inserted, and the report says so.
 - Tests: `whole-section.test.js` (captured Ref, shape and v3 payloads), with
@@ -214,6 +214,44 @@ Berakhot*'s contents shows 2a's contents, with a way back to the book.
 (step 0).
 
 ## Step 2: tiers for books with named parts
+
+**Built 2026-12-10**, as described below, with these differences:
+
+- **No *All of Preparatory Prayers · 16 parts* entry yet.** Opening a heading
+  whole inserts one source per part, which needs step 3's
+  `insertReferences`; it comes with step 3. Until then a heading lists its
+  parts and each opens on its own.
+- **Tiers come from the schema, not from `/api/ref`'s `children`.** The Ref
+  reply lists a heading's children too, but one request per tier; the schema
+  is one request per book (cached six hours with the shape data) and holds
+  every tier's English and Hebrew titles.
+- **Pairing is checked leaf by leaf**, not only by count: each schema leaf's
+  joined path must equal its `/api/shape` title, and every shape entry must
+  be used. Any difference, a missing index or a failed request, and the book
+  keeps its flat list; a typed heading then opens its first section with the
+  notice step 1 already gives.
+- **Default nodes.** A heading whose default child has chapters (*Tanya,
+  Part I; Likkutei Amarim*) lists its named parts (*Title Page, Approbation,
+  Compiler's Foreword*) and then *Chapter 1 … 53* inline, each opening
+  `Tanya, Part I; Likkutei Amarim 1`. A heading whose default child is a
+  single run of segments opens as text, as before. A part with chapters of
+  its own (*Approbation*, *Part III; Iggeret HaTeshuvah*) is a tier too, its
+  chapters its entries.
+- **Not tiered:** a book whose root is itself a default node (*Sefer
+  HaChinukh*, *Likutei Moharan*): Sefaria's shape for it isn't the complex
+  kind, so nothing pairs and its contents are as before.
+- **A part opened from a tier leads back to it**: *‹ Preparatory Prayers*
+  above Modeh Ani's preview. The path line replaces the *‹ book* button in a
+  tier. A chapter opened from an ordinary book's contents (*Genesis 2*) has
+  no such button yet; that could be added the same way.
+- **The cache key changed** (`sefaria_v3b_` for `sefaria_v3_`), so plans and
+  contents cached by an earlier build (for six hours) aren't served after a
+  deploy.
+- Tests: `book-tiers.test.js` (captured Ref, index and shape payloads,
+  Siddur Ashkenaz trimmed to Weekday, and Tanya) and two sidebar cases in
+  `sidebar-edition-selection.test.js`. Live: `node tools/check-sefaria-v3.js
+  tiers` (Siddur Ashkenaz, Preparatory Prayers, Tanya Part I, Pesach
+  Haggadah).
 
 **What the reader sees.** *Siddur Ashkenaz* shows its five parts. Choosing
 *Weekday* shows *Shacharit, Mincha, Maariv*; *Shacharit*, its eight parts;
