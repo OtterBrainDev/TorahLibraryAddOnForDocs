@@ -94,6 +94,10 @@ controls inline.
   organizational; `pre_clasp_qc.sh` rejects basename collisions.
   - `menu.gs`, `menu-layout.gs` — the add-on menu (customizable from
     Preferences → Menu Bar), sidebar bootstrap, and dialog launchers.
+  - `session-library.gs` — the Session Library dialog's page and its
+    hand-off back to the sidebar (`saveSessionLibraryAction` /
+    `checkSessionLibraryAction`, in the user cache). No `DocumentApp` call:
+    `menu.gs` shows the page in a Docs dialog.
   - `first-run.gs` — first-run setup and the Simple / Full interface mode
     (`ui_mode`), including the Simple menu and switching between modes.
   - `factory-preferences.gs` — the 1.0-style Factory preset, reusable profile

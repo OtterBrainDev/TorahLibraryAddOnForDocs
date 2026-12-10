@@ -1,6 +1,7 @@
 // Pins how the Session Library dialog hands its changes back to the sidebar
-// (BUG-009): server/menu.gs (sessionLibraryPopup, saveSessionLibraryAction,
-// checkSessionLibraryAction), the sidebar's poll in sidebar/js/event-bindings.html,
+// (BUG-009): server/session-library.gs (the dialog's page,
+// saveSessionLibraryAction, checkSessionLibraryAction), server/menu.gs
+// (sessionLibraryPopup), the sidebar's poll in sidebar/js/event-bindings.html,
 // and Done in session-library-modal.html.
 //
 // Observed: a pin made in the dialog was gone after Done, and Library would
@@ -86,6 +87,7 @@ function loadServer({ cacheFails = false } = {}) {
     toEmbeddedJson_: (v) => JSON.stringify(v),
   };
   vm.createContext(context);
+  vm.runInContext(read('apps-script/server/session-library.gs'), context, { filename: 'session-library.gs' });
   vm.runInContext(read('apps-script/server/menu.gs'), context, { filename: 'menu.gs' });
   return { context, cache, legacyDeleted };
 }
