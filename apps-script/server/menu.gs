@@ -291,6 +291,11 @@ function sessionLibraryPopup(sessionDataJson) {
   DocumentApp.getUi().showModalDialog(sessionLibraryDialog_(sessionDataJson), 'Session Library');
 }
 
+// The sidebar's *Browse…*: the same window, open on a reference's contents.
+function contentsLibraryPopup(sessionDataJson, ref) {
+  DocumentApp.getUi().showModalDialog(sessionLibraryDialog_(sessionDataJson, ref), 'Session Library');
+}
+
 function divineNamePopup() {
   transformDivineNames();
 }

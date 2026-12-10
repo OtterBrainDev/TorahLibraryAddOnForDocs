@@ -326,6 +326,21 @@
       "name": "applySettingsImportForTarget",
       "arity": 3,
       "definedIn": "apps-script/server/settings-file.gs"
+    },
+    {
+      "name": "contentsLibraryPopup",
+      "arity": 2,
+      "definedIn": "apps-script/server/menu.gs"
+    },
+    {
+      "name": "getContents",
+      "arity": 1,
+      "definedIn": "apps-script/server/sefaria-fetch.gs"
+    },
+    {
+      "name": "insertReferences",
+      "arity": 2,
+      "definedIn": "apps-script/server/insertion.gs"
     }
   ]
 }

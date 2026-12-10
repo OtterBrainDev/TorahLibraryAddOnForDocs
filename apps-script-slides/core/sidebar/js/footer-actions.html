@@ -13,9 +13,63 @@ function setInsertButtonState(enabled) {
   setFooterButtonStates();
 }
 
+// Add Source's options for several sections (insertReferences): the single
+// insert's below (insertReference), read the same way. Keep the two in step.
+function textsInsertOptions() {
+  var outputMode = $('.output-mode-selection').val();
+  return {
+    singleLanguage: (outputMode === 'both') ? undefined : outputMode,
+    // The reader's Line numbers choice, as Preferences or the card left it. A
+    // preview never changes it: the server already leaves the markers out of a
+    // text with no lines to number (formatDataForPesukim), and forcing it on
+    // for each verse range ignored "off". See docs/regression-log.md.
+    pasukPreference: Boolean($('.wants-pesukim').prop('checked')),
+    includeTranslationSourceInfo: $('.include-translation-source-info').is(':checked'),
+    bilingualLayout: $('.bilingual-layout-selection').val(),
+    alignedRows: $('.wants-aligned-rows').is(':checked'),
+    insertSefariaLink: $('.insert-sefaria-link').is(':checked'),
+    insertHebrewSefariaLink: $('.insert-hebrew-sefaria-link').is(':checked'),
+    includeTransliteration: $('.include-transliteration').is(':checked'),
+    // The scheme picked in the Layout tray may be a session override only.
+    transliterationScheme: getSidebarTransliterationScheme(),
+    // So may the transliteration's Position (side by side: below, left, right).
+    transliterationPosition: ccNormalizeTranslitPosition(effectivePreferences.transliteration_position),
+    insertCitationOnly: false,
+    sourceEmphasisMode: ccNormalizeEmphasisMode($('.source-emphasis-mode').val()),
+    sourceNotesMode: ccNormalizeNotesMode($('.source-notes-mode').val()),
+    // The Layout tray's fonts may be session overrides only.
+    sessionId: sidebarSessionId
+  };
+}
+
+// Several sections, each its own source, in the summary's order. The server
+// fetches and checks them all before writing any; too long, it asks first
+// (showSeveralSectionsConfirm). Each inserted source is recorded in Recent as
+// itself.
+function insertSeveralSections(several) {
+  if (severalSectionsAwaitConfirmation()) return;
+  var refs = several.sources.map(function (source) { return source.ref; });
+  var options = textsInsertOptions();
+  options.confirmLong = several.confirmed === true;
+  clearInsertWarning();
+  showBusyOverlay('insert');
+  google.script.run.withSuccessHandler(function (result) {
+    hideBusyOverlay();
+    if (result && result.needsConfirm) {
+      showSeveralSectionsConfirm(several, result);
+      return;
+    }
+    ((result && result.inserted) || []).forEach(function (ref) {
+      upsertSessionEntry('inserted', buildSessionEntry(ref, ref, getCurrentCorpusForRef(ref)));
+    });
+    showInsertNotice(result);
+  }).withFailureHandler(showInsertFailure).insertReferences(refs, options);
+}
+
 function setFooterButtonStates() {
   var canInsert = !!((appMode === 'voices' && selectedVoiceItem && selectedVoiceItem.ref) ||
                      (appMode === 'texts' && hasResolvedReference && data && data.ref && !wholeSectionAwaitsConfirmation()) ||
+                     (appMode === 'texts' && data && data.severalSections && !severalSectionsAwaitConfirmation()) ||
                      (appMode === 'lexicon' && selectedLexiconItem && selectedLexiconItem.headWord &&
                       selectedLexiconEntries().length > 0));
   var canOpen = !!((appMode === 'voices' && selectedVoiceItem && selectedVoiceItem.url) ||
@@ -100,6 +154,12 @@ $('#insert-source').click(function () {
         showInsertFailure(error);
       })
       .insertSheet(sheetPayload, { insertMode: insertMode, transliterationScheme: transliterationScheme !== 'none' ? transliterationScheme : null });
+    return;
+  }
+
+  // --- Texts mode: several sections (the Library window's Select multiple) ---
+  if (data && data.severalSections) {
+    insertSeveralSections(data.severalSections);
     return;
   }
 

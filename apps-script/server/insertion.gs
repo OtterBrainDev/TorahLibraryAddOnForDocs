@@ -640,6 +640,15 @@ function insertInterleavedLines_(doc, start, lines, typography) {
 /** Shared source-content options; only verified translation editions can drop words. */
 
 function insertReference(data, opts) {
+  return insertReferenceAt_(data, opts, null);
+}
+
+/**
+ * insertReference, at `placed` ({container, index, notice}) when given:
+ * insertReferences puts several sources one after another at one place.
+ * Otherwise at the cursor or selection (resolveInsertionTarget_).
+ */
+function insertReferenceAt_(data, opts, placed) {
   const options = opts || {};
   let singleLanguage = options.singleLanguage;
   const pasukPreference = options.pasukPreference !== undefined ? options.pasukPreference : true;
@@ -684,7 +693,7 @@ function insertReference(data, opts) {
   // Side-by-side layouts are a table of their own; everything else is
   // paragraphs, which can also go inside a table cell. See insertion-target.gs.
   const createsTable = !singleLanguage && bilingualLayout !== "he-top";
-  const target = resolveInsertionTarget_({
+  const target = placed || resolveInsertionTarget_({
     layout: createsTable ? 'table' : 'paragraphs',
     // Unchanged from before: a selection is replaced unless the caller asks
     // to keep it (the linker's per-row insert, Insert from Selection's
@@ -1441,4 +1450,145 @@ function insertRichTextFromHTML(element, htmlString, sourceOptions) {
       text.setTextAlignment(start, end, alignment);
     }
   });
+}
+
+// ── Several sections ───────────────────────────────────────────────────────
+// The Library window's Select multiple (and a tier's "All of …") send the
+// sidebar several references: lines 1 and 7–13 of an amud, the prayers of a
+// heading. Each is its own source, with its own title, citation and credit,
+// inserted in the order given. See docs/contents-navigation-plan.md, step 3.
+
+var SEVERAL_SECTIONS_MAX_ = 20;
+
+/** The segments a fetched text holds: its longer language's. */
+function countFetchedSegments_(data) {
+  function segmentsIn(value) {
+    if (Array.isArray(value)) return value.reduce(function (sum, item) { return sum + segmentsIn(item); }, 0);
+    return hasInsertableText_(value) ? 1 : 0;
+  }
+  return Math.max(segmentsIn(data && data.he), segmentsIn(data && data.text));
+}
+
+/** What several sections together are described with, as longSectionMessage_ does one part. */
+function severalSectionsMessage_(sources, segments, characters, size) {
+  const what = sources + ' sections come to ' + formatWholeSectionCount_(segments) + ' ' +
+    (segments === 1 ? 'line' : 'lines') +
+    (characters >= 1000 ? ', about ' + formatWholeSectionCount_(characters, true) + ' characters' : '');
+  if (size === 'tooLong') {
+    return { message: 'These ' + what + ', too long to insert at once.', action: 'Choose fewer sections.', confirmLabel: '' };
+  }
+  return {
+    message: 'These ' + what + '. Inserting them all can take a minute and makes a long passage.',
+    action: 'Tick to insert them all.',
+    confirmLabel: 'Insert all ' + sources + ' sections'
+  };
+}
+
+/**
+ * Insert several references, in order, each as its own source. Every source
+ * is fetched and checked first (its languages, as insertReference requires
+ * them, and the size of them all together); if any fails, nothing is written.
+ * Then they go one after another at the cursor or selection, as one source
+ * would, an empty paragraph between them.
+ *
+ * Each is fetched in its own default editions and credited as such: no gap
+ * is filled from another edition (hard rule 9).
+ *
+ * @param {string[]} refs  At most SEVERAL_SECTIONS_MAX_.
+ * @param {Object} opts    insertReference's options, the same for every
+ *        source, and `sessionId` (the sidebar's fetch-time overrides) and
+ *        `confirmLong` (the reader ticked "Insert all").
+ * @return {{inserted: string[], notice: string}|{needsConfirm: true, size: string,
+ *         message: string, action: string, confirmLabel: string}} Above the
+ *         size limit without `confirmLong`, nothing is inserted and the answer
+ *         says so; above the ceiling, it throws.
+ */
+function insertReferences(refs, opts) {
+  const options = Object.assign({}, opts || {});
+  const list = [];
+  (Array.isArray(refs) ? refs : []).forEach(function (ref) {
+    const safe = typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
+    if (safe && list.indexOf(safe) < 0) list.push(safe);
+  });
+  if (!list.length) throw new Error('No sections were chosen to insert.');
+  if (list.length > SEVERAL_SECTIONS_MAX_) {
+    throw new Error('At most ' + SEVERAL_SECTIONS_MAX_ + ' sections can be inserted at once; these are ' +
+      list.length + '. Choose fewer and try again.');
+  }
+
+  // A part's size is known before its text is fetched: never fetch what is
+  // too long to insert.
+  const planned = list.reduce(function (sum, ref) {
+    const whole = plannedWholeSection_(ref);
+    return sum + (whole ? whole.segments : 0);
+  }, 0);
+  if (wholeSectionSize_(planned, 0) === 'tooLong') {
+    const words = severalSectionsMessage_(list.length, planned, 0, 'tooLong');
+    throw new Error(words.message + ' ' + words.action);
+  }
+
+  const typography = getTypographySettings(typographyPropertiesFor_(options));
+  if (options.sourceEmphasisMode) {
+    typography.sourceEmphasisMode = normalizeSourceEmphasisMode_(options.sourceEmphasisMode);
+  }
+  if (options.sourceNotesMode !== undefined) {
+    typography.sourceNotesMode = normalizeSourceNotesMode_(options.sourceNotesMode);
+  }
+
+  const sources = list.map(function (ref) {
+    const data = options.sessionId ? findReferenceForSidebar(ref, null, options.sessionId) : findReference(ref);
+    if (!data || !data.ref || (data.wholeSection && data.wholeSection.size === 'tooLong')) {
+      throw new Error('Sefaria has no text to insert for ' + ref + '. Nothing was inserted.');
+    }
+    let language;
+    try {
+      language = resolveInsertLanguage_(prepareSourceCommentaryData_(data, typography.sourceEmphasisMode),
+        options.singleLanguage, typography);
+    } catch (error) {
+      throw new Error(ref + ': ' + error.message + ' Nothing was inserted.');
+    }
+    return { data: data, language: language };
+  });
+
+  const segments = sources.reduce(function (sum, source) { return sum + countFetchedSegments_(source.data); }, 0);
+  const characters = sources.reduce(function (sum, source) { return sum + wholeSectionCharacters_(source.data); }, 0);
+  const size = wholeSectionSize_(segments, characters);
+  if (size === 'tooLong') {
+    const words = severalSectionsMessage_(sources.length, segments, characters, size);
+    throw new Error(words.message + ' ' + words.action);
+  }
+  if (size === 'long' && options.confirmLong !== true) {
+    return Object.assign({ needsConfirm: true, size: size }, severalSectionsMessage_(sources.length, segments, characters, size));
+  }
+
+  // One place for all of them. If any of them is a table (side by side; Both
+  // falls back to one language where a section has only one), none goes
+  // inside a table cell.
+  const layout = (options.bilingualLayout || 'he-right') !== 'he-top' &&
+    sources.some(function (source) { return !source.language; }) ? 'table' : 'paragraphs';
+  const target = resolveInsertionTarget_({ layout: layout, replaceSelection: options.preserveSelection !== true });
+  const container = target.container;
+  let index = target.index;
+  const separatorStyle = {};
+  separatorStyle[DocumentApp.Attribute.BOLD] = false;
+  separatorStyle[DocumentApp.Attribute.ITALIC] = false;
+  separatorStyle[DocumentApp.Attribute.UNDERLINE] = false;
+  const notices = [target.notice];
+  const sourceOptions = Object.assign({}, options);
+  delete sourceOptions.preferredTitle;
+  delete sourceOptions.insertAfterElement;
+  sources.forEach(function (source, i) {
+    if (i > 0) {
+      container.insertParagraph(index, '').setAttributes(separatorStyle).setLeftToRight(true);
+      index += 1;
+    }
+    const before = container.getNumChildren();
+    insertReferenceAt_(source.data, sourceOptions, { container: container, index: index, notice: '' });
+    index += container.getNumChildren() - before;
+    if (source.data.contentsNotice) notices.push(source.data.contentsNotice);
+  });
+  return {
+    inserted: sources.map(function (source) { return source.data.ref; }),
+    notice: notices.filter(function (notice, i) { return notice && notices.indexOf(notice) === i; }).join(' ')
+  };
 }

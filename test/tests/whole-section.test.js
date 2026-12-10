@@ -197,7 +197,9 @@ test('Link Texts is told which sources are too long to insert without asking, by
 });
 
 test('the sidebar describes a long part in the server’s words, with its own way to act', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'apps-script/sidebar/js/search-controller.html'), 'utf8');
+  // formatWholeSectionCount is shared with the Library window (shared/contents/js).
+  const html = fs.readFileSync(path.join(ROOT, 'apps-script/sidebar/js/search-controller.html'), 'utf8') +
+    fs.readFileSync(path.join(ROOT, 'apps-script/shared/contents/js.html'), 'utf8');
   const sidebar = {};
   vm.createContext(sidebar);
   for (const name of ['formatWholeSectionCount', 'longSectionMessage', 'wholeSectionSize', 'countWholeSectionCharacters']) {

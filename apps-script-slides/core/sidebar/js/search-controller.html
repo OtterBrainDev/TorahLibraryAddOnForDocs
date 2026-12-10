@@ -426,10 +426,7 @@ function wholeSectionSize(segments, characters, limits) {
   return 'ok';
 }
 
-function formatWholeSectionCount(n, about) {
-  var value = about && n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(Number(n) || 0);
-  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
+// formatWholeSectionCount and bookContentsEntryText: shared/contents/js.
 
 // The words for a long part: the same message as the server's
 // longSectionMessage_, and the sidebar's own action.
@@ -495,19 +492,6 @@ function prependPassageNotes(response) {
   if (typeof setFooterButtonStates === 'function') setFooterButtonStates();
 }
 
-function bookContentsEntryText(response, entry) {
-  var text = entry.label;
-  if (entry.segments && Array.isArray(response.segmentNoun)) {
-    text += ' · ' + formatWholeSectionCount(entry.segments) + ' ' + response.segmentNoun[entry.segments === 1 ? 0 : 1];
-  }
-  if (entry.tier && entry.count && Array.isArray(entry.noun)) {
-    text += ' · ' + formatWholeSectionCount(entry.count) + ' ' + entry.noun[entry.count === 1 ? 0 : 1];
-  }
-  if (entry.whole && entry.size === 'long') text += ' (long)';
-  if (entry.whole && entry.size === 'tooLong') text += ' (too long to insert whole)';
-  return text;
-}
-
 // A book's contents (its chapters, dapim or named parts), a part's below
 // the section (Tosafot on Berakhot 2a: Whole amud, then each line with
 // comments), or one tier of a book with named parts (Siddur Ashkenaz ›
@@ -520,14 +504,21 @@ function showBookContents(response) {
   var title = response.title || response.ref;
   var $picker = $('<select id="book-contents-section" size="6"></select>')
     .attr('aria-label', section || (tierPath && tierPath.length) ? 'Part of ' + response.ref : 'Book section');
+  // A tier of passages only: all of them, each its own source (step 3).
+  var allOf = severalSectionsAllowed() ? contentsAllOfEntry(response) : null;
+  if (allOf) $picker.append($('<option></option>').val(ALL_OF_CONTENTS_VALUE).text(allOf.label));
   response.bookContents.forEach(function (entry) {
     $picker.append($('<option></option>').val(entry.ref).text(bookContentsEntryText(response, entry)));
   });
-  $picker.val(response.bookContents[0].ref);
+  $picker.val(allOf ? ALL_OF_CONTENTS_VALUE : response.bookContents[0].ref);
   var $status = $('<p class="preview-state-message" role="status"></p>');
   var $open = $('<button type="button" class="submit book-contents-open">Open section</button>');
   function openSection() {
     var ref = $picker.val();
+    if (allOf && ref === ALL_OF_CONTENTS_VALUE && data === response && appMode === 'texts') {
+      showSeveralSections(allOf.sources, title, response.ref);
+      return;
+    }
     var entry = response.bookContents.filter(function (item) { return item.ref === ref; })[0];
     if (!entry || data !== response || appMode !== 'texts') return;
     $status.text('');
@@ -555,6 +546,13 @@ function showBookContents(response) {
   var below = section || (tierPath && tierPath.length);
   $contents.append($('<label for="book-contents-section"></label>').text(title + (below ? ' · Contents' : ' · Table of contents')),
     $picker, $status, $open);
+  if (severalSectionsAllowed()) {
+    // The same list in the Library window: wider, with Select multiple.
+    var $browse = $('<button type="button" class="contents-browse">Browse…</button>')
+      .attr('title', 'Open these contents in the Library window, to choose several');
+    $browse.on('click', function () { openContentsInLibraryWindow(response.ref); });
+    $contents.append($browse);
+  }
   if (tierPath && tierPath.length) {
     // Siddur Ashkenaz › Weekday › Shacharit: each tier above opens its list.
     var $path = $('<nav class="contents-path"></nav>').attr('aria-label', 'Tiers above ' + title);
@@ -574,6 +572,99 @@ function showBookContents(response) {
   if (response.contentsNotice) $contents.before($('<p class="preview-state-message contents-notice" role="status"></p>').text(response.contentsNotice));
   $('.preview-section .preview-accordion').prop('open', true);
   updateModeDependentSections();
+}
+
+// The value of a tier's "All of …" entry in its list (never a ref).
+var ALL_OF_CONTENTS_VALUE = '__all__';
+
+// Several sections at once: the Library window's Select multiple and a tier's
+// "All of …". A host that can't insert them yet (the Slides add-on) says no.
+function severalSectionsAllowed() {
+  var host = typeof window !== 'undefined' ? window : null;
+  return host && typeof host.severalSectionsAllowed === 'function' ? host.severalSectionsAllowed() !== false : true;
+}
+
+// Several sections chosen together: a summary instead of a preview, and Add
+// Source inserts each in turn, as its own source (insertReferences). sources:
+// [{ ref, label, count }] in the order they go in; count > 1 is a run of
+// neighbours sent as one range. contentsRef: the list they came from.
+function showSeveralSections(sources, title, contentsRef) {
+  var list = (Array.isArray(sources) ? sources : []).filter(function (source) {
+    return source && typeof source.ref === 'string' && source.ref;
+  }).slice(0, CONTENTS_SELECTION_MAX);
+  if (!list.length) return;
+  if (list.length === 1) {
+    if (selectedResultSummary) selectedResultSummary.label = list[0].ref;
+    resolveSelectedResult(list[0].ref, list[0].ref);
+    return;
+  }
+  // Any preview still on its way is not this choice's.
+  latestResolveRequestId++;
+  wholeChoice = null;
+  contentsReturn = null;
+  selectedRefValue = null;
+  hasResolvedReference = false;
+  textsPreviewStale = false;
+  clearVersionSelectors();
+  // Every Insertion Option applies: no one text's preview hides any.
+  updateSidebarTextOptionsAvailability(null);
+  var several = { sources: list, title: String(title || contentsRef || ''), contentsRef: String(contentsRef || ''),
+    confirm: null, confirmed: false };
+  data = { ref: list[0].ref, severalSections: several };
+  renderSeveralSections(several);
+  if (selectedResultSummary) {
+    selectedResultSummary.status = 'Ready to insert';
+    updateResultsVisibility();
+  }
+  setInsertButtonState(false);
+  $('#open-on-sefaria').prop('disabled', true);
+  updateModeDependentSections();
+}
+
+function renderSeveralSections(several) {
+  var $summary = $('<div class="several-sections"></div>');
+  if (several.contentsRef) {
+    var $back = $('<button type="button" class="contents-back"></button>').text('‹ ' + several.title);
+    $back.on('click', function () { resolveSelectedResult(several.contentsRef, several.contentsRef); });
+    $summary.append($back);
+  }
+  $summary.append($('<p class="several-sections-heading"></p>')
+    .text(several.sources.length + ' sections selected. They will be inserted in this order:'));
+  var $list = $('<ol class="several-sections-list"></ol>');
+  several.sources.forEach(function (source) {
+    $list.append($('<li></li>').text(source.label + (source.count > 1 ? ' (as one passage)' : '')));
+  });
+  $summary.append($list, $('<p class="preview-state-message several-sections-editions"></p>')
+    .text('Each in Sefaria’s default editions, with its own title and credit.'));
+  if (several.confirm) {
+    var $note = $('<div class="whole-section-note several-sections-long" role="status"></div>');
+    $note.append($('<p class="preview-state-message"></p>').text(several.confirm.message + ' ' + several.confirm.action));
+    var $tick = $('<input type="checkbox" class="several-sections-confirm-input">').prop('checked', several.confirmed);
+    $tick.on('change', function () {
+      several.confirmed = $tick.is(':checked');
+      setFooterButtonStates();
+    });
+    $note.append($('<label class="whole-section-confirm"></label>').append($tick, $('<span></span>').text(several.confirm.confirmLabel)));
+    $summary.append($note);
+  }
+  $('.suggestions').not('.voices-suggestions').empty().append($summary);
+  $('.preview-section .preview-accordion').prop('open', true);
+}
+
+// Too long to insert without asking (the server's answer to Add Source): the
+// size, and the tickbox that confirms it.
+function showSeveralSectionsConfirm(several, answer) {
+  if (!data || data.severalSections !== several) return;
+  several.confirm = { message: String(answer.message || ''), action: String(answer.action || ''),
+    confirmLabel: String(answer.confirmLabel || 'Insert them all') };
+  several.confirmed = false;
+  renderSeveralSections(several);
+  setFooterButtonStates();
+}
+
+function severalSectionsAwaitConfirmation() {
+  var several = appMode === 'texts' && data && data.severalSections;
+  return !!(several && several.confirm && !several.confirmed);
 }
 
 function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {
@@ -618,6 +709,7 @@ function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {
   // the way back to a list of contents only to the passage opened from it.
   if (wholeChoice && selectedRef !== wholeChoice.ref) wholeChoice = null;
   if (contentsReturn && selectedRef !== contentsReturn.ref) contentsReturn = null;
+  if (data && data.severalSections) data = {};
   if (typeof selectedResultRefreshPending !== 'undefined' && selectedResultRefreshPending) {
     // Keep the newly picked reference, but let the existing refresh wait for
     // fetch-time option saves before requesting its text.

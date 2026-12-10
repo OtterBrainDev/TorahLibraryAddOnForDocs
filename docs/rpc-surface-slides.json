@@ -186,6 +186,21 @@
       "name": "transformDivineNames",
       "arity": 0,
       "definedIn": "apps-script-slides/server/slides-host.gs"
+    },
+    {
+      "name": "contentsLibraryPopup",
+      "arity": 2,
+      "definedIn": "apps-script-slides/server/slides-host.gs"
+    },
+    {
+      "name": "getContents",
+      "arity": 1,
+      "definedIn": "apps-script-slides/core/server/sefaria-fetch.gs"
+    },
+    {
+      "name": "insertReferences",
+      "arity": 2,
+      "definedIn": "apps-script-slides/server/slides-host.gs"
     }
   ]
 }

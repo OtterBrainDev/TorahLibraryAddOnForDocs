@@ -207,7 +207,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1324 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1342 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -363,6 +363,11 @@ and fix it before touching the feature you came to change.
   A tier shows the tiers above it as a path line whose names open them, and
   a passage opened from any list of contents (a book's, a part's, a tier) has
   *‹ list* above its preview; a *Whole …* entry only its own way back.
+  A tier's *All of …* entry, or several sections sent from the Library
+  window, shows a summary of the sections in order (neighbours as one
+  passage), long ones held until *Insert all N sections* is ticked; Add
+  Source sends them to `insertReferences`; a host that says no
+  (`severalSectionsAllowed`, Slides) shows neither *All of …* nor *Browse…*.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
@@ -432,6 +437,14 @@ and fix it before touching the feature you came to change.
   leaf by leaf leaves the flat list, and a part then opens its first section
   with a notice; outside the sidebar no tier is read. Live:
   `node tools/check-sefaria-v3.js tiers`.
+- `multi-section-insert.test.js` — several sections at once
+  (`insertReferences`): at most 20; every one fetched and checked, and their
+  sizes summed, before anything is written, so one that fails names itself
+  and writes nothing; long together needs `confirmLong`, too long never
+  fetches; inserted in order at one place, each with its own title and
+  credit. `getContents` answers a book's or part's contents for the Library
+  window; `mergeContentsSelection` joins list neighbours into a range and
+  `contentsAllOfEntry` offers a tier of 2–20 openable parts.
 - `sefaria-unavailable.test.js` — "couldn't reach Sefaria" and a find-refs
   timeout throw, instead of reading as "no match" / "no citations".
 - `sefaria-v3.test.js` — real captured v3 and Ref payloads, exact editions and
@@ -555,6 +568,9 @@ and fix it before touching the feature you came to change.
   opening it deletes a copy an earlier version left in UserProperties. The
   dialog is given only the entries the host shows (`sessionLibraryShowsEntry`),
   its answer is stored with the rest kept, and a broken answer changes nothing.
+  *Browse…* opens it on a Contents tab (`contentsLibraryPopup`, `getContents`)
+  whose *Select multiple* sends the ticked sections, Shift-click a run, back
+  to the sidebar as `selectedRefs`, which shows them as one selection.
 - `sidebar-recovery.test.js` — a failed sidebar bootstrap is retried once,
   then reported (the Insertion Options card is not wired up without it);
   Link Texts from the sidebar shows it is opening and says why it couldn't.
@@ -956,8 +972,8 @@ kept in storage untouched), long sources added with Insert anyway included
 updates Help's *Not in Slides yet* and `docs/slides-user-guide.md` in the same
 commit. Not built: tables
 (side-by-side, Line by line; the arithmetic is there), splitting across
-slides, several translations at once, Voices, Lexicon, Link Texts, Transform
-Divine Names.
+slides, several translations at once, several sections at once (*Browse…*,
+*All of …*), Voices, Lexicon, Link Texts, Transform Divine Names.
 
 ## What NOT to rewrite
 
@@ -1029,9 +1045,8 @@ different repo.
   a test deployment.
 - `docs/contents-navigation-plan.md` — tables of contents below the book (a
   commentary's amud or chapter) and tiers for books with named parts
-  (liturgy), built, each with what differs from the plan; Select multiple and
-  the Library window's contents, proposed, not built; the owner's open
-  questions.
+  (liturgy), Select multiple and the Library window's Contents tab, all
+  built, each with what differs from the plan; the owner's open questions.
 - `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
 - `docs/VERSION-slides.json` — the Slides add-on's version (0.1).
 - `apps-script-slides/` — the Slides add-on's project. `core/` is generated.

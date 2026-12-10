@@ -4,6 +4,7 @@
     <?!= include('shared/ui/head'); ?>
     <?!= include('shared/css/native-controls'); ?>
     <?!= include('shared/ui/dom'); ?>
+    <?!= include('shared/contents/js'); ?>
     <?!= include('css/tokens'); ?>
     <?!= include('css/components/results'); ?>
     <?!= include('css/utilities'); ?>
@@ -35,6 +36,13 @@
         </div>
       </div>
 
+      <!-- Tabs: shown when opened from a list of contents (the sidebar's Browse…) -->
+      <div class="sl-tabs" id="sl-tabs" role="tablist" aria-label="Session Library" hidden>
+        <button type="button" class="sl-tab sl-tab--active" id="sl-tab-library" role="tab" aria-selected="true" aria-controls="sl-library-panel">Library</button>
+        <button type="button" class="sl-tab" id="sl-tab-contents" role="tab" aria-selected="false" aria-controls="slc-panel">Contents</button>
+      </div>
+
+      <div class="sl-library-panel" id="sl-library-panel" role="tabpanel" aria-labelledby="sl-tab-library">
       <!-- Toolbar -->
       <div class="sl-toolbar">
         <div class="sl-toolbar-row sl-toolbar-row--search">
@@ -75,17 +83,33 @@
         <span class="sl-undo-message" id="sl-undo-message"></span>
         <button type="button" class="sl-undo-btn" id="sl-undo-btn">Undo</button>
       </div>
+      </div>
+
+      <!-- Contents: a list of contents, one tier at a time, with Select multiple -->
+      <div class="slc-panel" id="slc-panel" role="tabpanel" aria-labelledby="sl-tab-contents" hidden>
+        <div class="slc-toolbar">
+          <nav class="slc-path" id="slc-path" aria-label="Tiers above"></nav>
+          <div class="slc-heading-row">
+            <h3 class="slc-title" id="slc-title"></h3>
+            <label class="slc-multiple"><input type="checkbox" id="slc-multiple"> Select multiple</label>
+          </div>
+          <p class="slc-status" id="slc-status" role="status" aria-live="polite"></p>
+        </div>
+        <ul class="slc-list" id="slc-list" aria-labelledby="slc-title"></ul>
+      </div>
 
       <!-- Footer -->
       <div class="sl-modal-footer">
         <p class="sl-save-error" id="sl-save-error" role="alert" hidden></p>
         <button type="button" class="sl-btn sl-btn--ghost" id="sl-copy-refs" title="Copy all references as plain text" disabled>Copy References</button>
+        <button type="button" class="sl-btn sl-btn--primary" id="slc-send" hidden disabled>Send to sidebar</button>
         <button type="button" class="sl-btn sl-btn--primary" id="sl-modal-done">Done</button>
       </div>
 
     </div>
 
     <script>var _slInitData = <?!= sessionDataJson ?>;</script>
+    <script>var _slContentsRef = <?!= contentsRefJson ?>;</script>
     <script>
 // ============================================================
 // STATE
@@ -601,12 +625,16 @@ function toggleSlDensity() {
 // (BUG-009); now it stays open and says so.
 var _slHandedBack = false;
 var _slSaving = false;
-function _slSaveAndClose(selectedRef) {
+// extra: what else the sidebar is told (several sections: selectedRefs, the
+// list they came from).
+function _slSaveAndClose(selectedRef, extra) {
   if (_slSaving) return;
   _slSaving = true;
   var action = { sessionData: JSON.stringify(sessionLibrary), closed: true };
   if (selectedRef) action.selectedRef = selectedRef;
+  if (extra) Object.keys(extra).forEach(function(key) { action[key] = extra[key]; });
   $('#sl-modal-done').prop('disabled', true);
+  $('#slc-send').prop('disabled', true);
   $('#sl-save-error').attr('hidden', true).text('');
   google.script.run
     .withSuccessHandler(function() {
@@ -616,6 +644,7 @@ function _slSaveAndClose(selectedRef) {
     .withFailureHandler(function() {
       _slSaving = false;
       $('#sl-modal-done').prop('disabled', false);
+      if (typeof slcSyncSend === 'function') slcSyncSend(); // the Contents tab's Send, below
       $('#sl-save-error').text('Your changes couldn\u2019t be passed back to the sidebar. Try Done again \u2014 closing this window now may lose them.').removeAttr('hidden');
     })
     .saveSessionLibraryAction(JSON.stringify(action));
@@ -737,10 +766,225 @@ $(document).on('click', '#sl-copy-refs', function() { if (!$(this).prop('disable
 $(document).on('click', '#sl-modal-done', function() { _slSaveAndClose(null); });
 
 // ============================================================
+// CONTENTS TAB (the sidebar's Browse…; docs/contents-navigation-plan.md)
+// ============================================================
+// One list at a time, as the sidebar's: a book's sections, a part's lines, a
+// tier's parts. A click opens an entry: a tier or a book's section shows its
+// own list here, a passage goes to the sidebar. With Select multiple, clicks
+// choose entries of this list (Shift-click a run), and Send hands them to the
+// sidebar in the list's order, neighbours as one range (mergeContentsSelection).
+var slContents = { response: null, multiple: false, selected: [], anchor: null, request: 0 };
+
+function slShowTab(tab) {
+  var contents = tab === 'contents';
+  $('#sl-tab-library').attr('aria-selected', String(!contents)).toggleClass('sl-tab--active', !contents);
+  $('#sl-tab-contents').attr('aria-selected', String(contents)).toggleClass('sl-tab--active', contents);
+  $('#sl-library-panel').prop('hidden', contents);
+  $('#slc-panel').prop('hidden', !contents);
+  $('#sl-copy-refs').prop('hidden', contents);
+  slcSyncSend();
+}
+
+function slcLoad(ref) {
+  var request = ++slContents.request;
+  slContents.selected = [];
+  slContents.anchor = null;
+  $('#slc-list').empty();
+  $('#slc-status').text('Loading contents\u2026');
+  slcSyncSend();
+  google.script.run
+    .withSuccessHandler(function(response) {
+      if (request !== slContents.request) return;
+      if (response && Array.isArray(response.bookContents) && response.bookContents.length) {
+        slContents.response = response;
+        slcRender();
+        return;
+      }
+      // A passage: it opens in the sidebar.
+      if (response && response.opensAsText && response.ref) { _slSaveAndClose(response.ref); return; }
+      $('#slc-status').text('\u201c' + ref + '\u201d has no text of its own to choose from.');
+    })
+    .withFailureHandler(function(error) {
+      if (request !== slContents.request) return;
+      $('#slc-status').text((error && error.message) || 'Sefaria couldn\u2019t be reached. Try again.');
+    })
+    .getContents(ref);
+}
+
+function slcTitle(response) { return response.title || response.ref; }
+
+function slcSources() {
+  var response = slContents.response;
+  return response ? mergeContentsSelection(response.bookContents, slContents.selected) : [];
+}
+
+function slcSyncSend() {
+  var shown = !$('#slc-panel').prop('hidden') && slContents.multiple;
+  var sources = shown ? slcSources() : [];
+  var tooMany = sources.length > CONTENTS_SELECTION_MAX;
+  $('#slc-send').prop('hidden', !shown)
+    .prop('disabled', _slSaving || !sources.length || tooMany)
+    .text(sources.length ? 'Send ' + sources.length + ' to sidebar' : 'Send to sidebar');
+  if (!shown) return;
+  var chosen = slContents.selected.length;
+  var words = !chosen ? 'Click entries to choose them; Shift-click chooses a run.'
+    : chosen + ' chosen, ' + (sources.length === 1 ? '1 passage' : sources.length + ' passages') +
+      (sources.length < chosen ? ': neighbours go as one passage.' : '.');
+  if (tooMany) words = 'At most ' + CONTENTS_SELECTION_MAX + ' passages at once; these are ' + sources.length + '. Choose fewer.';
+  $('#slc-status').text(words);
+}
+
+function slcRender() {
+  var response = slContents.response;
+  if (!response) return;
+  var title = slcTitle(response);
+  var path = document.getElementById('slc-path');
+  path.textContent = '';
+  var tiers = response.contentsOf === 'tier' && Array.isArray(response.path) ? response.path : [];
+  if (tiers.length) {
+    tiers.forEach(function(tier) {
+      var link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'slc-path-link';
+      link.setAttribute('data-ref', tier.ref);
+      link.textContent = tier.label;
+      var sep = document.createElement('span');
+      sep.className = 'slc-path-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '\u203a';
+      path.appendChild(link);
+      path.appendChild(sep);
+    });
+    var here = document.createElement('span');
+    here.className = 'slc-path-here';
+    here.textContent = title;
+    path.appendChild(here);
+  } else if (response.parentRef) {
+    var up = document.createElement('button');
+    up.type = 'button';
+    up.className = 'slc-path-link';
+    up.setAttribute('data-ref', response.parentRef);
+    up.textContent = '\u2039 ' + response.parentRef;
+    path.appendChild(up);
+  }
+  $('#slc-title').text(title);
+  var list = document.getElementById('slc-list');
+  list.textContent = '';
+  response.bookContents.forEach(function(entry, index) {
+    var item = document.createElement('li');
+    item.className = 'slc-item';
+    var text = document.createElement('span');
+    text.className = 'slc-label';
+    text.textContent = bookContentsEntryText(response, entry);
+    if (slContents.multiple) {
+      var row = document.createElement('label');
+      row.className = 'slc-row';
+      var check = document.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'slc-check';
+      check.setAttribute('data-index', String(index));
+      check.checked = slContents.selected.indexOf(index) >= 0;
+      check.disabled = !contentsEntrySelectable(entry);
+      row.appendChild(check);
+      row.appendChild(text);
+      item.appendChild(row);
+    } else {
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'slc-row slc-open';
+      open.setAttribute('data-index', String(index));
+      open.appendChild(text);
+      if (entry.tier || !response.contentsOf) {
+        var more = document.createElement('span');
+        more.className = 'slc-more';
+        more.setAttribute('aria-hidden', 'true');
+        more.textContent = '\u203a';
+        open.appendChild(more);
+      }
+      item.appendChild(open);
+    }
+    list.appendChild(item);
+  });
+  $('#slc-status').text('');
+  slcSyncSend();
+}
+
+function slcOpenEntry(index) {
+  var response = slContents.response;
+  var entry = response && response.bookContents[index];
+  if (!entry) return;
+  if (entry.whole) {
+    // A long part is confirmed in the sidebar, beside its preview.
+    if (entry.size && entry.size !== 'ok') {
+      $('#slc-status').text(entry.label + ' is ' + (entry.size === 'tooLong' ? 'too long to insert at once' : 'long') +
+        '. Choose its parts, or open it from the sidebar\u2019s list.');
+      return;
+    }
+    _slSaveAndClose(entry.ref);
+    return;
+  }
+  // A tier, or a book's section that may have contents of its own.
+  if (entry.tier || !response.contentsOf) { slcLoad(entry.ref); return; }
+  _slSaveAndClose(entry.ref);
+}
+
+function slcToggle(index, extend) {
+  var entries = slContents.response ? slContents.response.bookContents : [];
+  if (!contentsEntrySelectable(entries[index])) return;
+  var selected = slContents.selected.slice();
+  var on = selected.indexOf(index) < 0;
+  var from = extend && slContents.anchor !== null ? Math.min(slContents.anchor, index) : index;
+  var to = extend && slContents.anchor !== null ? Math.max(slContents.anchor, index) : index;
+  for (var i = from; i <= to; i++) {
+    if (!contentsEntrySelectable(entries[i])) continue;
+    var at = selected.indexOf(i);
+    if (on && at < 0) selected.push(i);
+    if (!on && at >= 0) selected.splice(at, 1);
+  }
+  slContents.selected = selected;
+  slContents.anchor = index;
+  $('#slc-list .slc-check').each(function() {
+    this.checked = selected.indexOf(Number(this.getAttribute('data-index'))) >= 0;
+  });
+  slcSyncSend();
+}
+
+$(document).on('click', '#sl-tab-library', function() { slShowTab('library'); });
+$(document).on('click', '#sl-tab-contents', function() { slShowTab('contents'); });
+$(document).on('click', '#slc-path .slc-path-link', function() { slcLoad(this.getAttribute('data-ref')); });
+$(document).on('click', '#slc-list .slc-open', function() { slcOpenEntry(Number(this.getAttribute('data-index'))); });
+// On the row, so Shift is read from the reader's own click (a click on the
+// row's text reaches the box only as a copy of it). The box is set by slcToggle.
+$(document).on('click', '#slc-list label.slc-row', function(event) {
+  event.preventDefault();
+  var check = this.querySelector('.slc-check');
+  if (check) slcToggle(Number(check.getAttribute('data-index')), event.shiftKey);
+});
+$(document).on('change', '#slc-multiple', function() {
+  slContents.multiple = this.checked;
+  slContents.selected = [];
+  slContents.anchor = null;
+  slcRender();
+});
+$(document).on('click', '#slc-send', function() {
+  var response = slContents.response;
+  var sources = slcSources();
+  if (!response || !sources.length || sources.length > CONTENTS_SELECTION_MAX) return;
+  if (sources.length === 1) { _slSaveAndClose(sources[0].ref); return; }
+  _slSaveAndClose(sources[0].ref, { selectedRefs: sources, contentsRef: response.ref, contentsTitle: slcTitle(response) });
+});
+
+// ============================================================
 // INIT
 // ============================================================
 $(function() {
   renderSessionLibrary();
+  if (_slContentsRef) {
+    $('#sl-tabs').prop('hidden', false);
+    slShowTab('contents');
+    slcLoad(_slContentsRef);
+    return;
+  }
   setTimeout(function() { $('#sl-search-input').focus(); }, 40);
 });
     </script>

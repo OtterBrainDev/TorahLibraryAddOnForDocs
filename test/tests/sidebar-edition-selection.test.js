@@ -75,6 +75,7 @@ function page() {
       prepend(other) { list.forEach((node) => other.get().slice().reverse().forEach((child) => node.prepend(child))); return api; },
       off(events) { list.forEach((node) => { const h = handlers.get(node) || {}; delete h[events]; handlers.set(node, h); }); return api; },
       on(events, selector, fn) { const handler = typeof selector === 'function' ? selector : fn; list.forEach((node) => { const h = handlers.get(node) || {}; h[events] = handler; handlers.set(node, h); }); return api; },
+      is(selector) { return selector === ':checked' ? !!(list[0] && list[0].checked) : list.some((node) => node.matches(selector)); },
       addClass() { return api; }, removeClass() { return api; }, toggleClass() { return api; }, show() { return api; }, hide() { return api; },
     };
     return api;
@@ -123,7 +124,7 @@ function load() {
     } } },
   };
   vm.createContext(ctx);
-  ['shared/ui/core-shared.html', 'sidebar/js/preferences-state.html', 'sidebar/js/preview-core.html', 'sidebar/js/search-controller.html']
+  ['shared/ui/core-shared.html', 'sidebar/js/preferences-state.html', 'sidebar/js/preview-core.html', 'shared/contents/js.html', 'sidebar/js/search-controller.html']
     .forEach((file) => vm.runInContext(body(file), ctx, { filename: file }));
   Object.assign(ctx, {
     renderPreviewHTML: (data) => data.versionTitle + ' / ' + data.heVersionTitle,
@@ -694,4 +695,111 @@ test('a book with named parts opens at its top tier, with no path above it', () 
   env.click('.book-contents-open');
   assert.equal(env.fetches().at(-1).ref, 'Siddur Ashkenaz, Weekday');
   assert.equal(env.fetches().at(-1).versions.browseBook, true);
+});
+
+// ---- several sections (docs/contents-navigation-plan.md, step 3) ----------
+
+const PREP = 'Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers';
+const prepTier = (names = ['Modeh Ani', 'Netilat Yadayim', 'Asher Yatzar']) => ({
+  ref: PREP, indexTitle: 'Siddur Ashkenaz', contentsOf: 'tier', title: 'Preparatory Prayers',
+  path: [{ ref: 'Siddur Ashkenaz', label: 'Siddur Ashkenaz' }],
+  bookContents: names.map((name) => ({ ref: PREP + ', ' + name, label: name })),
+});
+
+test('a tier of passages offers “All of …”, a summary of its parts that Add Source inserts', () => {
+  const env = load();
+  env.ctx.resolveSelectedResult(PREP, PREP);
+  env.answer(prepTier());
+  const options = [...env.document.querySelectorAll('#book-contents-section option')];
+  assert.equal(options[0].textContent, 'All of Preparatory Prayers · 3 parts');
+  options[0].selected = true;
+  assert.equal(env.$('.contents-browse').text(), 'Browse…');
+
+  const before = env.fetches().length;
+  env.click('.book-contents-open');
+  assert.equal(env.fetches().length, before, 'nothing is fetched for the summary');
+  const summary = env.$('.several-sections');
+  assert.equal(summary.find('.several-sections-heading').text(), '3 sections selected. They will be inserted in this order:');
+  assert.deepEqual(summary.find('li').map(function () { return this.textContent; }).get(), ['Modeh Ani', 'Netilat Yadayim', 'Asher Yatzar']);
+  assert.match(summary.text(), /Each in Sefaria’s default editions, with its own title and credit\./);
+  assert.deepEqual(env.ctx.data.severalSections.sources.map((s) => s.ref), prepTier().bookContents.map((e) => e.ref));
+  assert.equal(env.ctx.hasResolvedReference, false, 'not one passage');
+  assert.equal(env.ctx.selectedRefValue, null, 'an options refresh fetches nothing');
+  env.ctx.refreshSelectedResult();
+  assert.equal(env.fetches().length, before);
+
+  // ‹ Preparatory Prayers goes back to the list; another passage drops the summary.
+  assert.equal(summary.find('.contents-back').text(), '‹ Preparatory Prayers');
+  env.click('.several-sections .contents-back');
+  assert.equal(env.fetches().at(-1).ref, PREP);
+  assert.equal(env.ctx.data.severalSections, undefined);
+});
+
+test('a run of neighbours is one passage; a long answer waits for its tickbox', () => {
+  const env = load();
+  env.ctx.showSeveralSections([{ ref: 'Tosafot on Berakhot 2a:1', label: 'Line 1', count: 1 },
+    { ref: 'Tosafot on Berakhot 2a:7-13', label: 'Line 7 – Line 13', count: 3 }], 'Tosafot on Berakhot 2a', 'Tosafot on Berakhot 2a');
+  assert.deepEqual(env.$('.several-sections li').map(function () { return this.textContent; }).get(),
+    ['Line 1', 'Line 7 – Line 13 (as one passage)']);
+  const several = env.ctx.data.severalSections;
+  assert.equal(env.ctx.severalSectionsAwaitConfirmation(), false);
+  env.ctx.setFooterButtonStates = () => {};
+  env.ctx.showSeveralSectionsConfirm(several, { needsConfirm: true, message: 'These 2 sections come to 210 lines.',
+    action: 'Tick to insert them all.', confirmLabel: 'Insert all 2 sections' });
+  assert.equal(env.$('.several-sections-long label').text(), 'Insert all 2 sections');
+  assert.equal(env.ctx.severalSectionsAwaitConfirmation(), true);
+  const tick = env.document.querySelector('.several-sections-confirm-input');
+  tick.checked = true;
+  env.change('.several-sections-confirm-input', 'on');
+  assert.equal(several.confirmed, true);
+  assert.equal(env.ctx.severalSectionsAwaitConfirmation(), false);
+  // One passage alone opens as itself.
+  env.ctx.showSeveralSections([{ ref: 'Genesis 2', label: 'Chapter 2', count: 1 }], 'Genesis', 'Genesis');
+  assert.equal(env.fetches().at(-1).ref, 'Genesis 2');
+});
+
+test('a host that can’t insert several sections offers neither “All of …” nor Browse…', () => {
+  const env = load();
+  env.ctx.window = { severalSectionsAllowed: () => false };
+  env.ctx.resolveSelectedResult(PREP, PREP);
+  env.answer(prepTier());
+  assert.equal(env.document.querySelector('#book-contents-section option').textContent, 'Modeh Ani');
+  assert.equal(env.$('.contents-browse').length, 0);
+});
+
+test('Add Source sends the summary’s sections with the sidebar’s options, records each, and confirms a long one', () => {
+  const env = load();
+  const sent = [], recorded = [], notices = [];
+  Object.assign(env.ctx, {
+    clearInsertWarning() {}, showBusyOverlay() {}, hideBusyOverlay() {}, showInsertFailure() {},
+    showInsertNotice: (result) => notices.push(result),
+    upsertSessionEntry: (list, entry) => recorded.push([list, entry.ref]),
+    buildSessionEntry: (ref) => ({ ref }), getCurrentCorpusForRef: () => 'Other',
+    getSidebarTransliterationScheme: () => 'sefaria', ccNormalizeTranslitPosition: (v) => v || 'below',
+    ccNormalizeEmphasisMode: (v) => v || 'keep', ccNormalizeNotesMode: (v) => v || 'separate', effectivePreferences: {},
+  });
+  vm.runInContext(body('sidebar/js/footer-actions.html').match(/function textsInsertOptions\(\) \{[\s\S]*?\n}\n/)[0], env.ctx);
+  vm.runInContext(body('sidebar/js/footer-actions.html').match(/function insertSeveralSections\(several\) \{[\s\S]*?\n}\n/)[0], env.ctx);
+  env.ctx.setFooterButtonStates = () => {};
+  env.ctx.google = { script: { run: { withSuccessHandler(ok) { return { withFailureHandler() { return {
+    insertReferences(refs, options) { sent.push({ refs, options, ok }); },
+  }; } }; } } } };
+  env.ctx.showSeveralSections([{ ref: 'Genesis 2', label: 'Chapter 2', count: 1 }, { ref: 'Genesis 4-5', label: 'Chapter 4 – Chapter 5', count: 2 }],
+    'Genesis', 'Genesis');
+  const several = env.ctx.data.severalSections;
+  env.ctx.insertSeveralSections(several);
+  assert.deepEqual(sent[0].refs, ['Genesis 2', 'Genesis 4-5']);
+  assert.equal(sent[0].options.sessionId, 'session-one');
+  assert.equal(sent[0].options.confirmLong, false);
+  assert.equal(sent[0].options.bilingualLayout, 'he-top');
+  sent[0].ok({ needsConfirm: true, message: 'Long.', action: 'Tick.', confirmLabel: 'Insert all 2 sections' });
+  assert.deepEqual(recorded, [], 'nothing inserted yet');
+  env.ctx.insertSeveralSections(several);
+  assert.equal(sent.length, 1, 'waits for the tickbox');
+  several.confirmed = true;
+  env.ctx.insertSeveralSections(several);
+  assert.equal(sent[1].options.confirmLong, true);
+  sent[1].ok({ inserted: ['Genesis 2', 'Genesis 4:1-5:32'], notice: '' });
+  assert.deepEqual(recorded, [['inserted', 'Genesis 2'], ['inserted', 'Genesis 4:1-5:32']]);
+  assert.equal(notices.length, 1);
 });

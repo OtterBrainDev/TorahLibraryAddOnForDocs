@@ -157,6 +157,8 @@ Everything else is set in the sidebar's Insertion Options.
 
 - Voices (source sheets) and the Lexicon
 - Several translations of one source at once
+- Several sections at once (**Browse…** under a list of contents, and a
+  siddur tier's *All of …*)
 - Side-by-side tables and *Line by line*
 - Link Texts, Transform Divine Names, Insert Source from Selection and
   Surprise Me

@@ -349,3 +349,166 @@ test('a broken answer from the dialog changes nothing stored', () => {
     assert.equal(env.storage.sefariaSidebarSessionLibrary, stored, sessionData);
   }
 });
+
+// ---- contents (the sidebar's Browse…; docs/contents-navigation-plan.md) ----
+
+test('Browse… opens the window on its Contents tab, at the list it came from, and clears an old hand-off', () => {
+  const { context } = loadServer();
+  const templates = [];
+  context.HtmlService = { createTemplateFromFile: (name) => {
+    const template = { name, evaluate: () => ({ setWidth() { return this; }, setHeight() { return this; } }) };
+    templates.push(template);
+    return template;
+  } };
+  const shown = [];
+  context.DocumentApp = { getUi: () => ({ showModalDialog: (_, title) => shown.push(title) }) };
+  context.saveSessionLibraryAction('{"closed":true,"sessionData":"{}"}');
+  context.contentsLibraryPopup('{"pinned":[],"inserted":[]}', ' Tosafot on Berakhot 2a ');
+  assert.equal(context.checkSessionLibraryAction(), null);
+  assert.equal(templates[0].name, 'session-library-modal');
+  assert.equal(templates[0].contentsRefJson, '"Tosafot on Berakhot 2a"');
+  assert.deepEqual(shown, ['Session Library']);
+  context.sessionLibraryPopup('{"pinned":[],"inserted":[]}');
+  assert.equal(templates[1].contentsRefJson, '""', 'Library alone has no Contents tab');
+});
+
+test('the sidebar’s Browse… opens the window and waits for its answer; several sections come back as the summary', () => {
+  const env = loadSidebar();
+  const shown = [], opened = [];
+  Object.assign(env.context, {
+    appMode: 'texts', setSidebarMode() {},
+    showSeveralSections: (sources, title, ref) => shown.push({ sources, title, ref }),
+    openSessionEntry: (entry) => opened.push(entry.ref),
+    findSessionEntry: () => null, buildSessionEntry: (ref) => ({ ref }),
+  });
+  env.context.openContentsInLibraryWindow('Tosafot on Berakhot 2a');
+  const popup = env.pending('contentsLibraryPopup')[0];
+  assert.equal(popup.args[1], 'Tosafot on Berakhot 2a');
+  env.answer(popup, 'ok');
+  env.advance(1000);
+  const sources = [{ ref: 'Tosafot on Berakhot 2a:1', label: 'Line 1', count: 1 },
+    { ref: 'Tosafot on Berakhot 2a:7-13', label: 'Line 7 – Line 13', count: 3 }];
+  env.answer(env.pending('checkSessionLibraryAction')[0], 'ok', { closed: true, sessionData: '{"pinned":[],"inserted":[]}',
+    selectedRef: sources[0].ref, selectedRefs: sources, contentsRef: 'Tosafot on Berakhot 2a', contentsTitle: 'Tosafot on Berakhot 2a' });
+  assert.deepEqual(JSON.parse(JSON.stringify(shown)), [{ sources, title: 'Tosafot on Berakhot 2a', ref: 'Tosafot on Berakhot 2a' }]);
+  assert.deepEqual(opened, [], 'not opened as one passage');
+
+  // One passage chosen in the window opens as any Library choice does.
+  env.context.openContentsInLibraryWindow('Genesis');
+  env.answer(env.pending('contentsLibraryPopup')[0], 'ok');
+  env.advance(env.at() + 1000);
+  env.answer(env.pending('checkSessionLibraryAction')[0], 'ok', { closed: true, selectedRef: 'Genesis 2' });
+  assert.deepEqual(opened, ['Genesis 2']);
+
+  // A window that can't be opened says so.
+  env.context.openContentsInLibraryWindow('Genesis');
+  env.answer(env.pending('contentsLibraryPopup')[0], 'fail');
+  assert.match(env.toasts.at(-1), /Couldn.t open the Library window/);
+});
+
+// The window's Contents tab, its real script on its real markup (linkedom).
+function loadContentsTab() {
+  const { parseHTML } = require('linkedom');
+  const page = read('apps-script/session-library-modal.html');
+  const markup = between(page, '<div class="sl-dialog-root"', '    <script>var _slInitData');
+  const { document } = parseHTML('<html><body>' + markup + '</body></html>');
+  const handlers = [];
+  const wrap = (nodes) => {
+    const list = nodes.filter(Boolean);
+    const api = {
+      length: list.length,
+      text(value) { if (value === undefined) return list[0] ? list[0].textContent : ''; list.forEach((n) => { n.textContent = value; }); return api; },
+      prop(key, value) { if (value === undefined) return list[0] && list[0][key]; list.forEach((n) => { n[key] = value; }); return api; },
+      attr(key, value) { list.forEach((n) => n.setAttribute(key, value)); return api; },
+      removeAttr(key) { list.forEach((n) => n.removeAttribute(key)); return api; },
+      toggleClass(name, on) { list.forEach((n) => n.classList.toggle(name, on)); return api; },
+      empty() { list.forEach((n) => { n.textContent = ''; }); return api; },
+      each(fn) { list.forEach((n, i) => fn.call(n, i, n)); return api; },
+      on(event, selector, fn) { handlers.push({ event, selector, fn }); return api; },
+      focus() { return api; },
+    };
+    return api;
+  };
+  const $ = (selector) => (typeof selector === 'string' ? wrap(Array.from(document.querySelectorAll(selector))) : wrap([]));
+  const { calls, run } = scriptRun();
+  const closed = [];
+  const context = { console, document, $, google: { script: { run, host: { close: () => closed.push(true) } } },
+    window: { addEventListener() {} }, sessionLibrary: { pinned: [], inserted: [] } };
+  vm.createContext(context);
+  const contents = read('apps-script/shared/contents/js.html').replace(/^\s*<script>/, '').replace(/<\/script>\s*$/, '');
+  vm.runInContext(contents, context);
+  vm.runInContext(between(page, 'var _slHandedBack', '// Closed some other way'), context);
+  vm.runInContext(between(page, 'var slContents', '// ============================================================\n// INIT'), context);
+  // A click as jQuery's delegated handler would deliver it.
+  const fire = (event, node, extra = {}) => {
+    const handler = handlers.find((h) => h.event === event && node.matches(h.selector));
+    assert.ok(handler, 'a handler for ' + event + ' on ' + node.outerHTML.slice(0, 60));
+    handler.fn.call(node, { preventDefault() {}, shiftKey: false, ...extra });
+  };
+  return { context, document, calls, closed, fire };
+}
+
+test('the Contents tab: Select multiple chooses runs, Send hands them to the sidebar in the list’s order', () => {
+  const env = loadContentsTab();
+  env.context.slShowTab('contents');
+  assert.equal(env.document.getElementById('slc-panel').hidden, false);
+  assert.equal(env.document.getElementById('sl-library-panel').hidden, true);
+  env.context.slcLoad('Tosafot on Berakhot 2a');
+  const load = env.calls.find((c) => c.name === 'getContents');
+  assert.deepEqual(load.args, ['Tosafot on Berakhot 2a']);
+  load.ok({ ref: 'Tosafot on Berakhot 2a', contentsOf: 'section', parentRef: 'Tosafot on Berakhot', segmentNoun: ['comment', 'comments'],
+    bookContents: [{ ref: 'Tosafot on Berakhot 2a:1-14', label: 'Whole amud', whole: true, segments: 9, size: 'ok' }]
+      .concat([1, 7, 10, 13].map((n) => ({ ref: 'Tosafot on Berakhot 2a:' + n, label: 'Line ' + n, segments: 2 }))) });
+  assert.equal(env.document.getElementById('slc-title').textContent, 'Tosafot on Berakhot 2a');
+  assert.equal(env.document.querySelector('#slc-path .slc-path-link').textContent, '‹ Tosafot on Berakhot');
+  assert.deepEqual([...env.document.querySelectorAll('.slc-open .slc-label')].map((n) => n.textContent),
+    ['Whole amud · 9 comments', 'Line 1 · 2 comments', 'Line 7 · 2 comments', 'Line 10 · 2 comments', 'Line 13 · 2 comments']);
+  assert.equal(env.document.getElementById('slc-send').hidden, true, 'Send only with Select multiple');
+
+  const multiple = env.document.getElementById('slc-multiple');
+  multiple.checked = true;
+  env.fire('change', multiple);
+  const rows = () => [...env.document.querySelectorAll('#slc-list label.slc-row')];
+  assert.equal(rows()[0].querySelector('.slc-check').disabled, true, 'Whole is not chosen with others');
+  env.fire('click', rows()[1]);
+  env.fire('click', rows()[2]);
+  env.fire('click', rows()[4], { shiftKey: true });
+  assert.deepEqual([...env.document.querySelectorAll('.slc-check')].map((n) => n.checked), [false, true, true, true, true]);
+  const send = env.document.getElementById('slc-send');
+  assert.equal(send.textContent, 'Send 1 to sidebar');
+  assert.match(env.document.getElementById('slc-status').textContent, /4 chosen, 1 passage: neighbours go as one passage\./);
+  env.fire('click', rows()[2]);
+  assert.equal(send.textContent, 'Send 2 to sidebar');
+  assert.equal(send.disabled, false);
+  env.fire('click', send);
+  const action = JSON.parse(env.calls.find((c) => c.name === 'saveSessionLibraryAction').args[0]);
+  assert.deepEqual(action.selectedRefs, [{ ref: 'Tosafot on Berakhot 2a:1', label: 'Line 1', count: 1 },
+    { ref: 'Tosafot on Berakhot 2a:10-13', label: 'Line 10 – Line 13', count: 2 }]);
+  assert.equal(action.selectedRef, 'Tosafot on Berakhot 2a:1', 'an older sidebar opens the first');
+  assert.equal(action.contentsRef, 'Tosafot on Berakhot 2a');
+});
+
+test('the Contents tab: a click opens a tier here, a passage in the sidebar; a long Whole stays for the sidebar', () => {
+  const env = loadContentsTab();
+  env.context.slcLoad('Siddur Ashkenaz, Weekday');
+  env.calls.at(-1).ok({ ref: 'Siddur Ashkenaz, Weekday', contentsOf: 'tier', title: 'Weekday',
+    path: [{ ref: 'Siddur Ashkenaz', label: 'Siddur Ashkenaz' }],
+    bookContents: [{ ref: 'Siddur Ashkenaz, Weekday, Shacharit', label: 'Shacharit', tier: true, count: 8, noun: ['part', 'parts'] }] });
+  assert.equal(env.document.querySelector('.slc-path-here').textContent, 'Weekday');
+  env.fire('click', env.document.querySelector('.slc-open'));
+  assert.deepEqual(env.calls.at(-1).args, ['Siddur Ashkenaz, Weekday, Shacharit']);
+  // A book's section may have contents of its own: asked first, sent if it is a passage.
+  env.context.slcLoad('Genesis');
+  env.calls.at(-1).ok({ ref: 'Genesis', bookContents: [{ ref: 'Genesis 2', label: 'Chapter 2' }] });
+  env.fire('click', env.document.querySelector('.slc-open'));
+  assert.equal(env.calls.at(-1).name, 'getContents');
+  env.calls.at(-1).ok({ ref: 'Genesis 2', opensAsText: true });
+  assert.equal(JSON.parse(env.calls.at(-1).args[0]).selectedRef, 'Genesis 2');
+  const long = loadContentsTab();
+  long.context.slcLoad('Rashi on Genesis 1');
+  long.calls.at(-1).ok({ ref: 'Rashi on Genesis 1', contentsOf: 'section',
+    bookContents: [{ ref: 'Rashi on Genesis 1:1-31', label: 'Whole chapter', whole: true, segments: 260, size: 'long' }] });
+  long.fire('click', long.document.querySelector('.slc-open'));
+  assert.match(long.document.getElementById('slc-status').textContent, /Whole chapter is long\. Choose its parts/);
+  assert.equal(long.calls.filter((c) => c.name === 'saveSessionLibraryAction').length, 0);
+});

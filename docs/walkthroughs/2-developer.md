@@ -294,7 +294,12 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
    with *Whole …* first and **‹** back to the book's contents. A book with
    named parts (*Siddur Ashkenaz*) shows one tier at a time with a path line
    above it (*Siddur Ashkenaz › Weekday › Shacharit*); a prayer opened from a
-   tier has **‹ Preparatory Prayers** above its preview.
+   tier has **‹ Preparatory Prayers** above its preview. A tier of 2–20
+   prayers also offers *All of …*, and **Browse…** opens the list in the
+   Session Library window, where **Select multiple** sends several sections
+   back; either shows a summary, and Add Source inserts them in order through
+   `insertReferences`, which writes nothing if one fails
+   (`multi-section-insert.test.js`).
    With a language selected in **A א**, a hit in a translation proves its
    language; rows of unknown language stay listed while
    `getSearchTranslationMatches` checks them, twelve a request, and only a

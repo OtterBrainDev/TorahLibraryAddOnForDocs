@@ -97,7 +97,12 @@ controls inline.
   - `session-library.gs` — the Session Library dialog's page and its
     hand-off back to the sidebar (`saveSessionLibraryAction` /
     `checkSessionLibraryAction`, in the user cache). No `DocumentApp` call:
-    `menu.gs` shows the page in a Docs dialog.
+    `menu.gs` shows the page in a Docs dialog. Opened from *Browse…*
+    (`contentsLibraryPopup`) it is also given a reference and opens on its
+    Contents tab (`getContents`, in `sefaria-fetch.gs`); *Send to sidebar*
+    adds `selectedRefs`, `contentsRef` and `contentsTitle` to the hand-off,
+    and the sidebar inserts them with `insertReferences` (`insertion.gs`),
+    which fetches and checks every section before writing any.
   - `first-run.gs` — first-run setup and the Simple / Full interface mode
     (`ui_mode`), including the Simple menu and switching between modes.
   - `factory-preferences.gs` — the 1.0-style Factory preset, reusable profile
@@ -353,6 +358,11 @@ too and know nothing about their host:
   the sidebar's Experimental section and the Surprise Me dialog, which adds
   Cancel. `test/ui/surprise-me-shared.test.js` fails if either grows fields
   of its own.
+- `shared/contents/js` — what the sidebar and the Session Library window's
+  Contents tab both need from a list of contents: an entry's text
+  (`bookContentsEntryText`), which entries can be selected, a selection merged
+  into ranges where neighbours meet (`mergeContentsSelection`), and a tier's
+  *All of …* entry (`contentsAllOfEntry`). Shared with Slides.
 - `shared/ui/busy-overlay` — `modalBusyShow` / `modalBusyHide`: the dialogs'
   spinner overlay while a save runs (Preferences, Link Texts, first-run
   setup), in the sidebar busy overlay's colours.

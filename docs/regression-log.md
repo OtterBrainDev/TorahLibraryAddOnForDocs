@@ -213,6 +213,22 @@ RPC changed.
 | *Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers* couldn't be opened: picked, it read as a heading with no text of its own, and the siddur's contents were one list of 456 prayers. | **a book's tiers ignored.** The sidebar now lists one tier at a time, from the index schema paired leaf by leaf with the shape data, and a heading opens at its tier; when they don't pair the flat list stays. | `test/tests/book-tiers.test.js`; `sidebar-edition-selection.test.js` |
 | (Guarded before it shipped.) Plans and contents cached for six hours by the build before a deploy would have gone on answering in the old shape. | **a cache key unchanged when its value's meaning changed.** The prefix moved from `sefaria_v3_` to `sefaria_v3b_`; change it again whenever a cached plan's shape changes. | `docs/sefaria-api-migration.md` *Reference bounds* |
 
+### Several sections at once (2026-12-10)
+
+Three RPCs are new, each listed in `docs/rpc-surface.json` and
+`docs/rpc-surface-slides.json`: `getContents(ref)` (the Library window's
+Contents tab), `contentsLibraryPopup(sessionDataJson, ref)` (the sidebar's
+*Browse…*) and `insertReferences(refs, opts)` (Add Source for a selection).
+Slides answers the last two with "not available in Slides yet". The Session
+Library hand-off may now carry `selectedRefs`, `contentsRef` and
+`contentsTitle`; an older sidebar ignores them.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| (Guarded before it shipped.) Inserting a selection one section at a time would leave the first sections in the document when a later one failed. | **a batch written as it was fetched.** `insertReferences` fetches and checks every section, and sums their size, before it resolves the insertion point; one that fails stops the batch with its name and nothing written. | `test/tests/multi-section-insert.test.js` |
+| (Guarded before it shipped.) A selection Sefaria would answer as one passage (*Tosafot on Berakhot 2a:1*, *2a:7*, neighbours in the list) inserted as several. | **list neighbours not merged.** `mergeContentsSelection` (`shared/contents/js.html`, used by the sidebar and the Library window alike) joins a run into one range. | `test/tests/multi-section-insert.test.js`; `session-library-handoff.test.js` |
+| (Guarded before it shipped.) The Slides sidebar would offer *All of …* and *Browse…*, whose RPCs Slides doesn't build. | **a shared control shown to a host that can't serve it.** The sidebar asks `severalSectionsAllowed()`; the Slides overlay answers false. | `test/ui/slides-sidebar.test.js`; `sidebar-edition-selection.test.js` — host says no |
+
 ## Process
 
 - Add a row in the same change that fixes the regression and ships the

@@ -368,6 +368,16 @@ function _handleSlDialogResult(action) {
       updateSlFooterBadge();
     } catch (e) {}
   }
+  // Several sections from the Contents tab's Select multiple: the summary,
+  // ready to insert. selectedRef (the first) is for an older sidebar.
+  var several = Array.isArray(action.selectedRefs) ? action.selectedRefs.filter(function (source) {
+    return source && typeof source.ref === 'string' && source.ref;
+  }) : [];
+  if (several.length > 1) {
+    if (appMode !== 'texts') setSidebarMode('texts');
+    showSeveralSections(several, action.contentsTitle, action.contentsRef);
+    return;
+  }
   // Opened in its own tab, selected once found (openSessionEntry).
   if (action.selectedRef) {
     openSessionEntry(findSessionEntry(action.selectedRef) || buildSessionEntry(action.selectedRef, action.selectedRef, 'Other'));
@@ -397,6 +407,24 @@ function openSessionLibraryModal() {
       setTimeout(function () { $('#sl-search-input').focus(); }, 40);
     })
     .sessionLibraryPopup(data);
+}
+
+// *Browse…* on a list of contents: the Library window, on its Contents tab
+// at that list. What is chosen there comes back as any Library choice does.
+function openContentsInLibraryWindow(ref) {
+  if (_slDialogOpening || !ref) return;
+  _slDialogOpening = true;
+  _stopSlDialogPoll();
+  google.script.run
+    .withSuccessHandler(function () {
+      _slDialogOpening = false;
+      _startSlDialogPoll();
+    })
+    .withFailureHandler(function () {
+      _slDialogOpening = false;
+      showSidebarToast('Couldn\u2019t open the Library window. Choose from the list here instead.', 6000);
+    })
+    .contentsLibraryPopup(sessionLibraryForDialog_(), ref);
 }
 
 function closeSessionLibraryModal() {

@@ -983,6 +983,31 @@ function resolveSefariaTextRef_(reference, browseBook) {
   throw sefariaUnavailableError_();
 }
 
+/**
+ * A reference's contents, for the Library window's Contents tab: what the
+ * sidebar lists for it (a book's sections, a part's lines with *Whole …*
+ * first, a tier's parts), read from Sefaria's Ref, shape and index data. No
+ * text is fetched. A reference with no contents answers `opensAsText` (it is
+ * a passage: the window hands it to the sidebar) or neither (a heading with
+ * no text of its own), with any notice its fallback gives.
+ *
+ * @param {string} ref
+ * @returns {Object|null}  null for an empty or overlong ref.
+ */
+function getContents(ref) {
+  const safe = typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
+  if (!safe) return null;
+  const plan = resolveSefariaTextRef_(safe, true);
+  if (plan.unavailable) throw sefariaUnavailableError_();
+  const resolved = plan.resolved;
+  if (resolved && Array.isArray(resolved.bookContents) && resolved.bookContents.length) return resolved;
+  return {
+    ref: plan.textRef || (resolved && resolved.ref) || safe,
+    opensAsText: !!plan.textRef,
+    contentsNotice: plan.contentsNotice || ''
+  };
+}
+
 /** Resolve a batch's metadata, following complex default nodes at most 4 times. */
 function resolveSefariaRefPlansBatch_(refs, fetchAll) {
   const outcomes = refs.map(function () { return { unavailable: true }; });

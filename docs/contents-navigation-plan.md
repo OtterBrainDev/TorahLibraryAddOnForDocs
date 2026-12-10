@@ -1,7 +1,7 @@
 # Plan: tables of contents below the book, tiers, and selecting several sections
 
-Status: **steps 0, 1 and 2 built** (2026-12-10; step 2's *All of …* entry
-waits for step 3); step 3 and the Library window proposed, not built. Written 2026-12-10 for the owner's review. Nothing
+Status: **steps 0, 1, 2 and 3 and the Library window built** (2026-12-10;
+step 2's *All of …* entry came with step 3). Written 2026-12-10 for the owner's review. Nothing
 here has been run in Google Docs. The Sefaria figures below were read live
 from Sefaria's API on that date, most of them through the add-on's own fetch
 code (`findReference`, `buildAlignedLinePairs_`).
@@ -217,10 +217,11 @@ Berakhot*'s contents shows 2a's contents, with a way back to the book.
 
 **Built 2026-12-10**, as described below, with these differences:
 
-- **No *All of Preparatory Prayers · 16 parts* entry yet.** Opening a heading
-  whole inserts one source per part, which needs step 3's
-  `insertReferences`; it comes with step 3. Until then a heading lists its
-  parts and each opens on its own.
+- ***All of Preparatory Prayers · 16 parts* came with step 3**, which it
+  needed (`insertReferences`). It is offered only for a tier whose entries
+  are all passages, two to twenty of them: *Preparatory Prayers* itself has
+  a heading among its parts (*Korbanot · 8 parts*), so it has no such entry;
+  its heading's own tier does.
 - **Tiers come from the schema, not from `/api/ref`'s `children`.** The Ref
   reply lists a heading's children too, but one request per tier; the schema
   is one request per book (cached six hours with the shape data) and holds
@@ -279,6 +280,31 @@ children, so it obeys step 3's limits; within them it is offered as
 
 ## Where contents are browsed: the sidebar and the Library window
 
+**Built 2026-12-10**, as proposed below (the owner said go ahead, which
+answered question 1: Select multiple in the window only, no toggle), with
+these differences:
+
+- **The window's two tabs show only when it is opened from Browse…**
+  (*Library*, *Contents*); opened from 📜 it is the Library as before.
+  `sessionLibraryDialog_` takes the reference as an optional second
+  argument, so the page and its hand-off are the same.
+- **A click opens, as the sidebar's list does:** a tier opens its list in the
+  window; an entry of a book's contents asks `getContents` first, opening its
+  list if it has one (*Tosafot on Berakhot 2a*) and sending it to the sidebar
+  if it is a passage (*Genesis 2*); a line or a prayer goes to the sidebar. A
+  long *Whole …* is not sent from the window: its *Insert all* tick is in the
+  sidebar, beside its preview, and the window says so.
+- **`selectedRefs` is a list of `{ ref, label, count }`**, already merged
+  into the sources the sidebar shows, with `contentsRef` and `contentsTitle`
+  for the summary's way back. `selectedRef` is the first, for an older
+  sidebar.
+- **Slides:** `contentsLibraryPopup` and `insertReferences` answer *… is not
+  available in Slides yet*; the overlay's `severalSectionsAllowed` hook keeps
+  the sidebar from drawing *Browse…* or *All of …* at all (they are built in
+  script, so a CSS rule could not be checked against the markup).
+- Tests: `session-library-handoff.test.js` (the window's Contents tab, its
+  real script on its markup in linkedom; Browse… and the hand-off).
+
 The sidebar is about 300 pixels wide. A tier list, a path line, a Select
 multiple checkbox, counts and size warnings would crowd it. The Session
 Library window (680 × 640) is twice as wide, and it already hands a chosen
@@ -316,6 +342,35 @@ hand-off gains `selectedRefs`, a list, beside today's `selectedRef`, which
 an older sidebar still reads.
 
 ## Step 3: Select multiple
+
+**Built 2026-12-10**, as described below, with these differences:
+
+- **Editions: each section's own defaults.** The summary does not offer a
+  translation: with no preview there is no version list to choose from, and
+  building one across several sections is a larger change. Each section is
+  fetched in Sefaria's default source edition and translation for it and
+  credited as such (the summary says so), so no gap is filled from another
+  edition (hard rule 9). Choosing one translation for all, with the sections
+  that lack it named, is left for later; `insertReferences` would take a
+  `versionTitle` then.
+- **The size is checked at Add Source**, not in the summary: a part's size
+  is known before its text (`plannedWholeSection_`), so too long is refused
+  unfetched; then every section is fetched and counted. Long answers
+  `needsConfirm`, and the summary shows the size with *Insert all 3
+  sections*, Add Source disabled until it is ticked.
+- **Unticking Select multiple clears the choice** in the window, where a
+  click otherwise opens an entry; nothing stays selected to keep.
+- **No pin to hide:** pins are on search results, and several sections are
+  never a result row.
+- **Neighbours** are neighbours in the list, merged by their last address
+  (`contentsRangeRef`): a named part never merges. Lines 1 and 7 of an amud
+  are neighbours when 2–6 have no comments.
+- **One place for all**: the target is resolved once; if any section is a
+  table (side by side, or Both falling back to one language elsewhere), the
+  whole insert uses the table layout's target, so none goes into a cell.
+  Sources are separated by an empty paragraph.
+- Tests: `multi-section-insert.test.js` (server, `getContents`, the merging)
+  and the summary in `sidebar-edition-selection.test.js`.
 
 **What the reader sees.** In the Library window's Contents tab, a **Select
 multiple** checkbox. Ticked, a click adds or removes an entry (the
@@ -387,10 +442,12 @@ amud, a commentary chapter and a siddur heading.
 
 Answered 2026-12-10: go ahead with step 1; the limit with a clear path, whole sections outside
 the sidebar with a confirmation, labels in the interface's language, one
-source per part (see *Decisions already taken*). Still open:
+source per part (see *Decisions already taken*); and, by going ahead with
+step 3, the Library window as proposed (*Browse…*, Select multiple in the
+window only, no toggle). Still open:
 
-1. **The Library window** (*Where contents are browsed*): build *Browse…*
-   with Select multiple in the window only, and no toggle for now?
+1. **One translation for several sections** (step 3's first difference):
+   wanted, or are each section's default editions enough?
 2. **The two numbers**: start at 150 segments / 60,000 characters for the
    confirmation, and measure the hard ceiling in a live document before
    step 1 ships?
@@ -400,5 +457,7 @@ source per part (see *Decisions already taken*). Still open:
 None of this can be proven outside Google Docs: time to insert a 79-row
 table, the hard ceiling, the 20-source insert within Apps Script's limits,
 the sidebar's list height with 29 entries, the Library window's hand-off
-time, and the Slides sidebar without *Browse…*.
-They go into the live test checklist of the build that ships each step.
+time, the Slides sidebar without *Browse…*, the long-selection confirmation
+(*Insert all N sections*), and that nothing is written when one section of a
+selection fails. They go into the live test checklist of the build that ships
+each step: for 2.0.0, rows F10a–F10m.

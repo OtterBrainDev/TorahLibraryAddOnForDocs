@@ -30,6 +30,35 @@ is a fix; the second follows each style's tradition where readings differ.
   engine. Help → Transliteration styles explains both, and which styles follow
   which reading.
 
+### Several sections at once: Browse… and Select multiple
+
+- **New: Browse… opens a list of contents in the Library window.** Under
+  every table of contents in the sidebar (a book's, an amud's, a siddur's
+  tier), **Browse…** opens the Session Library window on a new **Contents**
+  tab, at the same list, twice as wide. A tier or a book's section opens its
+  own list there; a passage opens in the sidebar, as a Library entry does.
+- **New: Select multiple, in the Library window.** Ticked, clicks choose
+  entries of one list (Shift-click chooses a run), and **Send 3 to sidebar**
+  hands them to the sidebar, which shows what will be inserted, in order,
+  instead of a preview. Neighbours in the list go as one passage (*Line 7 –
+  Line 13* of an amud is *2a:7-13*, with Line by line rows), anything else
+  as a source of its own, each with its own title, citation and credit. At
+  most 20 at a time; *Whole …* and headings with tiers of their own aren't
+  chosen with others.
+- **New: All of a heading.** A siddur tier whose entries are all prayers
+  (two to twenty of them) starts its list with *All of Preparatory Prayers ·
+  16 parts*, which shows the same summary.
+- **How they are inserted.** **Add Source** fetches every section first and
+  checks each against **Display** (Translation needs a translation in each);
+  if any fails, nothing is written and the message names the section. Each is
+  inserted in Sefaria's default editions for it and credited as such:
+  choosing one translation for several sections isn't offered yet. Above the
+  same size limit as a whole part, summed (150 lines or 60,000 characters),
+  the sidebar asks first with **Insert all 3 sections**; above 600 lines or
+  250,000 characters it isn't inserted. Each section is recorded in **Recent**
+  as itself. Not in the Slides add-on yet: its sidebar has no **Browse…** and
+  no *All of …*.
+
 ### Siddurim and other books with named parts, tier by tier
 
 - **Enhanced: a book with named parts lists one tier at a time.** *Siddur
@@ -46,8 +75,7 @@ is a fix; the second follows each style's tradition where readings differ.
 - **Fixed: a heading such as *Siddur Ashkenaz, Weekday, Shacharit, Preparatory
   Prayers* couldn't be opened.** Typed or searched, it read as a heading with
   no text of its own; it now opens at its tier. Opening a heading whole (all
-  its prayers at once) is not offered yet: it comes with selecting several
-  sections.
+  its prayers at once) came with selecting several sections (above).
 - **Enhanced: every passage opened from a table of contents leads back to
   it.** *Genesis 2*, opened from *Genesis*'s contents, has **‹ Genesis** above
   its preview, as *Line 7* has **‹ Tosafot on Berakhot 2a** and a prayer its

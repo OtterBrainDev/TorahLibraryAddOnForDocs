@@ -65,6 +65,7 @@
     "sidebar/js/footer-actions.html",
     "shared/source-text.html",
     "sidebar/js/preview-core.html",
+    "shared/contents/js.html",
     "sidebar/js/search-controller.html",
     "sidebar/js/voices.html",
     "sidebar/js/lexicon.html",

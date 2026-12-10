@@ -157,6 +157,7 @@ Open **Texts** and press <kbd>/</kbd> to jump to the search box. Try:
 | `Genesis` (whole book) | Listed as *Table of contents*: pick it, choose a chapter and **Open section** to preview it; Add Source inserts that chapter only |
 | `Tosafot on Berakhot 2a`, `Rashi on Genesis 1` | A commentary's amud or chapter lists *Whole amud* / *Whole chapter* first, then its lines or verses with comments; a long whole part needs **Insert all** ticked |
 | `Siddur Ashkenaz`, `Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers` | One tier at a time (*Weekday*, then *Shacharit*…) under a path line that goes back up; the typed heading opens at its tier |
+| **Browse…** below a list, or *All of …* in a tier | The Session Library window's Contents tab, where **Select multiple** sends several sections back; the sidebar shows them in order and inserts them all, each with its own title |
 | `Mishneh Torah` (a heading with no text) | Not insertable; pick a passage |
 
 - <kbd>↑</kbd>/<kbd>↓</kbd> then <kbd>Enter</kbd> picks a result without the
