@@ -78,6 +78,11 @@ search, not repairs.
 
 ### Fixes
 
+- **The *Searching Sefaria…* card appeared up and to the left of the result
+  list**, half off the sidebar, then jumped into place a moment later. It
+  borrowed the insert overlay's entrance animation, which centres that card
+  and overrode the results card's own placement while it ran. It now fades in
+  where it stays.
 - **Gematriya Count said *Entire document*** with nothing selected, though it
   counts only the body of the tab you have open (not headers, footers,
   footnotes or other tabs). Its dialog now says *This tab's body*, and *No
