@@ -238,6 +238,17 @@ function openHelpModal() {
   SlidesApp.getUi().showModalDialog(template.evaluate().setWidth(520).setHeight(560), 'Help');
 }
 
+// ── Session Library ────────────────────────────────────────────────────────
+
+/**
+ * The Session Library window, as the Docs add-on shows it: the shared page
+ * and hand-off (core/server/session-library.gs), in a Slides dialog. The
+ * sidebar gives it Texts' entries only (slides/sidebar-overlay).
+ */
+function sessionLibraryPopup(sessionDataJson) {
+  SlidesApp.getUi().showModalDialog(sessionLibraryDialog_(sessionDataJson), 'Session Library');
+}
+
 // ── Not in Slides yet ──────────────────────────────────────────────────────
 // The shared sidebar can call these (docs/rpc-surface-slides.json). Their
 // buttons and tabs are hidden in Slides (slides/sidebar-overlay); each still
@@ -257,6 +268,4 @@ function transformDivineNames() { slidesNotYet_('Transform Divine Names'); }
 function linkerHTML() { slidesNotYet_('Link Texts'); }
 function surpriseMeHTML() { slidesNotYet_('Surprise Me'); }
 function insertSurpriseMe(options) { slidesNotYet_('Surprise Me'); }
-function sessionLibraryPopup(sessionDataJson) { slidesNotYet_('The Session Library window'); }
-function checkSessionLibraryAction() { slidesNotYet_('The Session Library window'); }
 function openFeedbackModal() { slidesNotYet_('Feedback'); }

@@ -134,12 +134,15 @@ function overlaySelectors() {
   return [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].flatMap((m) => m[1].split(',').map((selector) => selector.trim()).filter(Boolean));
 }
 
-test('the overlay hides with CSS only, and changes one thing in script', () => {
+test('the overlay hides with CSS only, and changes two things in script', () => {
   const css = /<style>([\s\S]*?)<\/style>/.exec(OVERLAY)[1].replace(/\/\*[\s\S]*?\*\//g, '');
   const declarations = [...css.matchAll(/\{([^}]*)\}/g)].map((m) => m[1].trim().replace(/\s+/g, ' '));
-  assert.deepEqual(declarations, ['display: none !important;', 'grid-template-columns: minmax(0, 1fr);']);
-  const script = /<script>([\s\S]*?)<\/script>/.exec(OVERLAY)[1].replace(/\/\/.*$/gm, '').trim();
-  assert.equal(script, 'window.translationMultiSelectAllowed = function () { return false; };');
+  assert.deepEqual(declarations, ['display: none !important;', 'grid-template-columns: repeat(2, minmax(0, 1fr));']);
+  const script = /<script>([\s\S]*?)<\/script>/.exec(OVERLAY)[1].replace(/\/\/.*$/gm, '').trim().split(/\n\s*\n/);
+  assert.deepEqual(script, [
+    'window.translationMultiSelectAllowed = function () { return false; };',
+    "window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };",
+  ]);
   assert.doesNotMatch(OVERLAY, /innerHTML|\.remove\(|removeChild|google\.script\.run/);
 });
 
@@ -160,14 +163,15 @@ test('what the overlay hides, and what it leaves', needsDom, () => {
   });
   // Not built for Slides yet.
   for (const selector of ['.mode-switch-button[data-sidebar-mode="voices"]', '.mode-switch-button[data-sidebar-mode="lexicon"]',
-    '#open-session-library', '.open-actions-panel', '.insert-from-selection-tool', '.open-divine-names-tool', '.open-linker-tool',
+    '.open-actions-panel', '.insert-from-selection-tool', '.open-divine-names-tool', '.open-linker-tool',
     '.open-surprise-tool', '#open-feedback-modal',
     '.layout-option[data-layout="he-right"]', '#layout-rows-toggle', '#cc-translit-position-toggle']) {
     assert.ok(document.querySelector(selector), selector + ' is not in the sidebar');
     assert.ok(isHidden(selector), selector + ' should be hidden in Slides');
   }
-  // The insert, the search, the insertion options that apply, and Preferences stay.
-  for (const selector of ['#insert-source', '#run-sefaria', '#open-layout-settings', '.open-preferences-tool', '#open-help-modal',
+  // The insert, the search, the insertion options that apply, the Session Library and Preferences stay.
+  for (const selector of ['#insert-source', '#run-sefaria', '#open-layout-settings', '#open-session-library', '.open-preferences-tool',
+    '#open-help-modal', '.recent-sources-section',
     '[data-sidebar-control~="display"]', '#cc-details-toggle', '#cc-lines-toggle',
     '[data-sidebar-control~="vowels"]', '[data-sidebar-control~="cantillation"]', '[data-sidebar-control~="transliteration"]',
     '[data-sidebar-control~="source_link"]', '[data-sidebar-control~="translation_link"]', '[data-sidebar-control~="text_fonts"]']) {
@@ -190,11 +194,88 @@ test('a feature that is not in Slides yet answers with a sentence, not a missing
   const calls = {
     insertSheet: [{}, {}], insertLexiconEntry: [{}], searchLexicon: ['שם'], insertSourceFromSelection: [],
     transformDivineNames: [], linkerHTML: [], surpriseMeHTML: [], insertSurpriseMe: [{}],
-    sessionLibraryPopup: ['{}'], checkSessionLibraryAction: [], openFeedbackModal: [],
+    openFeedbackModal: [],
   };
   for (const [name, args] of Object.entries(calls)) {
     assert.throws(() => ctx[name](...args), /is not available in Slides yet\.$/, name);
   }
+});
+
+// ── Session Library ────────────────────────────────────────────────────────
+
+test('the Session Library opens the shared page from core/ in a Slides dialog, told the library it is given', () => {
+  const { ctx, ui, html, cache } = loadSlidesAddon();
+  let template = null;
+  const create = ctx.HtmlService.createTemplateFromFile;
+  ctx.HtmlService.createTemplateFromFile = (name) => { template = create(name); return template; };
+  cache.put('SL_DIALOG_ACTION', '{"closed":true}');
+  const library = { pinned: [{ ref: 'Isaiah 40:1-5', label: 'Isaiah 40:1-5', corpusLabel: 'Tanakh', mode: 'text' }], inserted: [] };
+  ctx.sessionLibraryPopup(JSON.stringify(library));
+  assert.equal(ui.dialogs.length, 1);
+  assert.equal(ui.dialogs[0].title, 'Session Library');
+  assert.deepEqual(html.filter((entry) => entry.did === 'template').map((entry) => entry.name), ['core/session-library-modal']);
+  assert.deepEqual(JSON.parse(template.sessionDataJson), library);
+  assert.equal(cache.get('SL_DIALOG_ACTION'), null, 'an earlier hand-off is cleared, as in Docs');
+  // Something that is not a library opens an empty one.
+  ctx.sessionLibraryPopup('not json');
+  assert.deepEqual(JSON.parse(template.sessionDataJson), { pinned: [], inserted: [] });
+});
+
+test('the dialog hands its changes back to the sidebar through the user cache, as in Docs', () => {
+  const { ctx } = loadSlidesAddon();
+  assert.equal(ctx.checkSessionLibraryAction(), null);
+  ctx.saveSessionLibraryAction(JSON.stringify({ closed: false }));
+  assert.equal(ctx.checkSessionLibraryAction(), null, 'not closed yet');
+  const sessionData = JSON.stringify({ pinned: [], inserted: [{ ref: 'Genesis 1:1', mode: 'text' }] });
+  ctx.saveSessionLibraryAction(JSON.stringify({ closed: true, sessionData }));
+  assert.equal(ctx.checkSessionLibraryAction().sessionData, sessionData);
+  assert.equal(ctx.checkSessionLibraryAction(), null, 'taken once');
+});
+
+/** The shared sidebar's library storage (core/), with the overlay's script or without it (as Docs runs it). */
+function sidebarLibrary(stored, { withOverlay }) {
+  const source = read('apps-script-slides/core/sidebar/js/session-library.html');
+  const storage = { sefariaSidebarSessionLibrary: JSON.stringify(stored) };
+  const context = vm.createContext({
+    localStorage: { getItem: (key) => (key in storage ? storage[key] : null), setItem: (key, value) => { storage[key] = value; } },
+    setFooterButtonStates() {},
+  });
+  context.window = context;
+  vm.runInContext('var sessionLibrary = { pinned: [], inserted: [] }; var SESSION_LIBRARY_MAX = { pinned: 30, inserted: 12 };\n' +
+    source.slice(source.indexOf('function loadSessionLibrary'), source.indexOf('// ENTRY BUILDERS')), context);
+  if (withOverlay) vm.runInContext(/<script>([\s\S]*?)<\/script>/.exec(OVERLAY)[1], context);
+  context.loadSessionLibrary();
+  const stored_ = () => JSON.parse(storage.sefariaSidebarSessionLibrary);
+  return { context, stored: stored_ };
+}
+
+test('the Library shows Texts\' entries only, and keeps any other as it was stored', () => {
+  const text = { ref: 'Isaiah 40:1-5', label: 'Isaiah 40:1-5', corpusLabel: 'Tanakh', mode: 'text' };
+  const older = { ref: 'Genesis 1:1', label: 'Genesis 1:1', corpusLabel: 'Tanakh' }; // before entries named a tab
+  const sheet = { ref: 'Sheet 12', label: 'Shabbat', corpusLabel: 'Source Sheets', mode: 'voices' };
+  const word = { ref: 'lexicon:שלום', label: 'שָׁלוֹם', corpusLabel: 'Dictionary', mode: 'lexicon', headWord: 'שָׁלוֹם' };
+  const recent = { ref: 'Psalms 23', label: 'Psalms 23', corpusLabel: 'Tanakh', mode: 'text' };
+  const recentSheet = { ref: 'Sheet 7', label: 'Pesach', corpusLabel: 'Source Sheets', mode: 'voices' };
+  const stored = { pinned: [text, sheet, older, word], inserted: [recentSheet, recent] };
+
+  // Docs: every entry.
+  const docs = sidebarLibrary(stored, { withOverlay: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(docs.context.sessionLibrary)), stored);
+
+  // Slides: Texts' entries, in their order; the dialog is given the same.
+  const slides = sidebarLibrary(stored, { withOverlay: true });
+  const shown = { pinned: [text, older], inserted: [recent] };
+  assert.deepEqual(JSON.parse(JSON.stringify(slides.context.sessionLibrary)), shown);
+  assert.deepEqual(JSON.parse(slides.context.sessionLibraryForDialog_()), shown);
+  assert.deepEqual(slides.stored(), stored, 'loading changes nothing stored');
+
+  // A removal, then Clear Recent, then a cleared library: the others stay stored.
+  slides.context.sessionLibrary.pinned = [older];
+  slides.context.saveSessionLibrary();
+  assert.deepEqual(slides.stored(), { pinned: [older, sheet, word], inserted: [recent, recentSheet] });
+  slides.context.sessionLibrary = { pinned: [], inserted: [] };
+  slides.context.saveSessionLibrary();
+  assert.deepEqual(slides.stored(), { pinned: [sheet, word], inserted: [recentSheet] });
 });
 
 // ── Preferences ────────────────────────────────────────────────────────────
@@ -395,9 +476,14 @@ test('Help says what the add-on does: its menu, placement, the warning and what 
   assert.match(text, /200 to 4,000 characters, 1,000 to start with/);
   // Every feature the overlay hides that has a name is listed as not built.
   for (const feature of ['Voices', 'Lexicon', 'Several translations', 'Line by line', 'Link Texts', 'Transform Divine Names',
-    'Insert Source from Selection', 'Surprise Me', 'Session Library']) {
+    'Insert Source from Selection', 'Surprise Me']) {
     assert.ok(text.includes(feature), feature);
   }
+  // The Session Library is built, for Texts' entries; it is no longer listed as missing.
+  const missing = text.slice(text.lastIndexOf('Not in Slides yet'), text.lastIndexOf(' Privacy '));
+  assert.match(missing, /^Not in Slides yet .*Surprise Me/);
+  assert.doesNotMatch(missing, /Session Library/);
+  assert.match(text, /Session Library/);
 });
 
 test('the Help page shows the version and range it is sent', () => {

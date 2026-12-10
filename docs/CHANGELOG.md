@@ -300,6 +300,16 @@ its permissions are as they were.
   same at length. The README's *Try the Slides add-on* installs it as a test
   deployment, and [`docs/slides-addon.md`](slides-addon.md) proposes a path
   to 1.0.
+- **New in Slides: the Session Library, for texts.** 📜 at the foot of the
+  sidebar (or Ctrl/⌘ + Shift + L) opens the Docs add-on's Session Library:
+  the sources you added and pinned, to open again, copy or clear. It lists
+  texts only, as the Slides sidebar has only Texts; any other entry the
+  browser holds is kept as it was, never shown or removed. A source added
+  after the length warning's Insert anyway is not listed. Help and the user
+  guide describe it. To share it, the dialog's page and hand-off moved from
+  `server/menu.gs` into `server/session-library.gs`, with no change in the
+  Docs add-on. Like the rest of the Slides add-on, it has not yet been run in
+  Google Slides.
 
 ### Preference schema 36: two settings for the Slides add-on
 

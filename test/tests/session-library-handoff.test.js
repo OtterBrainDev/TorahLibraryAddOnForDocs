@@ -137,6 +137,9 @@ test('opening the dialog clears an old hand-off; an unfinished one is left, a co
 function loadSidebar() {
   const source = between(read('apps-script/sidebar/js/event-bindings.html'),
     'var _slDialogPollTimer', 'function closeSessionLibraryModal');
+  // How the sidebar reads and writes its library (sidebar/js/session-library).
+  const storageSource = between(read('apps-script/sidebar/js/session-library.html'),
+    'function loadSessionLibrary', '// ENTRY BUILDERS');
   const { calls, run } = scriptRun();
   const timers = [];
   let now = 0;
@@ -160,6 +163,7 @@ function loadSidebar() {
     sessionLibrarySearch: '', sessionLibrarySortMode: 'category',
   };
   vm.createContext(context);
+  vm.runInContext(storageSource, context, { filename: 'session-library.html' });
   vm.runInContext(source, context, { filename: 'event-bindings.html' });
   // Run every timer due by `until`, in order.
   const advance = (until) => {
@@ -311,4 +315,37 @@ test('opening the dialog deletes a hand-off an earlier version left in UserPrope
   context.saveSessionLibraryAction('{"closed":true}');
   context.checkSessionLibraryAction();
   assert.deepEqual(legacyDeleted, ['SL_DIALOG_ACTION'], 'saving and reading never touch UserProperties');
+});
+
+test('a host that shows some entries only: the dialog is given those, and its answer keeps the rest', () => {
+  const env = loadSidebar();
+  // The Slides add-on's overlay answers this way (Texts only).
+  env.context.sessionLibraryShowsEntry = (item) => !!item && (!item.mode || item.mode === 'text');
+  const text = { ref: 'Isaiah 40:1-5', mode: 'text' };
+  const sheet = { ref: 'Sheet 1', mode: 'voices' };
+  const word = { ref: 'lexicon:שלום', mode: 'lexicon' };
+  env.storage.sefariaSidebarSessionLibrary = JSON.stringify({ pinned: [text, sheet], inserted: [word] });
+  env.context.openSessionLibraryModal();
+  const popup = env.pending('sessionLibraryPopup')[0];
+  assert.deepEqual(JSON.parse(popup.args[0]), { pinned: [text], inserted: [] });
+  env.answer(popup, 'ok');
+  env.advance(1000);
+  // Unpinned in the dialog; a new recent text.
+  const recent = { ref: 'Psalms 23', mode: 'text' };
+  env.answer(env.pending('checkSessionLibraryAction')[0], 'ok',
+    { closed: true, sessionData: JSON.stringify({ pinned: [], inserted: [recent] }) });
+  assert.deepEqual(JSON.parse(env.storage.sefariaSidebarSessionLibrary), { pinned: [sheet], inserted: [recent, word] });
+});
+
+test('a broken answer from the dialog changes nothing stored', () => {
+  const env = loadSidebar();
+  const stored = JSON.stringify({ pinned: [{ ref: 'Isaiah 40:1-5', mode: 'text' }], inserted: [] });
+  env.storage.sefariaSidebarSessionLibrary = stored;
+  for (const sessionData of ['not json', 'null', '42']) {
+    env.context.openSessionLibraryModal();
+    env.answer(env.pending('sessionLibraryPopup')[0], 'ok');
+    env.advance(env.at() + 1000);
+    env.answer(env.pending('checkSessionLibraryAction')[0], 'ok', { closed: true, sessionData });
+    assert.equal(env.storage.sefariaSidebarSessionLibrary, stored, sessionData);
+  }
 });

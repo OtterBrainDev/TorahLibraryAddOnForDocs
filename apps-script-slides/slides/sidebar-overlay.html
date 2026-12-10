@@ -14,9 +14,8 @@
 
 /* Texts only: Voices and Lexicon come later. */
 .unified-sidebar .mode-switch-section,
-/* The Session Library window and the Quick Actions (Insert from Selection,
-   Transform Divine Names, Link Texts, Surprise Me) are Docs tools so far. */
-.unified-sidebar #open-session-library,
+/* The Quick Actions (Insert from Selection, Transform Divine Names, Link
+   Texts, Surprise Me) are Docs tools so far. */
 .unified-sidebar .open-actions-panel,
 .unified-sidebar #footer-actions-panel,
 /* Feedback opens the Docs add-on's form. (Help opens Slides' own page.) */
@@ -29,9 +28,9 @@
   display: none !important;
 }
 
-/* Preferences is the one button left in its row. */
+/* Session Library and Preferences share their row. */
 .unified-sidebar .sidebar-footer .standard-quick-actions {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 </style>
 <script>
@@ -39,4 +38,9 @@
 // not built): the translation list stays a single choice. The shared preview
 // asks this function whether several may be picked.
 window.translationMultiSelectAllowed = function () { return false; };
+
+// The Session Library shows Texts' entries only, as Texts is the one tab.
+// The shared library asks this function; an entry it is told no is kept in
+// storage as it was (sidebar/js/session-library).
+window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };
 </script>

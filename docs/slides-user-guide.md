@@ -121,6 +121,24 @@ offered: in Slides, a source is stacked in one text box.
 The Slides add-on keeps its settings apart from the Google Docs add-on's. A
 font chosen in Docs is not chosen in Slides, and the other way round.
 
+## Session Library
+
+Every source you add is kept in the **Session Library**: the most recent
+twelve, plus up to thirty you pin with 📌. Open it with 📜 at the foot of the
+sidebar, or Ctrl/⌘ + Shift + L. In it you can:
+
+- click a source to open it again in the sidebar, selected and ready to add;
+- pin and unpin, search, filter by Pinned, Recent or a category, and sort;
+- **Copy References** to copy every reference as plain text;
+- **Clear Recent** (all but the pins) or **Reset Session** (everything). Both
+  ask first, and removing a single source can be undone.
+
+A source added with **Insert anyway**, after the length warning, is not added
+to the list: pin it if you want to keep it.
+
+In Slides the Session Library lists texts only, as the sidebar has only Texts.
+It is kept in this browser only, not on other computers or for collaborators.
+
 ## Preferences
 
 Two settings:
@@ -140,7 +158,6 @@ Everything else is set in the sidebar's Insertion Options.
 - Side-by-side tables and *Line by line*
 - Link Texts, Transform Divine Names, Insert Source from Selection and
   Surprise Me
-- The Session Library
 - Feedback from inside the add-on
 
 ## Privacy
@@ -148,6 +165,14 @@ Everything else is set in the sidebar's Insertion Options.
 The add-on can see only the presentation you use it in, and only while you
 use it. Your searches and the references you choose are sent to Sefaria to
 find and fetch the texts. Its settings are kept in your Google account.
+
+The Session Library is kept in your browser. Its window can only be filled
+through Google Apps Script, so opening it sends the list (each source's
+reference, title, link and the search that found it) there to build the
+window. When you close it, the list as you left it is put in Google's
+per-user storage for this add-on until the sidebar collects it, normally
+within seconds; it is then deleted, and if it is never collected it expires
+within an hour.
 Sefaria's [privacy policy](https://www.sefaria.org/privacy-policy) and
 [terms](https://www.sefaria.org/terms) apply.
 
