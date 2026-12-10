@@ -56,6 +56,20 @@ test('a spanning ref gets a heading row per chapter and restarts the numbering',
   assert.deepEqual(unmarked.map((p) => p.en), ['A', 'B', 'C']);
 });
 
+test('Line by line: a Tosafot range is headed by its lines, in Hebrew too', () => {
+  const ctx = loadPure();
+  // Sefaria's metadata for Tosafot on Berakhot 2a:1-13 (texts shortened).
+  const data = {
+    isSpanning: true, textDepth: 3, sections: ['2a', '1'], toSections: ['2a', '13'],
+    sectionNames: ['Daf', 'Line', 'Comment'], heSectionNames: null,
+    addressTypes: ['Talmud', 'Integer', 'Integer'],
+    he: [['a'], [], [], [], [], [], ['b']], text: [['A'], [], [], [], [], [], ['B']],
+  };
+  const pairs = plain(ctx.buildAlignedLinePairs_(data, true));
+  assert.deepEqual(pairs.filter((p) => p.heading).map((p) => [p.he, p.en]),
+    [['שורה א', 'Line 1'], ['שורה ז', 'Line 7']]);
+});
+
 test('a language missing a segment leaves its cell blank', () => {
   const ctx = loadPure();
   const pairs = ctx.buildAlignedLinePairs_({ he: ['a', 'b'], text: ['A'] }, true);

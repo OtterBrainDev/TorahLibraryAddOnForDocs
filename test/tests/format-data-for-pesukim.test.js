@@ -144,6 +144,86 @@ test('depth-3 spanning range: the heading is the level above the last', () => {
   assert.match(out.text, /^Verse 4\n.*\nVerse 5\n/);
 });
 
+// Texts v3 sends both ends of a range and the English section names only
+// (heSectionNames is null). The metadata below is Sefaria's, from the live
+// replies for these references; the texts are shortened.
+test('commentary range: headed by the level Sefaria nests it by, not the chapter', () => {
+  const ctx = loadContext();
+  const rashi = ctx.formatDataForPesukim({
+    isSpanning: true, textDepth: 3,
+    sections: ['1', '1'], toSections: ['1', '31'],
+    sectionNames: ['Chapter', 'Verse', 'Comment'], heSectionNames: null,
+    addressTypes: ['Perek', 'Pasuk', 'Integer'],
+    he: [['a', 'b'], ['c'], [], ['d']],
+    text: [['A', 'B'], ['C'], [], ['D']],
+  }, true);
+  // It was "Chapter 1, Chapter 2, Chapter 4": they are verses.
+  assert.equal(rashi.text, 'Verse 1\n(1) A\n(2) B\nVerse 2\n(1) C\nVerse 4\n(1) D\n');
+  assert.equal(rashi.he, 'פסוק א\n(א) a\n(ב) b\nפסוק ב\n(א) c\nפסוק ד\n(א) d\n');
+
+  const tosafot = ctx.formatDataForPesukim({
+    isSpanning: true, textDepth: 3,
+    sections: ['2a', '1'], toSections: ['2a', '13'],
+    sectionNames: ['Daf', 'Line', 'Comment'], heSectionNames: null,
+    addressTypes: ['Talmud', 'Integer', 'Integer'],
+    he: [['a'], [], [], [], [], [], ['b'], [], [], ['c', 'd']],
+    text: [['A'], [], [], [], [], [], ['B'], [], [], ['C', 'D']],
+  }, true);
+  // It was "Daf 2a, Daf 5a, Daf 6b": they are lines 1, 7 and 10 of 2a.
+  assert.deepEqual(Array.from(tosafot.sectionHeadingLines),
+    ['שורה א', 'שורה ז', 'שורה י', 'Line 1', 'Line 7', 'Line 10']);
+});
+
+test('a range across chapters of a commentary is headed by chapter', () => {
+  const ctx = loadContext();
+  const out = ctx.formatDataForPesukim({
+    isSpanning: true, textDepth: 3,
+    sections: ['1', '31'], toSections: ['2', '1'],
+    sectionNames: ['Chapter', 'Verse', 'Comment'],
+    he: [], text: [['A'], ['B']],
+  }, true);
+  assert.deepEqual(Array.from(out.sectionHeadingLines), ['Chapter 1', 'Chapter 2']);
+});
+
+test('Hebrew headings name the section in Hebrew without heSectionNames', () => {
+  const ctx = loadContext();
+  const out = ctx.formatDataForPesukim({
+    isSpanning: true, textDepth: 2,
+    sections: ['2a'], toSections: ['3b'],
+    sectionNames: ['Daf', 'Line'], heSectionNames: null,
+    addressTypes: ['Talmud', 'Integer'],
+    he: [['a'], ['b']], text: [['A'], ['B']],
+  }, true);
+  // It was "פרק ב ע״א": every Hebrew heading said פרק.
+  assert.equal(out.he, 'דף ב ע״א\n(א) a\nדף ב ע״ב\n(א) b\n');
+  assert.equal(out.text, 'Daf 2a\n(1) A\nDaf 2b\n(1) B\n');
+});
+
+test('a section name with no known Hebrew is written in English, not as another name', () => {
+  const ctx = loadContext();
+  const out = ctx.formatDataForPesukim({
+    isSpanning: true, sections: [4, 1], toSections: [5, 2],
+    sectionNames: ['Responsum', 'Paragraph'],
+    he: [['a'], ['b']], text: [['A'], ['B']],
+  }, true);
+  assert.equal(out.he, 'Responsum 4\n(א) a\nResponsum 5\n(א) b\n');
+  // Sefaria's own Hebrew wins over the table.
+  const given = ctx.formatDataForPesukim({
+    isSpanning: true, sections: [4, 1], toSections: [5, 2],
+    sectionNames: ['Responsum', 'Paragraph'], heSectionNames: ['תשובה', 'פסקה'],
+    he: [['a'], ['b']], text: [['A'], ['B']],
+  }, true);
+  assert.equal(given.he, 'תשובה ד\n(א) a\nתשובה ה\n(א) b\n');
+});
+
+test('every Hebrew section name is Hebrew', () => {
+  const ctx = loadContext();
+  const table = ctx.HEBREW_SECTION_NAMES_ || vm.runInContext('HEBREW_SECTION_NAMES_', ctx);
+  for (const [en, he] of Object.entries(table)) {
+    assert.match(he, /^[\u05D0-\u05EA ]+$/, en);
+  }
+});
+
 test('formatting the same payload twice is a no-op (multi-version insert)', () => {
   const ctx = loadContext();
   const data = {

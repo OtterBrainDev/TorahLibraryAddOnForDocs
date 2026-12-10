@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1292 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1298 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -225,7 +225,11 @@ and fix it before touching the feature you came to change.
   and takes a file's interface mode through the Interface switch; Reset To
   Defaults leaves one menu, the one for the interface in use.
 - `extended-gemara.test.js`, `format-data-for-pesukim.test.js` — the
-  regressions named in `docs/regression-log.md`.
+  regressions named in `docs/regression-log.md`, and a spanning range's
+  headings: the level Sefaria nests the range by (the first address where
+  its start and end differ: *Verse 4* for Rashi, *Line 7* for Tosafot), named
+  in Hebrew from `HEBREW_SECTION_NAMES_` (Texts v3 sends no
+  `heSectionNames`), an unknown name in English.
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
   rewrites the search box.

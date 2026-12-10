@@ -68,7 +68,7 @@ they are lines 1, 7 and 10. `spanningSectionHeading_`
 (`server/text-processing.gs`) picks the level from the number of addresses in
 the request (`sections.length - 2`); for these ranges it should be the level
 above the segments, the text's depth less two (Verse, Line). Anyone can hit
-this today by typing a commentary range. It is step 0 below.
+this today by typing a commentary range. It is step 0 below (done).
 
 ## Hard rule 9: the bounding sentence
 
@@ -97,16 +97,24 @@ Proposed:
 The rule changes in step 1's commit, with the regression-log row and the
 API doc's *Reference bounds* section (`docs/sefaria-api-migration.md`).
 
-## Step 0: headings of a commentary range (a fix)
+## Step 0: headings of a commentary range (done)
 
-- `spanningSectionHeading_` takes the level above the segments from the
-  text's section names (depth less two), not from the request's address
-  count. Its Talmud amud arithmetic applies only when that level is a daf.
-- Tests on the captured payloads above: *Verse 1, Verse 2, Verse 4* for
-  Rashi; *Line 1, Line 7, Line 10, Line 13* for Tosafot; Genesis 1:31-2:1
-  still *Chapter 1, Chapter 2*; Berakhot 2a-3b still *Daf 2a…*. Hebrew
-  headings from `heSectionNames`.
-- CHANGELOG under Fixes. Small; can ship on its own.
+Fixed on 2026-12-10, ahead of the rest:
+
+- `spanningSectionLevel_` (`server/text-processing.gs`) reads the level from
+  the first address where the range's start and end differ, which is how
+  Sefaria nests the reply (Rashi on Genesis 1:1-31 by verse, Tosafot on
+  Berakhot 2a:1-13 by line, Rashi on Genesis 1:30-2:2 by chapter), else the
+  level above the segments.
+- Texts v3 sends no `heSectionNames`, so every Hebrew heading read *פרק*,
+  a Talmud range's too. `HEBREW_SECTION_NAMES_` names them from Sefaria's
+  terms (`/api/terms/<name>`); a name not in it is written in English.
+- Checked live: *Verse 1, 2, 4* / *פסוק א, ב, ד* for Rashi; *Line 1, 7, 10,
+  13* / *שורה א…* for Tosafot; Genesis 1:31-2:1 *Chapter 1, 2*; Berakhot
+  2a-3b *Daf 2a…* / *דף ב ע״א…*.
+- Not fixed, reported: a commentary section's line numbers start at the
+  verse's number (*Rashi on Genesis 1:4* numbers its comments (4), (5)…), and
+  a commentary range across chapters is nested three deep and inserts badly.
 
 ## Step 1: contents below the book, and the whole section
 

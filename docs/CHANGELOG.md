@@ -78,6 +78,18 @@ search, not repairs.
 
 ### Fixes
 
+- **Headings in a commentary range named the wrong section, and Hebrew
+  headings always said פרק.** With Line numbers on, a range is headed where
+  each section starts. *Rashi on Genesis 1:1-31* was headed *Chapter 1,
+  Chapter 2, Chapter 4*, and *Tosafot on Berakhot 2a:1-13* *Daf 2a, Daf 5a,
+  Daf 6b*: they are verses 1, 2 and 4, and lines 1, 7 and 10. The heading now
+  names the level Sefaria divides the range by: *Verse 4*, *Line 7*. Sefaria
+  no longer sends the sections' Hebrew names, so every Hebrew heading read
+  *פרק*, a Talmud range's too (*פרק ב ע״א*); they are now named in Hebrew
+  from Sefaria's own terms (*דף ב ע״א*, *פסוק ד*, *שורה ז*). A name with no
+  known Hebrew is written in English rather than as another name. Ranges
+  across chapters (*Genesis 1:31-2:1*) are headed as before.
+
 - **Line by line showed for a passage of one line, such as a single Tosafot
   comment.** Searching *Tosafot on Berakhot 2a* opens its first comment,
   2a:1, which Sefaria gives as one segment. The switch showed but had
