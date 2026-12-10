@@ -29,7 +29,8 @@ it; `docs/VERSION.json` is the Docs add-on's and does not describe this one.
 | 2 | Texts sidebar; insert one source; the overflow warning; two preferences; Help | Built against the fakes |
 | 3 | Tables: side-by-side columns and Line by line | Arithmetic only (below) |
 | 4 | Link Texts and Transform Divine Names | Not started (below) |
-| later | Voices, Lexicon, several translations at once, Session Library, Feedback | Not started |
+| 6 (early) | The Session Library, for Texts' entries | Built against the fakes ([below](#the-session-library)) |
+| later | Voices, Lexicon, several translations at once, Feedback | Not started |
 
 ## How the two add-ons share code
 
@@ -54,8 +55,9 @@ A file that mixes Docs calls with pure logic is split in `apps-script/` first,
 in its own commit, with the Docs tests green. That has been done three times:
 `server/insertion-content.gs` (what an insert says) out of `insertion.gs`,
 `server/hebrew-fonts-docs.gs` (the calls that touch the document) out of
-`hebrew-fonts.gs`, and the small `resolveInsertLanguage_` and
-`hebrewAutoScaledSize_`.
+`hebrew-fonts.gs`, the small `resolveInsertLanguage_` and
+`hebrewAutoScaledSize_`, and `server/session-library.gs` (the Session Library
+dialog's page and hand-off) out of `menu.gs`.
 
 ### What the shared code asks its host
 
@@ -82,10 +84,11 @@ behind a feature Slides does not have.
 The sidebar is the Docs add-on's `sidebar.html`, unchanged, opened from
 `core/`. `openSlidesSidebar_` adds `slides/sidebar-overlay.html` at the end of
 the page. The overlay hides, with CSS only, what is not built for Slides: the
-Voices and Lexicon tabs, the Session Library and Quick Actions buttons,
+Voices and Lexicon tabs, the Quick Actions button,
 Feedback (it opens the Docs add-on's form), and three insertion options that
 need a table (Arrangement, Line by line, the transliteration's Position). It
-also keeps the translation list to one choice.
+also keeps the translation list to one choice, and the Session Library to
+Texts' entries ([below](#the-session-library)).
 
 The sidebar's Help link stays: in Slides, `openHelpModal` opens Slides' own
 Help (`slides/help-modal.html`), as the menu's **Help** does. The Docs add-on's
@@ -100,6 +103,30 @@ not available in Slides yet." instead of failing as a missing function.
 
 Arrangement is stored as Stacked in the Slides project's own preferences, so
 the preview shows what an insert writes.
+
+### The Session Library
+
+The Docs add-on's Session Library, shared whole: the sidebar's list and its
+📜 button (`sidebar/js/session-library`), the dialog
+(`session-library-modal.html`) and the dialog's page and hand-off back to the
+sidebar (`server/session-library.gs`), all in `core/`. Only
+`sessionLibraryPopup` is Slides' own (`server/slides-host.gs`): it shows the
+shared page in a Slides dialog.
+
+It lists Texts' entries only, as Texts is the one tab. The shared library asks
+`sessionLibraryShowsEntry(item)` which entries to show; the Docs add-on's
+answers yes to every one, the overlay's yes to an entry whose `mode` is
+`text` or missing (entries from before modes were stored are texts). An entry
+it does not show is set aside as it was stored: never shown, counted, sent to
+the dialog, changed or removed, and written back after the shown ones on every
+save, so Clear Recent or Reset Session in Slides cannot remove a source sheet
+or word. Whether the Slides sidebar's browser storage can hold any such entry
+is not known (check 17); if it is separate from the Docs add-on's, there are
+none.
+
+A source added after the length warning's **Insert anyway** is recorded
+too, once the server says it went in ([the overflow
+warning](#the-overflow-warning), step 3).
 
 ## Placement
 
@@ -179,18 +206,27 @@ steps:
 
 1. `insertReference` plans the source, sees it is long, keeps the plan in the
    user cache for ten minutes under a random token, opens the dialog, and
-   answers the sidebar `{pending: true}` with a notice. Nothing is written and
-   no box or slide is made. The sidebar shows the notice and does not record
-   the source as inserted (`sidebar/js/footer-actions.html`; the Docs add-on
-   never answers this way).
+   answers the sidebar `{pending: true, pendingToken}` with a notice. Nothing
+   is written and no box or slide is made. The sidebar shows the notice and
+   does not record the source as inserted yet (`sidebar/js/footer-actions.html`;
+   the Docs add-on never answers this way).
 2. **Insert anyway** calls `confirmSlidesInsert(token)`, which finds the place
    again and writes the kept plan. **Cancel** calls `cancelSlidesInsert(token)`.
+3. Meanwhile the sidebar asks `checkSlidesInsertOutcome(pendingToken)`
+   (`watchPendingInsert`, in `slides/sidebar-overlay.html`): every two seconds
+   for two minutes, then every five, for eleven minutes at most. The answer
+   is "not yet" while the plan waits or is being written; "inserted", once,
+   after Insert anyway has written it (the sidebar then records it in the
+   Session Library, as any insert); "gone" after Cancel, a failed write or
+   ten minutes. Insert anyway marks the token "writing" before it takes the
+   plan, so there is no moment when a source on its way reads as gone. Three
+   failed asks in a row stop it, and the sidebar says the source may not be
+   in the Session Library.
 
 The plan is used once: a second Insert anyway, an expired plan or an unknown
 token is refused with a sentence. What is kept is the planned text and its
 styles, not the payload the sidebar sent, in parts under the cache's 100 KB
-value limit. The sidebar is not told when Insert anyway finishes, so that
-source is not added to the session's inserted list.
+value limit.
 
 Two things follow from the rule and are worth knowing:
 
@@ -344,6 +380,14 @@ None of these has been done. Each is something the tests cannot show.
 16. Help: that it opens from the menu and from the sidebar's Help link, that
     520 × 560 shows it without a horizontal scroll bar, and that its links
     open in a new tab.
+17. The Session Library: that 📜 and Ctrl/⌘ + Shift + L open the dialog over
+    the sidebar, that Done brings its changes back and a clicked source opens
+    in the sidebar, and that its list survives closing and reopening the
+    sidebar. And whether the Slides sidebar's browser storage is its own or
+    the Docs add-on's: pin a source in Docs, then open the Library in Slides
+    (with Voices or Lexicon pins in Docs, they must not appear). And that a
+    long source added with Insert anyway reaches Recent within a few seconds,
+    and one cancelled does not.
 
 ## The path to 1.0
 
@@ -353,7 +397,7 @@ on top of it.
 
 **Stage 1: the first real run.** Push to a test project (the README's
 [*Try the Slides add-on*](../README.md#try-the-slides-add-on)), install it as
-a test deployment and work through checks 14, 15, 13 and 16, then 5 to 12.
+a test deployment and work through checks 14, 15, 13, 16 and 17, then 5 to 12.
 Write each result into [Live checks still pending](#live-checks-still-pending)
 with the commit it was seen at, and fix what fails before anything else.
 Everything built so far rests on assumptions about `SlidesApp` that only this
@@ -381,10 +425,12 @@ questions there are answered.
 4](#link-texts-and-transform-divine-names-phase-4-not-started)), starting with
 the split of `server/document-actions.gs`.
 
-**Stage 6: the rest of the sidebar.** Several translations at once, Voices,
-the Lexicon and the Session Library, each removing its rule from
-`slides/sidebar-overlay.html`, its line from Help's *Not in Slides yet* and
-from the user guide, and its "not available in Slides yet" function.
+**Stage 6: the rest of the sidebar.** Several translations at once, Voices
+and the Lexicon, each removing its rule from `slides/sidebar-overlay.html`,
+its line from Help's *Not in Slides yet* and from the user guide, and its
+"not available in Slides yet" function. The Session Library came early, at
+the owner's request, for Texts' entries; when Voices or the Lexicon arrives,
+widen the overlay's `sessionLibraryShowsEntry` to its entries too.
 
 Each stage updates Help and [the user guide](slides-user-guide.md) in the same
 commit as the feature, and the stages before Stage 4 add no feature at all:

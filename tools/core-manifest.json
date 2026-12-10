@@ -26,9 +26,10 @@
     "server/text-processing.gs",
     "server/insertion-content.gs",
     "server/menu-layout.gs",
-    "server/linker-prefilter.gs"
+    "server/linker-prefilter.gs",
+    "server/session-library.gs"
   ],
-  "_client": "The sidebar and the partials it includes. The Slides project's resolveIncludePath_ finds them under core/.",
+  "_client": "The sidebar and the partials it includes, and the Session Library dialog (its partials are the sidebar's too). The Slides project's resolveIncludePath_ finds them under core/.",
   "client": [
     "sidebar.html",
     "shared/ui/head.html",
@@ -79,6 +80,7 @@
     "sidebar/js/composition-controls.html",
     "shared/surprise-me/js.html",
     "sidebar/js/layout-tray.html",
-    "sidebar/js/bootstrap.html"
+    "sidebar/js/bootstrap.html",
+    "session-library-modal.html"
   ]
 }

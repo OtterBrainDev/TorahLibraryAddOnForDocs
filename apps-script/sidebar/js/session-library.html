@@ -20,20 +20,67 @@ var _slConfirmTimer = null;
 // STORAGE
 // ============================================================
 function loadSessionLibrary() {
-  try {
-    sessionLibrary = JSON.parse(localStorage.getItem('sefariaSidebarSessionLibrary') || '{"pinned":[],"inserted":[]}');
-    if (!sessionLibrary || typeof sessionLibrary !== 'object') throw new Error('bad');
-    if (!Array.isArray(sessionLibrary.pinned)) sessionLibrary.pinned = [];
-    if (!Array.isArray(sessionLibrary.inserted)) sessionLibrary.inserted = [];
-  } catch (e) {
-    sessionLibrary = { pinned: [], inserted: [] };
-  }
+  sessionLibrary = parseSessionLibrary_(localStorage.getItem('sefariaSidebarSessionLibrary'));
   // An inserted sheet was filed under "voices", a pinned one under "Source
   // Sheets": one group now.
   sessionLibrary.pinned.concat(sessionLibrary.inserted).forEach(function (item) {
     if (item && item.corpusLabel === 'voices') item.corpusLabel = 'Source Sheets';
   });
   migrateLexiconStarsToPins_();
+  setAsideUnshownSessionEntries_(sessionLibrary);
+}
+
+function parseSessionLibrary_(json) {
+  var library;
+  try {
+    library = JSON.parse(json || '{"pinned":[],"inserted":[]}');
+    if (!library || typeof library !== 'object') throw new Error('bad');
+    if (!Array.isArray(library.pinned)) library.pinned = [];
+    if (!Array.isArray(library.inserted)) library.inserted = [];
+  } catch (e) {
+    library = { pinned: [], inserted: [] };
+  }
+  return library;
+}
+
+// Which entries this sidebar's Library shows: every one in the Docs add-on.
+// A host without some of the tabs replaces this function (the Slides add-on
+// shows Texts' entries only: slides/sidebar-overlay). An entry it does not
+// show is set aside as it was stored: never shown, counted, changed or
+// removed, and written back with the rest on every save.
+function sessionLibraryShowsEntry(item) {
+  return true;
+}
+
+var sessionLibrarySetAside_ = { pinned: [], inserted: [] };
+
+// Keeps in `library` the entries this sidebar shows; the rest go aside.
+function setAsideUnshownSessionEntries_(library) {
+  sessionLibrarySetAside_ = { pinned: [], inserted: [] };
+  ['pinned', 'inserted'].forEach(function (listName) {
+    library[listName] = library[listName].filter(function (item) {
+      if (sessionLibraryShowsEntry(item)) return true;
+      sessionLibrarySetAside_[listName].push(item);
+      return false;
+    });
+  });
+  return library;
+}
+
+// What is stored: the entries shown, then those set aside.
+function storedSessionLibraryJson_() {
+  return JSON.stringify({
+    pinned: (sessionLibrary.pinned || []).concat(sessionLibrarySetAside_.pinned),
+    inserted: (sessionLibrary.inserted || []).concat(sessionLibrarySetAside_.inserted)
+  });
+}
+
+// What the Session Library dialog is given: the stored library's shown
+// entries. Whatever it hands back replaces them; saveSessionLibrary adds the
+// rest back.
+function sessionLibraryForDialog_() {
+  var stored = parseSessionLibrary_(localStorage.getItem('sefariaSidebarSessionLibrary'));
+  return JSON.stringify(setAsideUnshownSessionEntries_(stored));
 }
 
 // The Lexicon's starred words (localStorage 'lexicon_bookmarks', until
@@ -58,7 +105,7 @@ function migrateLexiconStarsToPins_() {
 }
 
 function saveSessionLibrary() {
-  try { localStorage.setItem('sefariaSidebarSessionLibrary', JSON.stringify(sessionLibrary)); } catch (e) {}
+  try { localStorage.setItem('sefariaSidebarSessionLibrary', storedSessionLibraryJson_()); } catch (e) {}
   setFooterButtonStates();
 }
 

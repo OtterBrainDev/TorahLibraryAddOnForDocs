@@ -360,11 +360,12 @@ function _handleSlDialogResult(action) {
   if (!action) return;
   if (action.sessionData) {
     try {
-      sessionLibrary = JSON.parse(action.sessionData);
-      try { localStorage.setItem('sefariaSidebarSessionLibrary', action.sessionData); } catch (e2) {}
+      var received = JSON.parse(action.sessionData); // a broken answer changes nothing
+      if (!received || typeof received !== 'object') throw new Error('bad');
+      sessionLibrary = parseSessionLibrary_(action.sessionData);
+      saveSessionLibrary(); // with any entries this sidebar does not show
       renderSessionLibrary();
       updateSlFooterBadge();
-      setFooterButtonStates();
     } catch (e) {}
   }
   // Opened in its own tab, selected once found (openSessionEntry).
@@ -379,7 +380,7 @@ function openSessionLibraryModal() {
   if (_slDialogOpening) return;
   _slDialogOpening = true;
   _stopSlDialogPoll();
-  var data = localStorage.getItem('sefariaSidebarSessionLibrary') || '{"pinned":[],"inserted":[]}';
+  var data = sessionLibraryForDialog_();
   google.script.run
     .withSuccessHandler(function () {
       _slDialogOpening = false;

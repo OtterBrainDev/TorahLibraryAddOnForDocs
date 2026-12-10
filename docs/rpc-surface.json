@@ -10,7 +10,7 @@
     {
       "name": "checkSessionLibraryAction",
       "arity": 0,
-      "definedIn": "apps-script/server/menu.gs"
+      "definedIn": "apps-script/server/session-library.gs"
     },
     {
       "name": "clearSidebarSessionState",
@@ -145,7 +145,7 @@
     {
       "name": "saveSessionLibraryAction",
       "arity": 1,
-      "definedIn": "apps-script/server/menu.gs"
+      "definedIn": "apps-script/server/session-library.gs"
     },
     {
       "name": "saveSidebarSessionAsAccountDefaults",

@@ -46,13 +46,20 @@ test('the manifest holds the files the Slides add-on was started with', () => {
   for (const file of started) assert.ok(manifest.files.includes(file), file);
 });
 
-test('the copied sidebar brings every partial it includes', () => {
-  const sidebar = fs.readFileSync(path.join(ROOT, manifest.from, 'sidebar.html'), 'utf8');
-  const includes = [...sidebar.matchAll(/include\('([^']+)'\)/g)].map((m) => m[1] + '.html');
-  assert.ok(includes.length > 40);
-  for (const file of includes) assert.ok(manifest.files.includes(file), 'sidebar.html includes ' + file + ', which the manifest does not copy');
+// The shared pages a Slides dialog or sidebar opens; every other shared
+// .html is a partial one of them includes.
+const SHARED_PAGES = ['sidebar.html', 'session-library-modal.html'];
+
+test('the copied sidebar and Session Library bring every partial they include', () => {
+  for (const page of SHARED_PAGES) {
+    assert.ok(manifest.files.includes(page), page);
+    const source = fs.readFileSync(path.join(ROOT, manifest.from, page), 'utf8');
+    const includes = [...source.matchAll(/include\('([^']+)'\)/g)].map((m) => m[1] + '.html');
+    assert.ok(includes.length > (page === 'sidebar.html' ? 40 : 3), page);
+    for (const file of includes) assert.ok(manifest.files.includes(file), page + ' includes ' + file + ', which the manifest does not copy');
+  }
   // And no shared partial includes another: include() returns a file's raw content.
-  for (const file of manifest.files.filter((name) => name.endsWith('.html') && name !== 'sidebar.html')) {
+  for (const file of manifest.files.filter((name) => name.endsWith('.html') && !SHARED_PAGES.includes(name))) {
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, manifest.from, file), 'utf8'), /<\?!?=\s*include\(/, file);
   }
 });

@@ -5,8 +5,9 @@
 //
 // insertReference and insertReferenceVersions are the names the shared
 // sidebar calls (core/sidebar/js/footer-actions.html); confirmSlidesInsert and
-// cancelSlidesInsert are the length warning's (slides/overflow-warning.html).
-// docs/rpc-surface-slides.json pins them.
+// cancelSlidesInsert are the length warning's (slides/overflow-warning.html);
+// checkSlidesInsertOutcome is the sidebar overlay's
+// (slides/sidebar-overlay.html). docs/rpc-surface-slides.json pins them.
 //
 // Not yet checked in a real presentation (docs/slides-addon.md).
 
@@ -73,6 +74,41 @@ function readPendingSlidesInsert_(token) {
   } catch (error) {
     return null;
   }
+}
+
+// ── What became of a long insert ───────────────────────────────────────────
+// The sidebar is answered {pending: true} before the reader has chosen, so it
+// asks afterwards (checkSlidesInsertOutcome) whether the source went in, to
+// record it in the Session Library. Insert anyway marks the token "writing"
+// before it takes the plan, then "inserted" once the text is written; so
+// while the plan or the mark is there the answer is "not yet", and with
+// neither the insert was cancelled, failed or ran out of time.
+
+function slidesOutcomeKey_(token) {
+  return 'slides_insert_outcome_' + token;
+}
+
+function isSlidesInsertToken_(token) {
+  return /^[A-Za-z0-9-]{8,64}$/.test(String(token || ''));
+}
+
+/**
+ * Whether a long insert's source went in, for the sidebar that sent it.
+ * @param {string} token  the pending answer's pendingToken
+ * @return {?string} null while it waits or is being written; "inserted" once
+ *     (the mark is then removed); "gone" when it was cancelled, failed or
+ *     expired, or for a token that never was.
+ */
+function checkSlidesInsertOutcome(token) {
+  if (!isSlidesInsertToken_(token)) return 'gone';
+  var cache = CacheService.getUserCache();
+  var outcome = cache.get(slidesOutcomeKey_(token));
+  if (outcome === 'inserted') {
+    cache.remove(slidesOutcomeKey_(token));
+    return 'inserted';
+  }
+  if (outcome === 'writing' || cache.get(slidesPendingKey_(token, 'parts')) !== null) return null;
+  return 'gone';
 }
 
 function clearPendingSlidesInsert_(token) {
@@ -173,13 +209,14 @@ function writeSlidesPlan_(opened, plan) {
  *
  * When the source is estimated to overfill its place, nothing is inserted:
  * the plan is kept, the length warning opens, and the answer is
- * {pending: true} with a notice. confirmSlidesInsert finishes it.
+ * {pending: true, pendingToken} with a notice. confirmSlidesInsert finishes
+ * it; checkSlidesInsertOutcome(pendingToken) says whether it did.
  *
  * @param {Object} data    the resolved Sefaria payload (required)
  * @param {Object} [opts]  the sidebar's options; see buildSlidesInsertPlan_.
  *                         opts.sessionId reads the fonts from the sidebar's
  *                         session overrides.
- * @return {{notice: string, pending: (boolean|undefined)}}
+ * @return {{notice: string, pending: (boolean|undefined), pendingToken: (string|undefined)}}
  */
 function insertReference(data, opts) {
   var options = opts || {};
@@ -196,8 +233,10 @@ function insertReference(data, opts) {
 
   var estimate = slidesOverflowEstimate_(slidesPlanMeasure_(plan, target.context), target.usable, prefs.slides_insert_warning_chars);
   if (estimate.exceeds) {
-    showSlidesOverflowDialog_(storePendingSlidesInsert_(plan), estimate, prefs.slides_insert_warning_chars);
-    return { notice: SLIDES_INSERT_PENDING_NOTICE_, pending: true };
+    var token = storePendingSlidesInsert_(plan);
+    showSlidesOverflowDialog_(token, estimate, prefs.slides_insert_warning_chars);
+    // The sidebar asks with this token whether the source went in.
+    return { notice: SLIDES_INSERT_PENDING_NOTICE_, pending: true, pendingToken: token };
   }
 
   writeSlidesPlan_(target.open(), plan);
@@ -213,10 +252,20 @@ function insertReference(data, opts) {
 function confirmSlidesInsert(token) {
   var plan = readPendingSlidesInsert_(token);
   if (!plan) throw new Error(SLIDES_INSERT_EXPIRED_MESSAGE_);
+  var cache = CacheService.getUserCache();
+  // "Not yet" for the sidebar from here until the text is written.
+  cache.put(slidesOutcomeKey_(token), 'writing', SLIDES_PENDING_SECONDS_);
   clearPendingSlidesInsert_(token);
-  var target = resolveSlidesInsertTarget_(SlidesApp.getActivePresentation(), getPreferences().slides_insert_target);
-  plan.paragraphs.forEach(function (paragraph) { slidesAddMarkFallback_(paragraph, target.context.font); });
-  writeSlidesPlan_(target.open(), plan);
+  var target;
+  try {
+    target = resolveSlidesInsertTarget_(SlidesApp.getActivePresentation(), getPreferences().slides_insert_target);
+    plan.paragraphs.forEach(function (paragraph) { slidesAddMarkFallback_(paragraph, target.context.font); });
+    writeSlidesPlan_(target.open(), plan);
+  } catch (error) {
+    cache.remove(slidesOutcomeKey_(token));
+    throw error;
+  }
+  cache.put(slidesOutcomeKey_(token), 'inserted', SLIDES_PENDING_SECONDS_);
   return { notice: target.notice };
 }
 

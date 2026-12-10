@@ -629,7 +629,7 @@ All Google Apps Script source files live under `apps-script/` (clasp rootDir):
 
 ### The Slides add-on (started, not yet run in Google Slides)
 
-`apps-script-slides/` is a second add-on, for Google Slides: its own Apps Script project, with its own manifest and scopes. It has the Texts sidebar and inserts one source into a text box. It has been tested only against stand-ins for Google Slides, and has never been pushed or run there.
+`apps-script-slides/` is a second add-on, for Google Slides: its own Apps Script project, with its own manifest and scopes. It has the Texts sidebar, with the Session Library for texts, and inserts one source into a text box. It has been tested only against stand-ins for Google Slides, and has never been pushed or run there.
 
 - `apps-script-slides/server/` and `slides/` — its own code: placement, the insert, the overflow warning, the menu, Preferences.
 - `apps-script-slides/core/` — the Docs add-on's Docs-free files, **generated** by `node tools/sync-core.js` from `tools/core-manifest.json`. Edit the file under `apps-script/` and run the tool; never edit `core/`.

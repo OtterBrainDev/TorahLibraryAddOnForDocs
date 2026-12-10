@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1285 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1292 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -506,7 +506,9 @@ and fix it before touching the feature you came to change.
 - `session-library-handoff.test.js` — the Session Library dialog's changes
   reach the sidebar: Done stays open if they can't be saved, the sidebar backs
   off for an hour and says so when it can't read them, Library always reopens;
-  opening it deletes a copy an earlier version left in UserProperties.
+  opening it deletes a copy an earlier version left in UserProperties. The
+  dialog is given only the entries the host shows (`sessionLibraryShowsEntry`),
+  its answer is stored with the rest kept, and a broken answer changes nothing.
 - `sidebar-recovery.test.js` — a failed sidebar bootstrap is retried once,
   then reported (the Insertion Options card is not wired up without it);
   Link Texts from the sidebar shows it is opening and says why it couldn't.
@@ -635,7 +637,9 @@ and fix it before touching the feature you came to change.
   place; the insert answers `pending`, keeps its plan (in parts, once, ten
   minutes) and opens the dialog; Insert anyway writes exactly what a short
   source gets, Cancel makes nothing; the shared sidebar does not record a
-  pending source as inserted. A requested language with no words is refused
+  pending source as inserted until `checkSlidesInsertOutcome` answers
+  "inserted" (once; "not yet" while waiting or writing, "gone" after Cancel,
+  a failed write or expiry). A requested language with no words is refused
   before anything is made.
 
 and in `test/ui/`:
@@ -788,7 +792,8 @@ and in `test/ui/`:
 - `slides-core-sync.test.js` — `apps-script-slides/core/` is the files in
   `tools/core-manifest.json`, each identical to its source in `apps-script/`
   under a "generated" header, and nothing else; no listed file calls
-  `DocumentApp`.
+  `DocumentApp`; the two shared pages (the sidebar, the Session Library
+  dialog) bring every partial they include.
 - `rpc-surface-slides.test.js` — `docs/rpc-surface-slides.json`, as
   `rpc-surface.test.js` does for Docs: every call the Slides project's pages
   make, the shared sidebar's included, is a listed function at its arity, the
@@ -801,7 +806,13 @@ and in `test/ui/`:
 - `slides-sidebar.test.js` — the shared sidebar as Slides opens it (Texts
   only, the overlay last on the page); every overlay selector still matches
   the shared markup, and what it hides and leaves (linkedom); features not in
-  Slides yet answer with a sentence; the Preferences dialog's two settings,
+  Slides yet answer with a sentence; the Session Library opens the shared
+  dialog in Slides, hands back through the cache, and shows Texts' entries
+  only while every other stored entry survives removals and resets (the Docs
+  add-on shows all); a long source added with Insert anyway is recorded when
+  the overlay's `watchPendingInsert` hears "inserted" (it asks every two, then
+  five seconds, stops at "gone" or eleven minutes, and says so after three
+  failures); the Preferences dialog's two settings,
   its arithmetic equal to the server's, and what Save may write. Help (menu
   and the sidebar's Help link) is Slides' own page: what it says of the menu,
   the targets, the warning's buttons and range and the missing features
@@ -892,7 +903,10 @@ borrowed cantillation marks); placement by the selection, else
 `slides_insert_target`; a warning before an insert estimated to fill more of
 its place than `slides_insert_warning_chars` allows (a dialog with Insert
 anyway and Cancel; the insert is in two steps, see `docs/slides-addon.md`);
-its own Help (`slides/help-modal.html`). A feature that arrives in Slides
+its own Help (`slides/help-modal.html`); the Session Library, for Texts'
+entries only (the overlay's `sessionLibraryShowsEntry`; any other entry is
+kept in storage untouched), long sources added with Insert anyway included
+(`watchPendingInsert`). A feature that arrives in Slides
 updates Help's *Not in Slides yet* and `docs/slides-user-guide.md` in the same
 commit. Not built: tables
 (side-by-side, Line by line; the arithmetic is there), splitting across
