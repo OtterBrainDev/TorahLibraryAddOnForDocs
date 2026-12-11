@@ -401,6 +401,11 @@ Sefaria Sulam use bold base text; Silverstein's Rashi Chumash, Rashi Ketuvim
 and Mishnah with Bartenura use bracketed additions.
 Other editions retain their words and source emphasis; a verse with malformed
 brackets stays whole.
+This is inline commentary, explanation woven into a translation of the text
+itself, and the setting acts on it only in those editions, each in the works
+it was checked in. A commentary text such as Rashi, Tosafot or Steinsaltz on
+a tractate is a source of its own: it is inserted as Sefaria has it and never
+filtered by Commentary (Notes still applies to its marked footnotes).
 
 **Notes** separately controls marked footnotes in Hebrew and translation:
 **Separate** (the default), **Inline**, or **Omit**. Separate adds a labelled

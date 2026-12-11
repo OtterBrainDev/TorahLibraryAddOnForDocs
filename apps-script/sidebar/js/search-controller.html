@@ -687,6 +687,26 @@ function severalSectionsTranslations(several) {
   return chosen;
 }
 
+// The inline-commentary profile (hard rule 10) of each section's translation,
+// as Commentary would read it at insert; null while unknown (not yet checked,
+// a section Sefaria couldn't answer, or Original only). A text from Sefaria's
+// commentary collection (Rashi, Tosafot) is a source of its own: no edition
+// of it has a profile, so Commentary has nothing to act on there.
+function severalSectionsCommentaryProfiles(several) {
+  var assignment = severalSectionsAssignment(several);
+  if (!assignment || typeof sourceCommentaryProfile_ !== 'function') return null;
+  var sections = contentsCoverageSections(several.coverage);
+  var profiles = [];
+  for (var i = 0; i < sections.length; i++) {
+    var answer = assignment[sections[i].ref];
+    if (!answer || answer.state === 'unknown') return null;
+    if (!answer.title) continue;
+    profiles.push(sourceCommentaryProfile_({ versionTitle: answer.title, actualLanguage: several.coverage.language,
+      categories: sections[i].categories, indexTitle: sections[i].indexTitle }));
+  }
+  return profiles;
+}
+
 function severalSectionsAssignmentText(answer, languageName) {
   if (!answer || answer.state === 'unknown') return 'couldn’t be checked: Sefaria’s default translation';
   if (answer.state === 'none') {
@@ -765,6 +785,9 @@ function renderSeveralSections(several) {
   }
   $('.suggestions').not('.voices-suggestions').empty().append($summary);
   $('.preview-section .preview-accordion').prop('open', true);
+  // Commentary goes when no section's translation weaves commentary in, as it
+  // does for one such passage; unknown, it stays.
+  updateSidebarTextOptionsAvailability(null, null, { commentaryProfiles: severalSectionsCommentaryProfiles(several) });
   if (focusedTitle !== undefined) {
     $('.several-translation-option').filter(function () { return $(this).attr('data-title') === focusedTitle; }).trigger('focus');
   }

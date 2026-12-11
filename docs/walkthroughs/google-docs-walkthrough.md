@@ -238,6 +238,58 @@ once you tick **Insert all**. A book with named parts (*Siddur Ashkenaz*)
 lists one tier at a time, *Weekday*, then *Shacharit*, down to the prayers,
 with a path line above the list to go back up.
 
+### Commentary texts, and several sections at once
+
+A commentary such as Rashi, Tosafot or Steinsaltz on a tractate is a text of
+its own, found and inserted like any other. It is not what the **Commentary**
+setting in Insertion Options is about: that setting acts on explanation woven
+into a translation of the text itself (see *Commentary and Notes* below), and
+never filters a commentary text. **Notes** still applies to a commentary's
+marked footnotes.
+
+1. Search `Tosafot on Berakhot 2a`. The list starts with *Whole amud · 5
+   comments*, then each line that has comments, with its count. Choose one and
+   select **Open section**; **‹ Tosafot on Berakhot 2a** above the preview goes
+   back to the list, and **‹** above the list to the book's contents.
+2. A whole part above 150 comments or 60,000 characters says how long it is,
+   and **Add Source** stays disabled until you tick **Insert all**. Above 600
+   comments or 250,000 characters it can't be inserted at once: choose lines
+   from its contents. If Sefaria's contents for a part can't be read, its
+   first verse or line opens and the sidebar says so.
+3. A range of a commentary gets a heading where each verse starts: *Verse
+   4*, *Verse 5* for `Rashi on Genesis 1:4-5`; across chapters,
+   `Rashi on Genesis 1:31-2:2`, *Chapter 1, Verse 31* and *Chapter 2, Verse
+   2* (פרק ב, פסוק ב with the Hebrew). With **Line numbers** on, each verse's
+   comments are numbered from 1.
+4. Under any list of contents, **Browse…** opens it in the Session Library
+   window, on its **Contents** tab. Tick **Select multiple**, choose entries
+   (Shift-click chooses a run) and select **Send to sidebar**. The sidebar
+   lists what will be inserted, in order: neighbours in the list go as one
+   passage (*Line 7 – Line 13*), anything else as a source of its own, each
+   with its own title and credit. A tier of prayers also starts with *All of
+   Preparatory Prayers · 16 parts*. Up to 20 at a time; above 150 lines or
+   60,000 characters in all, tick **Insert all N sections** first. **Add
+   Source** checks every section before writing anything and inserts none if
+   one has no text for your **Display** choice.
+5. The sidebar names the translation each section will take, in your
+   translation language, with Sefaria's primary edition for the original. By
+   default (**Preferences → Insertion → Several sections at once → The one
+   with the most sections first**) the translation with the most of the
+   sections whole comes first, then the one with the most of the rest. With
+   **Let me choose, in order**, it lists each translation with how many
+   sections it has (*4 of 5 sections, 1 in part*) and you click them in your
+   order; **Add Source** waits for your first click. A section no translation
+   has whole takes the one with the most of it, and the sidebar says how much
+   (*1 of 2 passages translated*); one translation never fills another's
+   gaps. A section with no translation goes in as its original with **Both**;
+   with **Translation** only, Add Source stays disabled and the sidebar names
+   the section. If Sefaria can't say which translations it has, each section
+   takes Sefaria's default and the sidebar says so.
+
+With several sections chosen, **Commentary** shows in Insertion Options only
+when one of their translations is an edition it can change (a Talmud tractate
+in the William Davidson Edition, say), never for Tosafot or Rashi.
+
 ## Versions & Preview
 
 **Versions** chooses the translation (**Translation versions**) and, when
@@ -427,6 +479,13 @@ unmeasured fonts and text inserted into Hebrew are never changed.
 
 ### Commentary and Notes
 
+Three different things are meant here. **Commentary** is explanation a
+translator wove into a translation of the text itself, marked in bold or
+brackets; the setting acts on it only in the editions below, each in the works
+it was checked in. A **commentary text** (Rashi, Tosafot, Steinsaltz on a
+tractate) is a source of its own and is never filtered by it. **Notes** are an
+edition's marked footnotes, in any text, a commentary text included.
+
 | Edition | Default | Combine | Drop |
 | --- | --- | --- | --- |
 | **William Davidson Edition - English**, Babylonian Talmud and Mishnah | Bold base translation, plain explanation | All words without source bold | Bold base translation |
@@ -609,6 +668,7 @@ choices are retained when the add-on updates.
 | Line numbers / Line by line | On / Off |
 | Citation credit / title links | On |
 | Commentary / Notes (Insertion Defaults → Texts) | Default / Separate |
+| Several sections at once | The one with the most sections first |
 | Transliteration | Off (style Traditional; the Name *HaShem*; Double dagesh chazak off) |
 | Auto-Scale Hebrew | Off |
 | Vowels / Punctuation | On |
@@ -625,7 +685,7 @@ not saved named profile snapshots.
 
 | Tab | Contents |
 | --- | --- |
-| **Insertion** | Default Layout (the sidebar's pickers, plus the titles' **Title style** — e.g. Heading 2 — and **Citation style**, 8 pt italic in the font of the text above unless changed); Insertion Defaults for Texts (the card, plus the translation **Language**), Voices and Lexicon; Transliteration Mapping; Divine Name Mappings; Insert from Selection (also used by Link Texts' Insert). Every font button (each title, the Hebrew, transliteration and translation text, the citation) opens that font's full settings in place: font, size, style, colour, highlight and a preview, and for a title its **Hyperlink formatting override**. Under each **Link title to Sefaria**, while it is on, **Name the edition in the title** (Source) and **Name the translation in the title** (Translation) say whether a linked title names its edition. |
+| **Insertion** | Default Layout (the sidebar's pickers, plus the titles' **Title style** — e.g. Heading 2 — and **Citation style**, 8 pt italic in the font of the text above unless changed); Insertion Defaults for Texts (the card, plus the translation **Language**), Voices and Lexicon; Transliteration Mapping; Divine Name Mappings; Insert from Selection (also used by Link Texts' Insert); Several sections at once (which translation each section takes). Every font button (each title, the Hebrew, transliteration and translation text, the citation) opens that font's full settings in place: font, size, style, colour, highlight and a preview, and for a title its **Hyperlink formatting override**. Under each **Link title to Sefaria**, while it is on, **Name the edition in the title** (Source) and **Name the translation in the title** (Translation) say whether a linked title names its edition. |
 | **Details** | The profile in use: rename (🖉), delete (🗑), **⇅ Import/Export**, and the reset options (Clone Account Settings, Reset active profile, 🏭 Restore Factory preset). Switch or create profiles in the Profiles column. |
 | **Search** | Text Search Results (group order and hidden groups); **Voices Topics** (the order of the topic groups, and the topics to leave out); **Lexicon Dictionaries** (the order a word's entries are listed in, and the dictionaries to leave out); Translation Languages; Advanced (Show unavailable translations). A chip in the sidebar brings a hidden topic or dictionary back for one search. |
 | **Linking** | After linking; Insert text after linking; Document scanning. |

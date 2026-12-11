@@ -36,6 +36,12 @@ test('only verified exact English editions and base corpora get commentary profi
     { categories: ['Tanakh', 'Torah'] },
     { categories: ['Talmud', 'Yerushalmi'] },
     { categories: ['Talmud', 'Commentary'] },
+    // A commentary on the tractate is a source of its own, and Sefaria files
+    // it without the word "Commentary" (live index, 2026-12-11).
+    { categories: ['Talmud', 'Bavli', 'Rishonim on Talmud', 'Tosafot', 'Seder Zeraim'], indexTitle: 'Tosafot on Berakhot' },
+    { categories: ['Talmud', 'Bavli', 'Rishonim on Talmud', 'Rashi', 'Seder Zeraim'], indexTitle: 'Rashi on Berakhot' },
+    { categories: ['Talmud', 'Bavli', 'Modern Commentary on Talmud', 'Steinsaltz', 'Seder Zeraim'] },
+    { categories: ['Talmud', 'Bavli', 'Minor Tractates'], indexTitle: 'Tractate Kallah' },
     { translationVersion: { ...davidson.translationVersion, actualLanguage: 'fr' } },
     { translationVersion: { versionTitle: davidson.versionTitle } },
   ]) assert.equal(server.sourceCommentaryProfile_({ ...davidson, ...changed }), 'none');

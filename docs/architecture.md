@@ -108,7 +108,11 @@ controls inline.
     them (`contentsRankByCoverage` / `assignSectionTranslations` in
     `shared/contents/js.html`, by `several_sections_translation`) and sends
     `translations: {ref: versionTitle}`; a reply in another edition stops the
-    insert before any write.
+    insert before any write. Each section's answer also carries its
+    `indexTitle` and `categories`, so the sidebar can ask
+    `sourceCommentaryProfile_` whether the translation it takes is an edition
+    with an inline-commentary profile, and hide Commentary when none is (a
+    commentary text such as Tosafot never is).
   - `first-run.gs` — first-run setup and the Simple / Full interface mode
     (`ui_mode`), including the Simple menu and switching between modes.
   - `factory-preferences.gs` — the 1.0-style Factory preset, reusable profile

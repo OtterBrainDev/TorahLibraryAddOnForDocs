@@ -1024,7 +1024,11 @@ function getContents(ref) {
  * @param {{language: string}} opts  a language code ("en", "fr"); default "en"
  * @return {{language: string, sections: Object[], incomplete: boolean}}
  *   sections: { ref, checked, segments, editions: { versionTitle: segments
- *   with text } }, in the order given; an edition with no text is left out.
+ *   with text }, indexTitle, categories }, in the order given; an edition
+ *   with no text is left out. `indexTitle` and `categories` are the work's,
+ *   as Sefaria filed it, so the sidebar can tell a base text whose edition
+ *   weaves in commentary (Commentary, hard rule 10) from a text in Sefaria's
+ *   commentary collection, which is a source of its own.
  *   Also `priority`: { versionTitle: Sefaria's priority }, for ties.
  */
 function getSectionsTranslationCoverage(refs, opts) {
@@ -1111,6 +1115,10 @@ function getSectionsTranslationCoverage(refs, opts) {
     const places = Object.keys(required);
     section.checked = true;
     section.segments = places.length;
+    section.indexTitle = String(payload.indexTitle);
+    section.categories = (Array.isArray(payload.categories) ? payload.categories : []).filter(function (c) {
+      return typeof c === 'string';
+    });
     translations.forEach(function (v) {
       const has = {};
       sectionCoverageTextPaths_(v.text, '', has);

@@ -65,7 +65,7 @@ function fakeText() {
 
 // The translation paragraph exactly as the insert leaves it.
 function inserted(server, text, mode, lineMarkers) {
-  const data = server.formatDataForPesukim({ text, he: '', sections: [1, 1], versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli'] }, lineMarkers);
+  const data = server.formatDataForPesukim({ text, he: '', sections: [1, 1], versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli', 'Seder Zeraim'] }, lineMarkers);
   const { t, chars } = fakeText();
   server.insertRichTextFromHTML(t, data.text, server.sourceTextOptions_(data, { sourceEmphasisMode: mode, sourceNotesMode: 'omit' }, 'translation'));
   server.applyTypographyToParagraph({ editAsText: () => t }, '', null, 'normal', {
@@ -204,7 +204,7 @@ test('the preview decodes entities as the insert does', () => {
 
 test('Drop (only): the preview\'s translation is the bold alone, and the Hebrew is untouched', () => {
   const ctx = loadPreview({ mode: 'only' });
-  const html = ctx.renderPreviewHTML({ versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli'], ref: 'Berakhot 2a:1', heRef: 'ברכות ב א:א', text: BERAKHOT, he: 'מֵאֵימָתַי' }, 'Berakhot 2a:1');
+  const html = ctx.renderPreviewHTML({ versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli', 'Seder Zeraim'], ref: 'Berakhot 2a:1', heRef: 'ברכות ב א:א', text: BERAKHOT, he: 'מֵאֵימָתַי' }, 'Berakhot 2a:1');
   assert.match(html, /מֵאֵימָתַי/, 'Hebrew text is preserved by the same reader');
   assert.match(html, /<b>MISHNA:<\/b> <b>From the time when the priests enter to partake of their teruma\.<\/b>/);
   assert.doesNotMatch(html, /From when may one recite/);
@@ -212,11 +212,11 @@ test('Drop (only): the preview\'s translation is the bold alone, and the Hebrew 
 });
 
 test('Combine (discard): every word, no bold, italics kept; Default uses the same source reader', () => {
-  const combined = loadPreview({ mode: 'discard' }).renderPreviewHTML({ versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli'], ref: 'r', heRef: 'h', text: BERAKHOT, he: 'x' }, 'r');
+  const combined = loadPreview({ mode: 'discard' }).renderPreviewHTML({ versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli', 'Seder Zeraim'], ref: 'r', heRef: 'h', text: BERAKHOT, he: 'x' }, 'r');
   assert.match(combined, /MISHNA: From when may one recite <i>Shema<\/i> in the evening\?/);
   assert.doesNotMatch(combined.split('[sanitized:x]').join(''), /<b>/);
 
-  const keep = loadPreview({ mode: 'keep' }).renderPreviewHTML({ versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli'], ref: 'r', heRef: 'h', text: BERAKHOT, he: 'x' }, 'r');
+  const keep = loadPreview({ mode: 'keep' }).renderPreviewHTML({ versionTitle: 'William Davidson Edition - English', actualLanguage: 'en', categories: ['Talmud', 'Bavli', 'Seder Zeraim'], ref: 'r', heRef: 'h', text: BERAKHOT, he: 'x' }, 'r');
   assert.ok(keep.includes(BERAKHOT));
 });
 

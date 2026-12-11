@@ -855,6 +855,36 @@ test('several sections when Sefaria can’t say which translations it has: each 
   }
 });
 
+// Commentary (inline commentary woven into a translation, hard rule 10) is
+// not a text from Sefaria's commentary collection: several Tosafot lines give
+// it nothing to act on, so it goes, as it does for one Tosafot line.
+test('several sections hide Commentary when no section’s translation weaves commentary in', () => {
+  const tosafot = ['Talmud', 'Bavli', 'Rishonim on Talmud', 'Tosafot', 'Seder Zeraim'];
+  const tractate = ['Talmud', 'Bavli', 'Seder Zeraim'];
+  const cases = [
+    ['Tosafot lines in Buckler', 'Tosafot on Berakhot', tosafot, 'Tosafot, Translated by Jan Buckler.', true],
+    ['Berakhot pages in Davidson', 'Berakhot', tractate, 'William Davidson Edition - English', false],
+    ['Sefaria couldn’t answer', 'Tosafot on Berakhot', tosafot, null, false],
+  ];
+  for (const [name, indexTitle, categories, title, hidden] of cases) {
+    const env = load();
+    vm.runInContext(body('shared/source-text.html'), env.ctx, { filename: 'shared/source-text.html' });
+    env.document.body.insertAdjacentHTML('beforeend',
+      '<div class="cc-row" id="commentary-row"><div id="cc-emphasis-toggle"><button>Drop</button></div><span id="io-commentary-tip"></span></div>');
+    const refs = [indexTitle + ' 2a:1', indexTitle + ' 2a:10'];
+    env.ctx.showSeveralSections(refs.map((ref, i) => ({ ref, label: 'Line ' + (i * 9 + 1), count: 1 })), indexTitle + ' 2a', indexTitle + ' 2a');
+    const row = () => env.document.querySelector('#commentary-row').classList.contains('io-unavailable');
+    assert.equal(row(), false, name + ': unknown while Sefaria is asked');
+    if (title) {
+      env.coverage()[0].ok({ language: 'en', incomplete: false, priority: {}, sections: refs.map((ref) => (
+        { ref, checked: true, segments: 1, editions: { [title]: 1 }, indexTitle, categories })) });
+    } else {
+      env.coverage()[0].fail(new Error('Sefaria is unavailable'));
+    }
+    assert.equal(row(), hidden, name);
+  }
+});
+
 test('Add Source sends the summary’s sections with the sidebar’s options, records each, and confirms a long one', () => {
   const env = load();
   const sent = [], recorded = [], notices = [], checks = [];

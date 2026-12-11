@@ -83,6 +83,12 @@ is a fix; the second follows each style's tradition where readings differ.
   settings profile and of a settings file's *Text and layout* part. Nothing
   else changes for existing users: until now, several sections at once
   weren't available.
+- **Commentary shows only when a section's translation can use it.** With
+  several sections chosen, Insertion Options shows **Commentary** only when
+  one of the translations they take is an edition it can change (a tractate
+  in the William Davidson Edition); for Tosafot or Rashi it is hidden, its
+  choice kept, as for one passage. Until Sefaria has said which translations
+  the sections take, it stays shown.
 
 ### Siddurim and other books with named parts, tier by tier
 
@@ -135,6 +141,17 @@ is a fix; the second follows each style's tradition where readings differ.
 - **Fixed: a part whose contents can't be read opened its first verse
   silently.** It still opens there, and the sidebar or the summary now names
   what was opened.
+- **A commentary text is never filtered as inline commentary.** Rashi,
+  Tosafot, Steinsaltz on a tractate and the rest of Sefaria's commentaries
+  are sources of their own; the **Commentary** setting acts only on
+  explanation woven into a translation of the text itself, in the editions
+  Help lists. Each of those editions now matches only its base work's own
+  categories. The Talmud rule used to exclude only works filed under a
+  category called *Commentary*, which Sefaria never uses (Tosafot is filed
+  under *Rishonim on Talmud*); it now takes a tractate of the Babylonian
+  Talmud alone. No commentary or minor tractate has a William Davidson
+  edition today, so no inserted text changes; this keeps it so if one is
+  ever added.
 
 ### Search enhancements
 
@@ -340,6 +357,18 @@ search, not repairs.
 These update the repository's documents and the add-on's Help text; nothing
 else in the add-on changes.
 
+- **Commentary, commentary texts and Notes told apart.** Help (*Which
+  editions support Commentary?*, the Commentary row, the commentary-contents
+  callout, Troubleshooting), the README, the Google Docs walkthrough, the
+  edition survey and the Texts v3 migration notes now say that a commentary
+  text such as Rashi is a source of its own and never filtered by the
+  Commentary setting, which acts on explanation woven into a translation;
+  Notes is an edition's marked footnotes in any text. The walkthrough gains
+  *Commentary texts, and several sections at once*, and its Preferences
+  tables the *Several sections at once* setting.
+- **What the branch did, in one place.** `docs/contents-navigation-plan.md`
+  starts with a summary of the problem, what was built and the decisions
+  taken.
 - **README: setting up.** *Try it before it is published* starts with the
   commands to download the code (`git clone`, or the ZIP). A new
   *Development tools* section lists every tool the README and the

@@ -258,7 +258,7 @@ alone prove that words are commentary.
 
 | Edition and scope | Default | Combine | Drop |
 | --- | --- | --- | --- |
-| `William Davidson Edition - English`, Babylonian Talmud and Mishnah (categories exactly `Mishnah`, `Seder …`) | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
+| `William Davidson Edition - English`, Babylonian Talmud (categories exactly `Talmud`, `Bavli`, `Seder …`) and Mishnah (categories exactly `Mishnah`, `Seder …`) | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
 | `The Rashi chumash by Rabbi Shraga Silverstein`, the five Torah books | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | `The Rashi Ketuvim by Rabbi Shraga Silverstein`, Tanakh / Writings | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | `The Kehot Chumash; Chabad House Publications, Los Angeles`, the five Torah books | Keep bold verse and plain interpolated commentary | Keep all words; remove source bold, retain italics | Keep the bold verse |
@@ -280,6 +280,28 @@ Metzia 2:1, Sanhedrin 10:1) under the same exact title and the same Koren
 without a Bavli (Peah, Avot, Kelim, Middot, Yadayim) default to Mishnah Yomit,
 which uses no bold. Only a tractate's own categories (`Mishnah`, `Seder …`)
 qualify, so a commentary such as Bartenura, filed deeper, stays unregistered.
+
+**A commentary text is never inline commentary.** Rashi, Tosafot, Steinsaltz
+on a tractate and every other work in Sefaria's commentary collection are
+sources of their own. Sefaria files them under categories such as `Rishonim
+on Talmud`, `Rishonim on Tanakh` or `Modern Commentary on Talmud` — never the
+literal word `Commentary` — and titles them `Rashi on Genesis`, `Tosafot on
+Berakhot`. Each profile therefore matches only its base work's own
+categories: the Torah and Writings profiles their second category and book
+title, the Mishnah profiles exactly `Mishnah`, `Seder …`, and the Bavli
+profile exactly `Talmud`, `Bavli`, `Seder …` (all 37 tractates; checked
+against the live index on 2026-12-11, with 1,202 other works under `Bavli`,
+commentaries and the minor tractates, filed otherwise). The Bavli rule once
+excluded only categories containing `Commentary`, which no commentary has;
+no commentary or minor tractate carries a Davidson edition today, so nothing
+was ever filtered wrongly, but the rule now holds if one ever does. Notes,
+by contrast, applies to a commentary text's marked footnotes as to any
+other text's.
+
+Several sections at once (`getSectionsTranslationCoverage`) report each
+section's `indexTitle` and `categories` with the translation it takes, so the
+sidebar can show Commentary only when one of those translations has a profile
+(Tosafot in Buckler's translation: hidden; Berakhot in Davidson: shown).
 
 #### The 2026-12-06 corpus survey
 

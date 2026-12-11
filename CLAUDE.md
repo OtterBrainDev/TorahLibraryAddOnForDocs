@@ -120,6 +120,11 @@ over the other (`cp CLAUDE.md AGENTS.md`) in the same commit.
     own preference. `server/source-text.gs` is canonical: regenerate
     `shared/source-text.html` with `node tools/sync-source-text.js` when it
     changes. Never infer removable commentary from arbitrary bold or brackets.
+    A commentary text (Rashi, Tosafot, Steinsaltz on a tractate) is a source
+    of its own, never inline commentary: a profile matches only its base
+    work's own categories (the Bavli exactly `Talmud`, `Bavli`, `Seder …`),
+    never the absence of a word such as `Commentary`, which Sefaria doesn't
+    file commentaries under. Notes apply to any text's marked footnotes.
 
 ## Versions: keep them in sync
 
@@ -207,7 +212,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1354 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1355 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -344,7 +349,8 @@ and fix it before touching the feature you came to change.
 - `source-text.test.js` — one generated server/browser processor: semantic
   notes, ordinary superscripts, the registered editions' profiles
   (`SOURCE_COMMENTARY_EDITIONS_`: Davidson, Kehot, Silverstein…, each only
-  in the works it was checked in),
+  in the works it was checked in; never a commentary text such as Tosafot,
+  Rashi or Steinsaltz, nor a minor tractate),
   unknown editions, nested/malformed brackets per verse, safe generated HTML
   and real captured edition fixtures. Notes is independent of Commentary;
   image descriptions are escaped text, with no external image request.
@@ -376,7 +382,9 @@ and fix it before touching the feature you came to change.
   sections first, or, with *Let me choose*, the reader's clicked order (Add
   Source off until one is clicked); Translation only with a section that
   has none keeps Add Source off; an unanswered check takes Sefaria's default
-  and says so; Add Source sends `translations`.
+  and says so; Add Source sends `translations`. Commentary is hidden when no
+  section's translation has an edition profile (Tosafot in Buckler's), shown
+  for Davidson's Berakhot and while the check is unanswered.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
@@ -458,7 +466,8 @@ and fix it before touching the feature you came to change.
   `fixtures/sefaria-v3-coverage-tosafot.json`): `getSectionsTranslationCoverage`
   counts a translation's passages where the primary edition has text, asks
   for the language's own families only, and a section unanswered or answered
-  for another ref is unknown; `contentsRankByCoverage` puts the most whole
+  for another ref is unknown; each answer carries its `indexTitle` and
+  `categories`; `contentsRankByCoverage` puts the most whole
   sections first (ties: in part, Sefaria's priority), `assignSectionTranslations`
   gives each section the first ranked translation that has all of it; a
   section is fetched in its translation, and a reply in another is refused

@@ -105,7 +105,7 @@ test('Davidson Drop keeps bold base text while an inline or separate note never 
   for (const mode of ['inline', 'separate']) {
     const env = loadSourceInsertion();
     const data = exact(DAVIDSON, ['<b>Base words</b>' + note('1', '<b>Quoted</b> explanatory note') + ' surrounding commentary <b>continue.</b>'],
-      { ref: 'Berakhot 2a:1', indexTitle: 'Berakhot', categories: ['Talmud', 'Bavli'], he: ['משנה'] });
+      { ref: 'Berakhot 2a:1', indexTitle: 'Berakhot', categories: ['Talmud', 'Bavli', 'Seder Zeraim'], he: ['משנה'] });
     env.ctx.insertReference(data, opts({ singleLanguage: 'en', sourceNotesMode: mode }));
     const inserted = env.texts()[1];
     assert.ok(inserted.includes('Base words') && inserted.includes('continue.'), inserted);

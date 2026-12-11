@@ -201,7 +201,9 @@ test('coverage: a translation covers a section where it has text wherever the pr
     // Lines 1, 7, 10 (two comments) and 13: five places. The Community
     // Translation has no comment on line 1.
     sections: [{ ref: AMUD, checked: true, segments: 5,
-      editions: { 'Tosafot, Translated by Jan Buckler.': 5, 'Sefaria Community Translation': 4 } }],
+      editions: { 'Tosafot, Translated by Jan Buckler.': 5, 'Sefaria Community Translation': 4 },
+      // The work as Sefaria files it: a commentary, so a source of its own.
+      indexTitle: 'Tosafot on Berakhot', categories: ['Talmud', 'Bavli', 'Rishonim on Talmud', 'Tosafot', 'Seder Zeraim'] }],
     priority: { 'Tosafot, Translated by Jan Buckler.': 2, 'Sefaria Community Translation': 0 },
     incomplete: false,
   });

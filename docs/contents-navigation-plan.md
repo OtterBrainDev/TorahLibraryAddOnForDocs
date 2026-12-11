@@ -6,6 +6,116 @@ here has been run in Google Docs. The Sefaria figures below were read live
 from Sefaria's API on that date, most of them through the add-on's own fetch
 code (`findReference`, `buildAlignedLinePairs_`).
 
+## Summary: the problem, what was built, and the decisions
+
+### The problem
+
+The add-on was built around texts with two levels, a chapter and its verses.
+For anything deeper it quietly showed less than the reader asked for:
+
+- **Commentary texts.** A commentary such as Rashi or Tosafot is a text of its
+  own, one level deeper than the text it comments on: chapter, verse, comment.
+  *Rashi on Genesis 1* or *Tosafot on Berakhot 2a* opened only the first verse
+  or line, and the sidebar didn't say so. Link Texts and Insert Source from
+  Selection did the same.
+- **Commentary ranges came out wrong.** Comments were numbered from the
+  verse's number, not from 1. Range headings named the wrong level and were
+  always in English. A range across chapters (*Rashi on Genesis 1:30-2:2*)
+  ran comments together and showed empty numbered lines.
+- **Books with named parts.** A siddur's contents were one flat list (456
+  prayers in *Siddur Ashkenaz*). A heading such as *Preparatory Prayers*
+  could not be opened.
+- **Several passages at once.** Version 1.0 could insert several passages
+  together. Version 2.0 had lost that.
+- **Line by line** was offered for a passage of one line, where it pairs
+  nothing.
+
+### What was built
+
+1. **Contents below the book.** A commentary's chapter or amud lists *Whole
+   chapter* or *Whole amud* with its size, then each verse or line that has
+   comments, with its count.
+   - The whole part is fetched as one range, from its first part with text to
+     its last.
+   - Above 150 comments or 60,000 characters it is inserted only once the
+     reader ticks *Insert all*.
+   - Above 600 comments or 250,000 characters it is never fetched whole.
+   - Link Texts and Insert from Selection follow the same rules.
+   - Where Sefaria's contents can't be read, the first section opens and the
+     reader is told.
+2. **Commentary ranges.**
+   - Headings fall where the range actually divides (*Verse 4*, or *Chapter
+     2, Verse 2* across chapters) and are named in Hebrew on the Hebrew side.
+   - Comments are numbered from 1 in each verse.
+   - A range across chapters is flattened to its verses at the API boundary,
+     each keeping its own address.
+3. **Tiers for books with named parts.** These are read from the book's
+   index schema, and used only when its leaves pair one for one with
+   Sefaria's table of contents.
+   - A path line goes back up the tiers.
+   - A heading typed or searched opens at its tier.
+4. **A way back from every list.** A passage opened from a book's contents, a
+   part's or a tier has *‹ list* above its preview.
+5. **Several sections at once.**
+   - *Browse…* opens a list of contents in the Session Library window's new
+     *Contents* tab. There, *Select multiple* (with Shift-click for a run)
+     sends several entries to the sidebar.
+   - A tier of 2–20 prayers also offers *All of …*.
+   - Neighbours in the list are joined into one passage.
+   - `insertReferences` fetches and checks every section, and sums their
+     sizes, before writing anything. Then it inserts them in order at one
+     place, each with its own title and credit. The limit is 20.
+   - The Slides add-on does not show these controls yet.
+6. **The translation each section takes** (Preferences → Insertion → Several
+   sections at once; schema 37).
+   - The default, *The one with the most sections first*, ranks the
+     translations by how many sections each has whole.
+   - *Let me choose, in order* lets the reader click their own order.
+   - Each section takes the first translation that has all of it.
+   - A new read-only RPC, `getSectionsTranslationCoverage`, does the check.
+7. **Commentary texts vs. inline commentary.** These are now kept apart in the
+   code and in the documentation:
+   - A commentary text is never treated as a translation with inline
+     commentary.
+   - The William Davidson profile now matches only a Talmud tractate's own
+     categories.
+   - With several sections, the Commentary control shows only when one of
+     their translations has a profile.
+
+### Decisions
+
+- **Show what is there, never narrow quietly.** Whenever the add-on opens
+  less than the reader asked for, it says so.
+- **Bounded fetches only** (hard rule 9). The size limits are provisional
+  until they are measured in a live document.
+- **Tiers only when proven.** The index schema must pair leaf by leaf with
+  the table of contents; otherwise the flat list stays.
+- **One edition per section, never mixed.** A translation never fills
+  another's gaps; a partial one says how much it has.
+  - If Sefaria doesn't answer the translation check, the section is
+    *unknown*, not *untranslated*, and takes Sefaria's default, as the reader
+    is told.
+  - A reply in a different edition than the one chosen stops the insert
+    before anything is written.
+- **All or nothing.** Several sections are checked before any document write,
+  so a failure leaves the document untouched.
+- **Three things share the word "commentary":**
+  - **Commentary texts** (Rashi, Tosafot, Steinsaltz on a tractate). Sefaria
+    files them under *Rishonim on Talmud*, *Rishonim on Tanakh* and the like,
+    never under the literal word *Commentary*. They are sources of their own,
+    inserted as Sefaria has them.
+  - **Inline commentary**: explanation woven into a translation of the text
+    itself. The *Commentary* setting acts on it only through a verified
+    edition profile that matches the base work's own categories (hard rule
+    10).
+  - **Notes**: an edition's marked footnotes, in any text, a commentary text
+    included.
+- **Docs add-on first.** Slides shares the contents lists and tiers, but not
+  several sections at once.
+- **No change for existing users' settings.** The one new preference
+  defaults to the new behavior through a migration (schema 37), and a stored
+  choice is kept.
+
 ## Why
 
 Searching *Tosafot on Berakhot 2a* opens one comment, 2a:1. The amud has five

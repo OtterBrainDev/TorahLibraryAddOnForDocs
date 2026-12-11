@@ -206,6 +206,9 @@ check('coverage: Tosafot on Berakhot 2a, lines 1 and 10, in English', () => {
   assert.deepEqual([one.checked, one.segments, one.editions[buckler], one.editions[community]], [true, 1, 1, undefined]);
   assert.deepEqual([ten.segments, ten.editions[buckler], ten.editions[community]], [2, 2, 2]);
   assert.deepEqual([whole.segments, whole.editions[buckler], whole.editions[community]], [5, 5, 4], 'the whole amud, as inserted');
+  // A commentary, filed as such, so Commentary (inline commentary) never applies.
+  assert.deepEqual(Array.from(one.categories).slice(0, 3), ['Talmud', 'Bavli', 'Rishonim on Talmud']);
+  assert.equal(ctx.sourceCommentaryProfile_({ versionTitle: buckler, actualLanguage: 'en', categories: one.categories, indexTitle: one.indexTitle }), 'none');
   return { sections: Array.from(answer.sections, (s) => ({ ref: s.ref, segments: s.segments, editions: s.editions })) };
 });
 check('coverage: a section fetched in its chosen translation answers under that exact title', () => {

@@ -493,15 +493,22 @@ function describeSidebarMissingRoles_(dataIn, mode, multiple) {
   return { he: true, message: 'Sefaria has no Hebrew for this passage, so Add Source inserts the translation alone. Hebrew options are hidden until you choose a passage that has it.' };
 }
 
-function updateSidebarTextOptionsAvailability(dataIn, prepared) {
+// `several`: { commentaryProfiles } for several sections, no one text
+// previewed: each section's translation's profile, or null while unknown.
+function updateSidebarTextOptionsAvailability(dataIn, prepared, several) {
   if (typeof document === 'undefined' || !document.querySelector) return;
   var mode = $('.output-mode-selection').val() || 'both';
   var multiple = mode !== 'he' && orderedTranslationVersions.length > 1;
   sidebarMissingRoles = describeSidebarMissingRoles_(dataIn, mode, multiple);
   var hasTranslation = dataIn && mode !== 'he' && hasRenderableText(dataIn.text);
   var hasSource = dataIn && mode !== 'en' && hasRenderableText(dataIn.he);
-  var profile = hasTranslation && !multiple ? sourceCommentaryProfile_(dataIn) : '';
-  var commentary = profile === 'bold-base'
+  var profiles = several && Array.isArray(several.commentaryProfiles) ? several.commentaryProfiles : null;
+  var profile = profiles
+    ? (profiles.some(function (p) { return p !== 'none'; }) ? '' : 'none')
+    : hasTranslation && !multiple ? sourceCommentaryProfile_(dataIn) : '';
+  var commentary = profiles && profile === 'none'
+    ? 'None of these sections is in an edition with a verified inline-commentary rule. Their text and source emphasis are preserved.'
+    : profile === 'bold-base'
     ? 'This edition marks the text it translates in bold and its explanation in plain text. Combine keeps the explanation. Drop keeps the bold translation.'
     : profile === 'bracketed'
       ? 'This edition marks its commentary with brackets. Combine keeps their words. Drop removes balanced bracketed comments.'
