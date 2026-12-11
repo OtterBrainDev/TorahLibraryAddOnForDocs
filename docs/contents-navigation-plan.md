@@ -327,7 +327,7 @@ Berakhot*'s contents shows 2a's contents, with a way back to the book.
 
 **Built 2026-12-10**, as described below, with these differences:
 
-- ***All of Preparatory Prayers · 16 parts* came with step 3**, which it
+- ***All of …* (*All of Blessings of the Shema · 5 parts*) came with step 3**, which it
   needed (`insertReferences`). It is offered only for a tier whose entries
   are all passages, two to twenty of them: *Preparatory Prayers* itself has
   a heading among its parts (*Korbanot · 8 parts*), so it has no such entry;
@@ -375,8 +375,8 @@ title in the interface's language (English).
 **Opening a heading** (*Preparatory Prayers*) inserts its parts in order,
 each as its own source with its own title and credit, through the same path
 as step 3's several sections. It is the same choice as selecting all its
-children, so it obeys step 3's limits; within them it is offered as
-*All of Preparatory Prayers · 16 parts*.
+children, so it obeys step 3's limits; within them, and when every part is a
+passage, it is offered as *All of Blessings of the Shema · 5 parts*.
 
 **Server.**
 - The tiers come from the index schema (`/api/v2/raw/index/{title}`), one

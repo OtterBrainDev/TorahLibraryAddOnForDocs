@@ -46,8 +46,10 @@ is a fix; the second follows each style's tradition where readings differ.
   most 20 at a time; *Whole …* and headings with tiers of their own aren't
   chosen with others.
 - **New: All of a heading.** A siddur tier whose entries are all prayers
-  (two to twenty of them) starts its list with *All of Preparatory Prayers ·
-  16 parts*, which shows the same summary.
+  (two to twenty of them) starts its list with an entry for all of them, which
+  shows the same summary: *Blessings of the Shema* starts with *All of
+  Blessings of the Shema · 5 parts*. A tier with a heading among its entries
+  (*Preparatory Prayers* holds *Korbanot · 8 parts*) has none.
 - **How they are inserted.** **Add Source** fetches every section first and
   checks each against **Display** (Translation needs a translation in each);
   if any fails, nothing is written and the message names the section. Each is

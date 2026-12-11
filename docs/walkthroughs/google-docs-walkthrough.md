@@ -266,9 +266,10 @@ marked footnotes.
    (Shift-click chooses a run) and select **Send to sidebar**. The sidebar
    lists what will be inserted, in order: neighbours in the list go as one
    passage (*Line 7 – Line 13*), anything else as a source of its own, each
-   with its own title and credit. A tier of prayers also starts with *All of
-   Preparatory Prayers · 16 parts*. Up to 20 at a time; above 150 lines or
-   60,000 characters in all, tick **Insert all N sections** first. **Add
+   with its own title and credit. A tier made only of prayers also starts
+   with an entry for all of them: *Blessings of the Shema* starts with *All
+   of Blessings of the Shema · 5 parts*. Up to 20 at a time; above 150 lines
+   or 60,000 characters in all, tick **Insert all N sections** first. **Add
    Source** checks every section before writing anything and inserts none if
    one has no text for your **Display** choice.
 5. The sidebar names the translation each section will take, in your
