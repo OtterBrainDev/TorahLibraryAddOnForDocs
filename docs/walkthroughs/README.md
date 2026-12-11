@@ -16,7 +16,7 @@ The end-user guide, [*Using Sefaria for Google Docs*](google-docs-walkthrough.md
 is the reference behind all five: every feature, in the order a user meets
 it. The same material is the add-on's in-app Help.
 
-The version under demo is **2.0.0, preference schema 36** (`docs/VERSION.json`
+The version under demo is **2.0.0, preference schema 37** (`docs/VERSION.json`
 and the v2.0.0 entry in `docs/CHANGELOG.md`).
 *Help → About* should read **Current line: 2.0**.
 

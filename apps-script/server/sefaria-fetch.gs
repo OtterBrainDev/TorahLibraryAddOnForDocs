@@ -1008,6 +1008,140 @@ function getContents(ref) {
   };
 }
 
+/**
+ * Which translations have text for each of several sections, in one language
+ * (the sidebar's Add Source for several sections: "Most coverage" or "Let me
+ * choose", Preferences → Insertion). For each section Sefaria is asked once,
+ * for its primary edition and every edition of the language's families, as
+ * text only; a translation covers the section where it has text wherever the
+ * primary edition does. Nothing is inserted or stored.
+ *
+ * A section Sefaria didn't answer, or answered for another ref, is
+ * `checked: false`: unknown, never "no translation" (hard rule 9). A part
+ * above its section level is checked as its whole range, as it is inserted.
+ *
+ * @param {string[]} refs  at most 20 (insertReferences' SEVERAL_SECTIONS_MAX_)
+ * @param {{language: string}} opts  a language code ("en", "fr"); default "en"
+ * @return {{language: string, sections: Object[], incomplete: boolean}}
+ *   sections: { ref, checked, segments, editions: { versionTitle: segments
+ *   with text } }, in the order given; an edition with no text is left out.
+ *   Also `priority`: { versionTitle: Sefaria's priority }, for ties.
+ */
+function getSectionsTranslationCoverage(refs, opts) {
+  const options = opts || {};
+  const language = typeof options.language === 'string' && /^[a-z]{2,3}$/.test(options.language)
+    ? options.language : 'en';
+  const list = [];
+  (Array.isArray(refs) ? refs : []).forEach(function (ref) {
+    const safe = typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
+    if (safe && list.indexOf(safe) < 0 && list.length < 20) list.push(safe);
+  });
+  const result = { language: language, sections: [], priority: {}, incomplete: false };
+  if (!list.length) return result;
+  const sections = list.map(function (ref) { return { ref: ref, checked: false, segments: 0, editions: {} }; });
+  result.sections = sections;
+
+  const fetchAll = makeRetryingFetchAll_();
+  const plans = resolveSefariaRefPlansBatch_(list, fetchAll).map(function (plan, i) {
+    // The batch reads a part above the section from its first section; the
+    // insert takes the whole part, so the check must too.
+    if (!plan || !plan.wholeOf) return plan;
+    try {
+      const whole = resolveSefariaTextRef_(list[i], false);
+      const indexTitle = whole && (whole.indexTitle || (whole.resolved && whole.resolved.indexTitle));
+      return whole && whole.textRef && indexTitle && !whole.unavailable ? { indexTitle: indexTitle, textRef: whole.textRef } : { unavailable: true };
+    } catch (error) {
+      return { unavailable: true };
+    }
+  });
+
+  const families = {};
+  const targets = [];
+  plans.forEach(function (plan, i) {
+    if (!plan || !plan.textRef || !plan.indexTitle) { result.incomplete = true; return; }
+    if (!families[plan.indexTitle]) {
+      let catalog;
+      try { catalog = getSefariaVersionCatalog_(plan.textRef, plan.indexTitle); } catch (error) { catalog = []; }
+      const names = [];
+      catalog.forEach(function (version) {
+        if (sefariaVersionRole_(version) !== 'en' || !sectionCoverageLanguageMatches_(version, language)) return;
+        const family = String(version.languageFamilyName || '').trim().toLowerCase();
+        if (family && family.indexOf('|') < 0 && names.indexOf(family) < 0) names.push(family);
+      });
+      families[plan.indexTitle] = names;
+    }
+    targets.push({ index: i, plan: plan, selectors: ['primary'].concat(families[plan.indexTitle].map(function (family) {
+      return family + '|all';
+    })) });
+  });
+  if (!targets.length) return result;
+
+  let responses;
+  try {
+    responses = fetchAll(targets.map(function (target) {
+      return { url: sefariaV3TextsUrl_(target.plan.textRef, target.selectors, 'text_only'), muteHttpExceptions: true };
+    }));
+  } catch (error) {
+    result.incomplete = true;
+    return result;
+  }
+
+  targets.forEach(function (target, n) {
+    const section = sections[target.index];
+    const response = responses && responses[n];
+    const status = response ? response.getResponseCode() : 0;
+    const payload = status >= 200 && status < 300 ? parseJsonOrNull_(response.getContentText()) : null;
+    if (!payload || payload.error || payload.ref !== target.plan.textRef || payload.indexTitle !== target.plan.indexTitle ||
+        !Array.isArray(payload.versions)) {
+      result.incomplete = true;
+      return;
+    }
+    const source = payload.versions.filter(function (v) { return v && sefariaVersionRole_(v) === 'he'; })[0];
+    const translations = payload.versions.filter(function (v) {
+      return v && typeof v.versionTitle === 'string' && v.versionTitle &&
+        sefariaVersionRole_(v) === 'en' && sectionCoverageLanguageMatches_(v, language);
+    });
+    // The places a translation must fill: where the primary edition has text,
+    // or, with no primary text, where any of the language's editions has.
+    const required = {};
+    if (source) sectionCoverageTextPaths_(source.text, '', required);
+    if (!Object.keys(required).length) {
+      translations.forEach(function (v) { sectionCoverageTextPaths_(v.text, '', required); });
+    }
+    const places = Object.keys(required);
+    section.checked = true;
+    section.segments = places.length;
+    translations.forEach(function (v) {
+      const has = {};
+      sectionCoverageTextPaths_(v.text, '', has);
+      const covered = places.filter(function (path) { return has[path]; }).length;
+      if (!covered) return;
+      section.editions[v.versionTitle] = Math.max(section.editions[v.versionTitle] || 0, covered);
+      const priority = Number(v.priority) || 0;
+      if (!(v.versionTitle in result.priority) || priority > result.priority[v.versionTitle]) {
+        result.priority[v.versionTitle] = priority;
+      }
+    });
+  });
+  return result;
+}
+
+/** An edition in the language `code` ("en": English, also by family name). */
+function sectionCoverageLanguageMatches_(version, code) {
+  const actual = String(version.actualLanguage || '').toLowerCase();
+  if (actual) return actual === code;
+  return code === 'en' && String(version.languageFamilyName || '').toLowerCase() === 'english';
+}
+
+/** Every place in a text_only text (nested arrays) that has words, by its path. */
+function sectionCoverageTextPaths_(value, path, out) {
+  if (Array.isArray(value)) {
+    value.forEach(function (item, i) { sectionCoverageTextPaths_(item, path + '.' + i, out); });
+    return;
+  }
+  if (versionHasText_(value)) out[path || '.'] = true;
+}
+
 /** Resolve a batch's metadata, following complex default nodes at most 4 times. */
 function resolveSefariaRefPlansBatch_(refs, fetchAll) {
   const outcomes = refs.map(function () { return { unavailable: true }; });

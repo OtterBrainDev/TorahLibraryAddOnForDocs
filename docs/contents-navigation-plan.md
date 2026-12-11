@@ -345,14 +345,28 @@ an older sidebar still reads.
 
 **Built 2026-12-10**, as described below, with these differences:
 
-- **Editions: each section's own defaults.** The summary does not offer a
-  translation: with no preview there is no version list to choose from, and
-  building one across several sections is a larger change. Each section is
-  fetched in Sefaria's default source edition and translation for it and
-  credited as such (the summary says so), so no gap is filled from another
-  edition (hard rule 9). Choosing one translation for all, with the sections
-  that lack it named, is left for later; `insertReferences` would take a
-  `versionTitle` then.
+- **Editions: chosen per section, by coverage (2026-12-11).** The summary
+  has no version list, so it doesn't offer one translation for all. Instead
+  it asks Sefaria which translations, in the sidebar's translation language,
+  each section has (`getSectionsTranslationCoverage`: one `text_only`
+  request a section, `primary` plus `family|all` for the language's
+  families, a part above the section checked as its whole range). A
+  translation covers a section where it has text wherever the primary
+  edition does. Preferences → Insertion → *Several sections at once*
+  (`several_sections_translation`, schema 37, in a profile) decides the
+  order: *The one with the most sections first* (`most_coverage`, the
+  default: greedy, the most whole sections, then the most of the rest; ties
+  by sections in part, then Sefaria's priority) or *Let me choose, in order*
+  (`ask`: the reader clicks the translations, shown as *4 of 5 sections, 1
+  in part*). Each section takes the first ranked translation that has all of
+  it; with none, the one with the most of it (`most_coverage`) or the first
+  ranked with any (`ask`), shown as *1 of 2 passages translated*. The
+  original is always Sefaria's primary edition. `insertReferences` takes
+  `translations: {ref: versionTitle}`, fetches each section with it, and
+  refuses, before writing, a reply in another edition. A section Sefaria
+  didn't answer is unknown and takes Sefaria's default, as before; no gap is
+  filled from another edition (hard rule 9). Several translations for each
+  section remain unoffered.
 - **The size is checked at Add Source**, not in the summary: a part's size
   is known before its text (`plannedWholeSection_`), so too long is refused
   unfetched; then every section is fetched and counted. Long answers
@@ -395,7 +409,8 @@ About 9,400 characters. Translation: Tosafot, Translated by Jan Buckler.
   title, citation and credit.
 - Unticking the box keeps the first selected entry.
 
-**Editions.** Several sections take one translation and one source edition.
+**Editions** (as proposed; built otherwise, see the differences above).
+Several sections take one translation and one source edition.
 If the reader picked a specific translation, the summary checks each
 section with the existing availability request (`family|all`, one batch)
 and names any section that lacks it; those sections use their own default
@@ -420,8 +435,8 @@ window, so nothing there can send several).
 **Session Library.** Each inserted source is recorded in Recent as itself.
 A pin is for one section; with several selected, the pin button is hidden.
 
-**No new preference.** The checkbox is per session and starts unticked, so
-no schema bump.
+**No new preference** for the checkbox: it is per session and starts
+unticked. The translation choice added one (schema 37, above).
 
 ## Order, and what each step touches
 
@@ -444,11 +459,13 @@ Answered 2026-12-10: go ahead with step 1; the limit with a clear path, whole se
 the sidebar with a confirmation, labels in the interface's language, one
 source per part (see *Decisions already taken*); and, by going ahead with
 step 3, the Library window as proposed (*Browse…*, Select multiple in the
-window only, no toggle). Still open:
+window only, no toggle). Answered 2026-12-11: a translation per section,
+chosen by coverage or in the reader's order, as a preference (step 3's
+first difference); only full coverage counts, partial is shown as *3 of 5*;
+one language, the sidebar's; the primary edition for the original; saved
+per profile. Still open:
 
-1. **One translation for several sections** (step 3's first difference):
-   wanted, or are each section's default editions enough?
-2. **The two numbers**: start at 150 segments / 60,000 characters for the
+1. **The two numbers**: start at 150 segments / 60,000 characters for the
    confirmation, and measure the hard ceiling in a live document before
    step 1 ships?
 
@@ -459,5 +476,6 @@ table, the hard ceiling, the 20-source insert within Apps Script's limits,
 the sidebar's list height with 29 entries, the Library window's hand-off
 time, the Slides sidebar without *Browse…*, the long-selection confirmation
 (*Insert all N sections*), and that nothing is written when one section of a
-selection fails. They go into the live test checklist of the build that ships
-each step: for 2.0.0, rows F10a–F10m.
+selection fails, and the translation each section takes (Most coverage, Let
+me choose, a section with none). They go into the live test checklist of the
+build that ships each step: for 2.0.0, rows F10a–F10o.

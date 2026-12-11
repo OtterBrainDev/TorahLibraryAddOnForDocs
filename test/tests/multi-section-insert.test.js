@@ -22,13 +22,19 @@ function load(texts, { planned = {} } = {}) {
   const env = loadSourceInsertion();
   vm.runInContext(fs.readFileSync(path.join(app, 'server/sefaria-fetch.gs'), 'utf8'), env.ctx, { filename: 'server/sefaria-fetch.gs' });
   const fetched = [];
-  const answer = (ref) => { fetched.push(ref); return texts[ref] ? plain(texts[ref]) : undefined; };
-  env.ctx.findReference = (ref) => answer(ref);
-  env.ctx.findReferenceForSidebar = (ref, versions, session) => { fetched.push('session:' + session); return answer(ref); };
+  const asked = [];
+  const answer = (ref, versions) => {
+    fetched.push(ref);
+    asked.push(versions ? plain(versions) : null);
+    const text = texts[ref];
+    return typeof text === 'function' ? plain(text(versions)) : text ? plain(text) : undefined;
+  };
+  env.ctx.findReference = (ref, versions) => answer(ref, versions);
+  env.ctx.findReferenceForSidebar = (ref, versions, session) => { fetched.push('session:' + session); return answer(ref, versions); };
   env.ctx.plannedWholeSection_ = (ref) => planned[ref] || null;
   // The sidebar's session overrides: none stored.
   env.ctx.CacheService = { getUserCache: () => ({ get: () => null }) };
-  return { ...env, fetched };
+  return { ...env, fetched, asked };
 }
 
 const A = 'Tosafot on Berakhot 2a:1';
@@ -134,6 +140,116 @@ test('getContents answers a list, a passage, or neither, and fetches no text', (
   assert.deepEqual(env.fetched, []);
 });
 
+test('each section is fetched in the translation chosen for it, and never in another under its credit', () => {
+  const inEdition = (ref) => (versions) => source(ref, { versionTitle: versions && versions.en ? versions.en : 'Default' });
+  const env = load({ [A]: inEdition(A), [C]: inEdition(C) });
+  env.ctx.insertReferences([A, C], { singleLanguage: 'en', pasukPreference: false,
+    translations: { [A]: 'Tosafot, Translated by Jan Buckler.', 'Elsewhere 1': 'Ignored', [C]: '' } });
+  assert.deepEqual(env.asked, [{ en: 'Tosafot, Translated by Jan Buckler.' }, null], 'a chosen title, else Sefaria’s default');
+
+  const wrong = load({ [A]: source(A, { versionTitle: 'Sefaria Community Translation' }), [C]: source(C) });
+  wrong.ctx.resolveInsertionTarget_ = () => { throw new Error('the document must not be touched'); };
+  assert.throws(() => wrong.ctx.insertReferences([A, C], { singleLanguage: 'en',
+    translations: { [A]: 'Tosafot, Translated by Jan Buckler.' } }),
+  /^Error: Tosafot on Berakhot 2a:1: Sefaria didn’t send the translation chosen for it \(Tosafot, Translated by Jan Buckler\.\)\. Nothing was inserted\./);
+  assert.deepEqual(wrong.texts(), []);
+});
+
+// ---- which translations each section has (getSectionsTranslationCoverage) ----
+
+const coverageReply = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/sefaria-v3-coverage-tosafot.json'), 'utf8'));
+const AMUD = 'Tosafot on Berakhot 2a:1-13';
+
+// Sefaria: the plans, the catalog and one text_only answer per ref.
+function coverage({ plans, catalog, replies, failFetch = false }) {
+  const env = load({});
+  const urls = [];
+  env.ctx.resolveSefariaRefPlansBatch_ = (refs) => refs.map((ref) => plans[ref] || { unavailable: true });
+  env.ctx.resolveSefariaTextRef_ = (ref, browse) => {
+    assert.equal(browse, false);
+    return plans['whole:' + ref] || { unavailable: true };
+  };
+  env.ctx.getSefariaVersionCatalog_ = () => plain(catalog);
+  env.ctx.makeRetryingFetchAll_ = () => (requests) => {
+    if (failFetch) throw new Error('offline');
+    return requests.map((request) => {
+      urls.push(request.url);
+      const ref = decodeURIComponent(request.url.split('/api/v3/texts/')[1].split('?')[0]);
+      const reply = replies[ref];
+      return { getResponseCode: () => (reply ? 200 : 500), getContentText: () => JSON.stringify(reply || {}) };
+    });
+  };
+  return { env, urls };
+}
+
+const tosafotCatalog = [
+  { versionTitle: 'Vilna Edition', language: 'he', actualLanguage: 'he', languageFamilyName: 'hebrew', isPrimary: true },
+  { versionTitle: 'Tosafot, Translated by Jan Buckler.', language: 'en', actualLanguage: 'en', languageFamilyName: 'english' },
+  { versionTitle: 'Sefaria Community Translation', language: 'en', actualLanguage: 'en', languageFamilyName: 'english' },
+  { versionTitle: 'Traduction', language: 'en', actualLanguage: 'fr', languageFamilyName: 'french' },
+];
+
+test('coverage: a translation covers a section where it has text wherever the primary edition does', () => {
+  const { env, urls } = coverage({
+    plans: { [AMUD]: { indexTitle: 'Tosafot on Berakhot', textRef: AMUD } },
+    catalog: tosafotCatalog,
+    replies: { [AMUD]: coverageReply },
+  });
+  const answer = plain(env.ctx.getSectionsTranslationCoverage([AMUD, ' ' + AMUD], { language: 'en' }));
+  assert.deepEqual(answer, {
+    language: 'en',
+    // Lines 1, 7, 10 (two comments) and 13: five places. The Community
+    // Translation has no comment on line 1.
+    sections: [{ ref: AMUD, checked: true, segments: 5,
+      editions: { 'Tosafot, Translated by Jan Buckler.': 5, 'Sefaria Community Translation': 4 } }],
+    priority: { 'Tosafot, Translated by Jan Buckler.': 2, 'Sefaria Community Translation': 0 },
+    incomplete: false,
+  });
+  assert.deepEqual(urls, ['https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(AMUD) +
+    '?version=primary&version=english%7Call&fill_in_missing_segments=0&return_format=text_only'],
+  'one request: the primary edition and the language’s family, as text only');
+});
+
+test('coverage: another language asks for its own family only, and English titles don’t count for it', () => {
+  const french = plain(coverageReply);
+  french.versions.push({ versionTitle: 'Traduction', language: 'en', actualLanguage: 'fr', languageFamilyName: 'french',
+    priority: '', text: [['Depuis quand'], [], [], [], [], [], [], [], [], [[], []], [], [], []] });
+  const { env, urls } = coverage({
+    plans: { [AMUD]: { indexTitle: 'Tosafot on Berakhot', textRef: AMUD } },
+    catalog: tosafotCatalog,
+    replies: { [AMUD]: french },
+  });
+  const answer = plain(env.ctx.getSectionsTranslationCoverage([AMUD], { language: 'fr' }));
+  assert.deepEqual(answer.sections[0].editions, { Traduction: 1 });
+  assert.match(urls[0], /\?version=primary&version=french%7Call&/);
+  assert.equal(plain(env.ctx.getSectionsTranslationCoverage([AMUD], { language: 'French!' })).language, 'en',
+    'an unknown code is English');
+});
+
+test('coverage: a section Sefaria didn’t answer, or answered for another ref, is unknown, not untranslated', () => {
+  const other = { ...plain(coverageReply), ref: 'Tosafot on Berakhot 2a:1-12' };
+  const { env } = coverage({
+    plans: {
+      [AMUD]: { indexTitle: 'Tosafot on Berakhot', textRef: AMUD },
+      [A]: { indexTitle: 'Tosafot on Berakhot', textRef: A },
+      // A part above the section is checked as the whole part it inserts.
+      'Tosafot on Berakhot 2a': { indexTitle: 'Tosafot on Berakhot', textRef: 'Tosafot on Berakhot 2a:1', wholeOf: 'Tosafot on Berakhot 2a' },
+      'whole:Tosafot on Berakhot 2a': { textRef: AMUD, resolved: { indexTitle: 'Tosafot on Berakhot' } },
+    },
+    catalog: tosafotCatalog,
+    replies: { [AMUD]: coverageReply, [A]: other },
+  });
+  const answer = plain(env.ctx.getSectionsTranslationCoverage(['Tosafot on Berakhot 2a', A, 'Nowhere 1'], {}));
+  assert.deepEqual(answer.sections.map((s) => [s.ref, s.checked, s.segments]),
+    [['Tosafot on Berakhot 2a', true, 5], [A, false, 0], ['Nowhere 1', false, 0]]);
+  assert.equal(answer.incomplete, true);
+
+  const offline = coverage({ plans: { [AMUD]: { indexTitle: 'Tosafot on Berakhot', textRef: AMUD } }, catalog: tosafotCatalog, replies: {}, failFetch: true });
+  const none = plain(offline.env.ctx.getSectionsTranslationCoverage([AMUD], {}));
+  assert.deepEqual([none.incomplete, none.sections[0].checked], [true, false]);
+  assert.deepEqual(plain(offline.env.ctx.getSectionsTranslationCoverage([], {})).sections, []);
+});
+
 // ---- what Select multiple sends (shared/contents/js) -----------------------
 
 function helpers() {
@@ -180,4 +296,70 @@ test('“All of …” is offered for a tier of two to twenty passages only', ()
   assert.equal(ctx.contentsAllOfEntry(tier(parts(21))), null);
   assert.equal(ctx.contentsAllOfEntry(tier(parts(3).concat([{ ref: prep + ', Korbanot', label: 'Korbanot', tier: true }]))), null);
   assert.equal(ctx.contentsAllOfEntry({ ...tier(parts(3)), contentsOf: 'section' }), null);
+});
+
+// ---- Most coverage and Let me choose (shared/contents/js) ----------------------
+
+const BUCKLER = 'Tosafot, Translated by Jan Buckler.';
+const COMMUNITY = 'Sefaria Community Translation';
+const KOREN = 'The Koren Jerusalem Bible';
+
+function rankedCoverage() {
+  return {
+    language: 'en',
+    sections: [
+      { ref: 'S1', checked: true, segments: 5, editions: { [BUCKLER]: 5, [COMMUNITY]: 4 } },
+      { ref: 'S2', checked: true, segments: 2, editions: { [COMMUNITY]: 2, [KOREN]: 2 } },
+      { ref: 'S3', checked: true, segments: 3, editions: { [COMMUNITY]: 3, [KOREN]: 3 } },
+      { ref: 'S4', checked: true, segments: 4, editions: { [KOREN]: 1 } },
+      { ref: 'S5', checked: true, segments: 2, editions: {} },
+      { ref: 'S6', checked: false, segments: 0, editions: {} },
+    ],
+    priority: { [BUCKLER]: 2, [COMMUNITY]: 0, [KOREN]: 1 },
+    incomplete: true,
+  };
+}
+
+test('the totals count whole sections first, then sections in part, then Sefaria’s priority', () => {
+  const ctx = helpers();
+  assert.deepEqual(plain(ctx.contentsTranslationTotals(rankedCoverage())), [
+    // A tie: Sefaria's priority (Koren 1, Community 0).
+    { title: KOREN, full: 2, partial: 1 },
+    { title: COMMUNITY, full: 2, partial: 1 },
+    { title: BUCKLER, full: 1, partial: 0 },
+  ]);
+});
+
+test('Most coverage ranks the translation with the most sections first, then the most of what is left', () => {
+  const ctx = helpers();
+  const ranking = plain(ctx.contentsRankByCoverage(rankedCoverage()));
+  // Koren has S2 and S3 whole (ahead of Community on priority); of what is
+  // left, Buckler has S1 whole. No one has the rest whole, so the ranking ends.
+  assert.deepEqual(ranking, [KOREN, BUCKLER]);
+  assert.deepEqual(plain(ctx.assignSectionTranslations(rankedCoverage(), ranking, 'most_coverage')), [
+    { ref: 'S1', title: BUCKLER, covered: 5, segments: 5, state: 'full' },
+    { ref: 'S2', title: KOREN, covered: 2, segments: 2, state: 'full' },
+    { ref: 'S3', title: KOREN, covered: 3, segments: 3, state: 'full' },
+    { ref: 'S4', title: KOREN, covered: 1, segments: 4, state: 'partial' },
+    { ref: 'S5', title: '', covered: 0, segments: 2, state: 'none' },
+    { ref: 'S6', title: '', covered: 0, segments: 0, state: 'unknown' },
+  ]);
+});
+
+test('Let me choose: each section takes the first ranked translation that has all of it', () => {
+  const ctx = helpers();
+  const assigned = plain(ctx.assignSectionTranslations(rankedCoverage(), [COMMUNITY, BUCKLER, KOREN], 'ask'));
+  assert.deepEqual(assigned.map((a) => [a.ref, a.title, a.state]), [
+    ['S1', BUCKLER, 'full'],
+    ['S2', COMMUNITY, 'full'],
+    ['S3', COMMUNITY, 'full'],
+    ['S4', KOREN, 'partial'],
+    ['S5', '', 'none'],
+    ['S6', '', 'unknown'],
+  ]);
+  // A section no ranked translation has whole takes the first ranked one that has some of it.
+  const partOnly = plain(ctx.assignSectionTranslations(rankedCoverage(), [BUCKLER], 'ask'));
+  assert.deepEqual(partOnly.slice(1, 4).map((a) => [a.ref, a.title, a.state]),
+    [['S2', '', 'none'], ['S3', '', 'none'], ['S4', '', 'none']], 'nothing outside the ranking is taken');
+  assert.deepEqual([partOnly[0].title, partOnly[0].state], [BUCKLER, 'full']);
 });

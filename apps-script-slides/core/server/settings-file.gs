@@ -85,6 +85,7 @@ function settingsFileValueOk_(key, value, defaults) {
   if (key === 'source_notes_mode') return ['omit', 'inline', 'separate'].indexOf(text) >= 0;
   if (key === 'slides_insert_target') return SLIDES_INSERT_TARGETS_.indexOf(text) >= 0;
   if (key === 'slides_insert_warning_chars') return isSlidesWarningChars_(text);
+  if (key === 'several_sections_translation') return SEVERAL_SECTIONS_TRANSLATION_MODES_.indexOf(text) >= 0;
   // Older profiles could export this generated sentinel because these keys
   // had no canonical defaults. An old settings file must not reintroduce it.
   if (['voices_insert_mode_default', 'voices_translit_default', 'lexicon_insert_mode_default'].indexOf(key) >= 0 && text === 'undefined') return false;

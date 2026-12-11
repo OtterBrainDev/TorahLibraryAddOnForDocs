@@ -608,7 +608,11 @@ function showSeveralSections(sources, title, contentsRef) {
   // Every Insertion Option applies: no one text's preview hides any.
   updateSidebarTextOptionsAvailability(null);
   var several = { sources: list, title: String(title || contentsRef || ''), contentsRef: String(contentsRef || ''),
-    confirm: null, confirmed: false };
+    confirm: null, confirmed: false,
+    // Which translation each section gets (Preferences → Insertion → Several
+    // sections at once): checked with Sefaria first, then ranked.
+    mode: severalSectionsTranslationMode(), language: severalSectionsLanguage(),
+    coverage: null, coverageState: 'loading', ranking: [] };
   data = { ref: list[0].ref, severalSections: several };
   renderSeveralSections(several);
   if (selectedResultSummary) {
@@ -618,9 +622,88 @@ function showSeveralSections(sources, title, contentsRef) {
   setInsertButtonState(false);
   $('#open-on-sefaria').prop('disabled', true);
   updateModeDependentSections();
+  requestSeveralSectionsCoverage(several);
+}
+
+function severalSectionsTranslationMode() {
+  var prefs = (typeof effectivePreferences !== 'undefined' && effectivePreferences) || {};
+  return prefs.several_sections_translation === 'ask' ? 'ask' : 'most_coverage';
+}
+
+// The translation language: the sidebar's own (Preferences → Insertion).
+function severalSectionsLanguage() {
+  var code = String((typeof preferredTranslationLanguage !== 'undefined' && preferredTranslationLanguage) || 'en').toLowerCase();
+  return /^[a-z]{2,3}$/.test(code) ? code : 'en';
+}
+
+function severalSectionsLanguageName(code) {
+  var entry = (typeof TRANSLATION_LANGUAGE_CATALOG !== 'undefined' ? TRANSLATION_LANGUAGE_CATALOG : []).filter(function (item) {
+    return item.code === code;
+  })[0];
+  return entry ? entry.label : code;
+}
+
+// Which translations Sefaria has for each section. Until it answers, Add
+// Source waits; if it can't answer, each section takes Sefaria's default.
+function requestSeveralSectionsCoverage(several) {
+  var refs = several.sources.map(function (source) { return source.ref; });
+  google.script.run.withSuccessHandler(function (coverage) {
+    if (!data || data.severalSections !== several) return;
+    several.coverage = coverage && Array.isArray(coverage.sections) ? coverage : null;
+    several.coverageState = several.coverage ? 'ready' : 'failed';
+    several.ranking = several.coverage && several.mode !== 'ask' ? contentsRankByCoverage(several.coverage) : [];
+    renderSeveralSections(several);
+    setFooterButtonStates();
+  }).withFailureHandler(function () {
+    if (!data || data.severalSections !== several) return;
+    several.coverageState = 'failed';
+    renderSeveralSections(several);
+    setFooterButtonStates();
+  }).getSectionsTranslationCoverage(refs, { language: several.language });
+}
+
+function severalSectionsOutputMode() {
+  return String($('.output-mode-selection').val() || 'both');
+}
+
+// Each section's translation as the summary shows it, by ref; null while
+// Sefaria is being asked or when it couldn't say.
+function severalSectionsAssignment(several) {
+  if (!several.coverage || severalSectionsOutputMode() === 'he') return null;
+  var byRef = {};
+  assignSectionTranslations(several.coverage, several.ranking, several.mode).forEach(function (answer) {
+    byRef[answer.ref] = answer;
+  });
+  return byRef;
+}
+
+// What Add Source sends as insertReferences' `translations`: { ref: title }.
+function severalSectionsTranslations(several) {
+  var assignment = severalSectionsAssignment(several) || {};
+  var chosen = {};
+  Object.keys(assignment).forEach(function (ref) {
+    if (assignment[ref].title) chosen[ref] = assignment[ref].title;
+  });
+  return chosen;
+}
+
+function severalSectionsAssignmentText(answer, languageName) {
+  if (!answer || answer.state === 'unknown') return 'couldn’t be checked: Sefaria’s default translation';
+  if (answer.state === 'none') {
+    return severalSectionsOutputMode() === 'en' ? 'no ' + languageName + ' translation' : 'no ' + languageName + ' translation: original only';
+  }
+  if (answer.state === 'partial') return answer.title.trim() + ' (' + answer.covered + ' of ' + answer.segments + ' passages translated)';
+  return answer.title.trim();
 }
 
 function renderSeveralSections(several) {
+  // Keep the keyboard on the translation just picked, across the redraw.
+  var active = typeof document !== 'undefined' ? document.activeElement : null;
+  var focusedTitle = active && active.classList && active.classList.contains('several-translation-option')
+    ? active.getAttribute('data-title') : undefined;
+  var languageName = severalSectionsLanguageName(several.language);
+  var outputMode = severalSectionsOutputMode();
+  var assignment = severalSectionsAssignment(several);
   var $summary = $('<div class="several-sections"></div>');
   if (several.contentsRef) {
     var $back = $('<button type="button" class="contents-back"></button>').text('‹ ' + several.title);
@@ -631,10 +714,44 @@ function renderSeveralSections(several) {
     .text(several.sources.length + ' sections selected. They will be inserted in this order:'));
   var $list = $('<ol class="several-sections-list"></ol>');
   several.sources.forEach(function (source) {
-    $list.append($('<li></li>').text(source.label + (source.count > 1 ? ' (as one passage)' : '')));
+    var $item = $('<li></li>').text(source.label + (source.count > 1 ? ' (as one passage)' : ''));
+    if (assignment) {
+      var answer = assignment[source.ref];
+      $item.append($('<span class="several-sections-translation"></span>')
+        .toggleClass('is-missing', !!answer && answer.state === 'none')
+        .text(severalSectionsAssignmentText(answer, languageName)));
+    }
+    $list.append($item);
   });
-  $summary.append($list, $('<p class="preview-state-message several-sections-editions"></p>')
-    .text('Each in Sefaria’s default editions, with its own title and credit.'));
+  $summary.append($list);
+
+  var editions = outputMode === 'he'
+    ? 'Each in Sefaria’s primary edition, with its own title and credit.'
+    : 'Each with its own title and credit; a translation never fills another’s gaps.';
+  if (outputMode !== 'he' && several.coverageState === 'loading') {
+    editions = 'Checking which ' + languageName + ' translations Sefaria has for each…';
+  } else if (outputMode !== 'he' && several.coverageState === 'failed') {
+    editions = 'Couldn’t check which translations Sefaria has, so each takes Sefaria’s default translation.';
+  }
+  $summary.append($('<p class="preview-state-message several-sections-editions"></p>').text(editions));
+
+  if (assignment) {
+    var missing = several.sources.filter(function (source) {
+      return assignment[source.ref] && assignment[source.ref].state === 'none';
+    }).length;
+    if (missing && outputMode === 'en') {
+      $summary.append($('<p class="preview-state-message several-sections-missing" role="status"></p>')
+        .text((missing === 1 ? 'One section has' : missing + ' sections have') + ' no ' + languageName +
+          ' translation to insert. Choose Original with Translation in Insertion Options, or go back and leave ' +
+          (missing === 1 ? 'it' : 'them') + ' out.'));
+    }
+    if (several.mode === 'ask') $summary.append(buildSeveralSectionsRanking(several, languageName));
+    else if (contentsTranslationTotals(several.coverage).length > 1) {
+      $summary.append($('<p class="preview-state-message several-sections-mode"></p>')
+        .text('The translation with the most sections comes first (Preferences → Insertion → Several sections at once).'));
+    }
+  }
+
   if (several.confirm) {
     var $note = $('<div class="whole-section-note several-sections-long" role="status"></div>');
     $note.append($('<p class="preview-state-message"></p>').text(several.confirm.message + ' ' + several.confirm.action));
@@ -648,7 +765,68 @@ function renderSeveralSections(several) {
   }
   $('.suggestions').not('.voices-suggestions').empty().append($summary);
   $('.preview-section .preview-accordion').prop('open', true);
+  if (focusedTitle !== undefined) {
+    $('.several-translation-option').filter(function () { return $(this).attr('data-title') === focusedTitle; }).trigger('focus');
+  }
 }
+
+// "Let me choose": every translation with how many sections it has, clicked
+// in the order the reader prefers, as the Lexicon's entries are picked.
+function buildSeveralSectionsRanking(several, languageName) {
+  var totals = contentsTranslationTotals(several.coverage);
+  var count = several.sources.length;
+  var $box = $('<div class="several-sections-ranking"></div>');
+  if (!totals.length) {
+    return $box.append($('<p class="preview-state-message"></p>')
+      .text('Sefaria has no ' + languageName + ' translation of these sections.'));
+  }
+  $box.append($('<p class="several-sections-ranking-hint" id="several-sections-ranking-hint"></p>')
+    .text('Click the ' + languageName + ' translations in the order you prefer. Each section takes the first one that has all of it.'));
+  var $options = $('<ul class="lexicon-entry-list several-translations-list" role="listbox" aria-multiselectable="true" aria-labelledby="several-sections-ranking-hint"></ul>');
+  totals.forEach(function (total, index) {
+    var order = several.ranking.indexOf(total.title);
+    var counts = total.full + ' of ' + count + ' sections' + (total.partial ? ', ' + total.partial + ' in part' : '');
+    var $option = $('<li class="lexicon-entry-option several-translation-option" role="option"></li>')
+      .toggleClass('is-selected', order >= 0)
+      .attr('data-title', total.title).attr('aria-selected', order >= 0 ? 'true' : 'false').attr('tabindex', index === 0 ? '0' : '-1');
+    $option.append($('<span class="lexicon-entry-check" aria-hidden="true"></span>').text(order >= 0 ? String(order + 1) : ''),
+      $('<span class="lexicon-entry-text"></span>').append(
+        $('<span class="lexicon-entry-dict"></span>').text(total.title.trim()),
+        $('<span class="lexicon-entry-gloss"></span>').text(counts)));
+    $options.append($option);
+  });
+  $box.append($options);
+  if (!several.ranking.length) {
+    $box.append($('<p class="preview-state-message several-sections-ranking-needed"></p>').text('Choose at least one to insert.'));
+  }
+  return $box;
+}
+
+function toggleSeveralSectionsTranslation(title) {
+  var several = appMode === 'texts' && data && data.severalSections;
+  if (!several || !several.coverage) return;
+  var at = several.ranking.indexOf(title);
+  if (at >= 0) several.ranking.splice(at, 1); else several.ranking.push(title);
+  renderSeveralSections(several);
+  setFooterButtonStates();
+}
+
+$(document).on('click', '.several-translation-option', function () {
+  toggleSeveralSectionsTranslation($(this).attr('data-title'));
+});
+$(document).on('keydown', '.several-translation-option', function (event) {
+  var $options = $('.several-translation-option');
+  var at = $options.index(this);
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    toggleSeveralSectionsTranslation($(this).attr('data-title'));
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    var next = $options.eq(Math.max(0, Math.min($options.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1))));
+    $options.attr('tabindex', '-1');
+    next.attr('tabindex', '0').trigger('focus');
+  }
+});
 
 // Too long to insert without asking (the server's answer to Add Source): the
 // size, and the tickbox that confirms it.
@@ -664,6 +842,23 @@ function showSeveralSectionsConfirm(several, answer) {
 function severalSectionsAwaitConfirmation() {
   var several = appMode === 'texts' && data && data.severalSections;
   return !!(several && several.confirm && !several.confirmed);
+}
+
+// Add Source for several sections: not while Sefaria is being asked, before
+// "Let me choose" has a choice, with a section that has nothing to insert in
+// Translation only, or before a long selection's "Insert all" is ticked.
+function severalSectionsCanInsert() {
+  var several = appMode === 'texts' && data && data.severalSections;
+  if (!several || severalSectionsAwaitConfirmation()) return false;
+  if (severalSectionsOutputMode() === 'he') return true;
+  if (several.coverageState === 'loading') return false;
+  var assignment = severalSectionsAssignment(several);
+  if (!assignment) return true;
+  if (several.mode === 'ask' && !several.ranking.length && contentsTranslationTotals(several.coverage).length) return false;
+  if (severalSectionsOutputMode() === 'en' && Object.keys(assignment).some(function (ref) {
+    return assignment[ref].state === 'none';
+  })) return false;
+  return true;
 }
 
 function resolveSelectedResult(selectedRef, inputLabel, selectedVersions) {

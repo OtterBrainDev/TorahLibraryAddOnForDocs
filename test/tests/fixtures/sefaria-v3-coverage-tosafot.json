@@ -1,0 +1,104 @@
+{
+ "_note": "Sefaria’s answer to /api/v3/texts/Tosafot on Berakhot 2a:1-13?version=primary&version=english|all&fill_in_missing_segments=0&return_format=text_only, 11 December 2026; each text cut to 24 characters (edition titles whole) and other fields left out.",
+ "ref": "Tosafot on Berakhot 2a:1-13",
+ "indexTitle": "Tosafot on Berakhot",
+ "versions": [
+  {
+   "versionTitle": "Vilna Edition",
+   "language": "he",
+   "actualLanguage": "he",
+   "languageFamilyName": "hebrew",
+   "isPrimary": true,
+   "isSource": true,
+   "priority": "",
+   "text": [
+    [
+     "מאימתי קורין וכו' – פי' "
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "ליתני דשחרית ברישא – כדא"
+    ],
+    [],
+    [],
+    [
+     "אי הכי סיפא דקתני שחרית ",
+     "מברך שתים לפניה וכו' - ("
+    ],
+    [],
+    [],
+    [
+     "והא קמ\"ל דכפרה לא מעכבא "
+    ]
+   ]
+  },
+  {
+   "versionTitle": "Tosafot, Translated by Jan Buckler.",
+   "language": "en",
+   "actualLanguage": "en",
+   "languageFamilyName": "english",
+   "isPrimary": false,
+   "isSource": false,
+   "priority": 2.0,
+   "text": [
+    [
+     "FROM WHEN DOES ONE RECIT"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "[THE TANNA] SHOULD FIRST"
+    ],
+    [],
+    [],
+    [
+     "IF SO, THE END [OF THE M",
+     "[ONE RECITES] TWO BLESSI"
+    ],
+    [],
+    [],
+    [
+     "AND [THE TANNA] TEACHES "
+    ]
+   ]
+  },
+  {
+   "versionTitle": "Sefaria Community Translation",
+   "language": "en",
+   "actualLanguage": "en",
+   "languageFamilyName": "english",
+   "isPrimary": false,
+   "isSource": false,
+   "priority": "",
+   "text": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "as we find bye the tamid"
+    ],
+    [],
+    [],
+    [
+     "if you say that we are r",
+     "the seven blessings are "
+    ],
+    [],
+    [],
+    [
+     "and if youll say we alre"
+    ]
+   ]
+  }
+ ]
+}

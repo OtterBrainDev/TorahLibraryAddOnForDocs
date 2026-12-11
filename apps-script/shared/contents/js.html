@@ -93,4 +93,100 @@ function contentsAllOfEntry(response) {
     sources: entries.map(function (entry) { return { ref: entry.ref, label: entry.label, count: 1 }; })
   };
 }
+
+// ── Which translation each section gets ──────────────────────────────────
+// `coverage` is getSectionsTranslationCoverage's answer: for each section,
+// how many of its passages each translation has text for, out of `segments`.
+// Preferences → Insertion → Several sections at once picks the mode:
+// "most_coverage" ranks the translations itself (contentsRankByCoverage),
+// "ask" takes the reader's ranking. Either way assignSectionTranslations
+// gives each section the first translation in the ranking that has all of it.
+
+function contentsCoverageSections(coverage) {
+  return coverage && Array.isArray(coverage.sections) ? coverage.sections : [];
+}
+
+function contentsCoverageFull(section, title) {
+  return !!(section && section.checked && section.segments > 0 && section.editions &&
+    section.editions[title] >= section.segments);
+}
+
+function contentsCoveragePriority(coverage, title) {
+  return Number(coverage && coverage.priority && coverage.priority[title]) || 0;
+}
+
+// Every translation that has text for any section: { title, full, partial },
+// those with most sections in full first, then in part, then Sefaria's
+// priority, then by title.
+function contentsTranslationTotals(coverage) {
+  var totals = {};
+  contentsCoverageSections(coverage).forEach(function (section) {
+    if (!section || !section.checked || !section.editions) return;
+    Object.keys(section.editions).forEach(function (title) {
+      if (!(section.editions[title] > 0)) return;
+      var total = totals[title] || (totals[title] = { title: title, full: 0, partial: 0 });
+      if (contentsCoverageFull(section, title)) total.full += 1; else total.partial += 1;
+    });
+  });
+  return Object.keys(totals).map(function (title) { return totals[title]; }).sort(function (a, b) {
+    return b.full - a.full || b.partial - a.partial ||
+      contentsCoveragePriority(coverage, b.title) - contentsCoveragePriority(coverage, a.title) ||
+      (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
+  });
+}
+
+// Most coverage first: the translation that has the most sections in full;
+// then, of the sections still without one, the translation that has the most
+// of those; and so on, until no translation has any of the rest in full.
+// Ties: more sections in part, then Sefaria's priority, then the title.
+function contentsRankByCoverage(coverage) {
+  var sections = contentsCoverageSections(coverage);
+  var totals = contentsTranslationTotals(coverage);
+  var left = sections.filter(function (section) { return section && section.checked; });
+  var ranking = [];
+  while (left.length) {
+    var best = null;
+    var bestCount = 0;
+    totals.forEach(function (total) {
+      if (ranking.indexOf(total.title) >= 0) return;
+      var count = left.filter(function (section) { return contentsCoverageFull(section, total.title); }).length;
+      if (count > bestCount) { best = total.title; bestCount = count; }
+    });
+    if (!best) break;
+    ranking.push(best);
+    left = left.filter(function (section) { return !contentsCoverageFull(section, best); });
+  }
+  return ranking;
+}
+
+// Each section's translation, in the sections' order:
+// { ref, title, covered, segments, state } where state is "full", "partial"
+// (the translation has only `covered` of its `segments` passages), "none" (no
+// translation in the language) or "unknown" (not checked: Sefaria's default).
+// A section no ranked translation has in full takes, under "most_coverage",
+// the translation with the most of it; under "ask", the first ranked one with
+// any of it.
+function assignSectionTranslations(coverage, ranking, mode) {
+  var order = Array.isArray(ranking) ? ranking : [];
+  return contentsCoverageSections(coverage).map(function (section) {
+    var answer = { ref: section.ref, title: '', covered: 0, segments: section.segments || 0, state: 'unknown' };
+    if (!section.checked) return answer;
+    var editions = section.editions || {};
+    var title = order.filter(function (candidate) { return contentsCoverageFull(section, candidate); })[0];
+    if (!title) {
+      var candidates = mode === 'ask'
+        ? order.filter(function (candidate) { return editions[candidate] > 0; }).slice(0, 1)
+        : Object.keys(editions).filter(function (candidate) { return editions[candidate] > 0; }).sort(function (a, b) {
+          return editions[b] - editions[a] ||
+            contentsCoveragePriority(coverage, b) - contentsCoveragePriority(coverage, a) || (a < b ? -1 : a > b ? 1 : 0);
+        });
+      title = candidates[0];
+    }
+    if (!title) { answer.state = 'none'; return answer; }
+    answer.title = title;
+    answer.covered = Math.min(editions[title] || 0, answer.segments);
+    answer.state = contentsCoverageFull(section, title) ? 'full' : 'partial';
+    return answer;
+  });
+}
 </script>

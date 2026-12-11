@@ -41,15 +41,18 @@ function textsInsertOptions() {
   };
 }
 
-// Several sections, each its own source, in the summary's order. The server
-// fetches and checks them all before writing any; too long, it asks first
+// Several sections, each its own source, in the summary's order, each in the
+// translation the summary names. The server fetches and checks them all
+// before writing any; too long, it asks first
 // (showSeveralSectionsConfirm). Each inserted source is recorded in Recent as
 // itself.
 function insertSeveralSections(several) {
-  if (severalSectionsAwaitConfirmation()) return;
+  if (!severalSectionsCanInsert()) return;
   var refs = several.sources.map(function (source) { return source.ref; });
   var options = textsInsertOptions();
   options.confirmLong = several.confirmed === true;
+  // The translation the summary shows for each section.
+  options.translations = severalSectionsTranslations(several);
   clearInsertWarning();
   showBusyOverlay('insert');
   google.script.run.withSuccessHandler(function (result) {
@@ -68,7 +71,7 @@ function insertSeveralSections(several) {
 function setFooterButtonStates() {
   var canInsert = !!((appMode === 'voices' && selectedVoiceItem && selectedVoiceItem.ref) ||
                      (appMode === 'texts' && hasResolvedReference && data && data.ref && !wholeSectionAwaitsConfirmation()) ||
-                     (appMode === 'texts' && data && data.severalSections && !severalSectionsAwaitConfirmation()) ||
+                     (appMode === 'texts' && data && data.severalSections && severalSectionsCanInsert()) ||
                      (appMode === 'lexicon' && selectedLexiconItem && selectedLexiconItem.headWord &&
                       selectedLexiconEntries().length > 0));
   var canOpen = !!((appMode === 'voices' && selectedVoiceItem && selectedVoiceItem.url) ||

@@ -207,6 +207,8 @@ against the screenshot taken before the push.
 | F10k | Select several long parts (e.g. three chapters of *Or HaChaim on Genesis*) and Add Source | Add Source asks first: *These 3 sections come to … lines, about … characters…* with **Insert all 3 sections** to tick; nothing is written until it is ticked. Past the ceiling, *…too long to insert at once* and nothing is fetched |
 | F10l | Turn off the network (or choose a section Sefaria has no text for) after selecting several, then Add Source | A message names the section; **nothing** is written to the document, not even the sections before it |
 | F10m | In the Slides add-on, open `Tosafot on Berakhot 2a` | No **Browse…** and no **All of …** entry; one line opens as before |
+| F10n | `Tosafot on Berakhot 2a` → **Browse…** → **Select multiple**; click *Line 1* and *Line 10* only; **Send 2 to sidebar**. Display *Original with Translation*; Preferences → Insertion → Several sections at once on **The one with the most sections first** (the default) | The summary first says it is checking, then names *Tosafot, Translated by Jan Buckler.* under both sections; Add Source inserts each in it, credited to it, with the Vilna Edition above. Note how long the check takes |
+| F10o | Preferences → Insertion → Several sections at once → **Let me choose, in order**; Save; repeat F10n. Click *Sefaria Community Translation*, then *Tosafot, Translated by Jan Buckler.*; Add Source. Then Display *Translation* only, with a selection that includes a section with no English translation | Add Source is disabled until a translation is clicked; each shows how many sections it has (Buckler *2 of 2 sections*, Community *1 of 2 sections*). Line 1 takes Buckler (Community has no comment on it), Line 10 Community, each credited as such. With Translation only, the summary names the section with none and Add Source stays disabled |
 | F11 | `Shulchan Arukh, Orach Chayim 669` | Inserts in full: Hebrew, translation and credit |
 | F12 | `Siddur Rashi 308` (a text with no translation) | Hebrew alone, no empty *(Translation)* heading; its title reads רש"י, not `&quot;` |
 | F13 | `Psalms 23:5-6` in Hebrew, Hebrew Punctuation on (the default edition, *Miqra according to the Masorah*, puts a thin space `&thinsp;` before each paseq ׀; `Exodus 20:4` has several) | No literal `&thinsp;` (or any `&…;`) in the document; a space, then the paseq |
@@ -614,7 +616,7 @@ For anything that fails, the useful report is:
    in place from version 1.0), the
    interface (Simple / Everything) and the scan mode in effect
 
-State the version too: **2.0.0, schema 36**, and the exact tested commit. "It broke" is not checkable
+State the version too: **2.0.0, schema 37**, and the exact tested commit. "It broke" is not checkable
 later; the version and the check id are.
 
 ---

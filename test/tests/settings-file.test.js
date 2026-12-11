@@ -283,7 +283,7 @@ test('Factory applies the complete preset while preserving inactive profiles, hi
   };
   const { ctx, props, calls } = load(initial);
   const preset = vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx);
-  assert.equal(Object.keys(preset).length, 115);
+  assert.equal(Object.keys(preset).length, 116);
   const result = ctx.restorePreferencePreset('factory', 'p1');
   assert.equal(result.uiMode, 'simple');
   assert.equal(result.preferences.source_notes_mode, 'separate');
@@ -341,4 +341,15 @@ test('the Slides settings: in the Search part, never in a profile, and only valu
   for (const bad of ['150', '4050', '1025', 'lots', '']) {
     assert.ok(!ctx.settingsFileValueOk_('slides_insert_warning_chars', bad, defaults), bad);
   }
+});
+
+test('several sections’ translation choice: in the Text and layout part, in a profile, and only its two values', () => {
+  const { ctx } = load();
+  const defaults = ctx.getDefaultPreferences();
+  const key = 'several_sections_translation';
+  assert.equal(ctx.settingsFileGroupOf_(key), 'text');
+  assert.ok(ctx.settingsFileKeys_().includes(key));
+  assert.ok(ctx.settingsProfileKeys_().includes(key), 'part of a profile');
+  for (const value of ['most_coverage', 'ask']) assert.ok(ctx.settingsFileValueOk_(key, value, defaults), value);
+  for (const bad of ['', 'Ask', 'most', 'true']) assert.ok(!ctx.settingsFileValueOk_(key, bad, defaults), bad);
 });

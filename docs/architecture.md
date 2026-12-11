@@ -102,7 +102,13 @@ controls inline.
     Contents tab (`getContents`, in `sefaria-fetch.gs`); *Send to sidebar*
     adds `selectedRefs`, `contentsRef` and `contentsTitle` to the hand-off,
     and the sidebar inserts them with `insertReferences` (`insertion.gs`),
-    which fetches and checks every section before writing any.
+    which fetches and checks every section before writing any. Before that
+    the sidebar asks `getSectionsTranslationCoverage` (`sefaria-fetch.gs`,
+    one `text_only` request a section) which translations each has, ranks
+    them (`contentsRankByCoverage` / `assignSectionTranslations` in
+    `shared/contents/js.html`, by `several_sections_translation`) and sends
+    `translations: {ref: versionTitle}`; a reply in another edition stops the
+    insert before any write.
   - `first-run.gs` — first-run setup and the Simple / Full interface mode
     (`ui_mode`), including the Simple menu and switching between modes.
   - `factory-preferences.gs` — the 1.0-style Factory preset, reusable profile

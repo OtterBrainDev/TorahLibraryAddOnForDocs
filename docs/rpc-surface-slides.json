@@ -198,6 +198,11 @@
       "definedIn": "apps-script-slides/core/server/sefaria-fetch.gs"
     },
     {
+      "name": "getSectionsTranslationCoverage",
+      "arity": 2,
+      "definedIn": "apps-script-slides/core/server/sefaria-fetch.gs"
+    },
+    {
       "name": "insertReferences",
       "arity": 2,
       "definedIn": "apps-script-slides/server/slides-host.gs"

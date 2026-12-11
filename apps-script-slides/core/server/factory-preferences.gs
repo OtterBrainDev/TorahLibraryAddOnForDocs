@@ -117,7 +117,8 @@ const FACTORY_PREFERENCE_VALUES_ = Object.freeze({
   "insert_from_selection_replace": "true",
   "auto_scale_hebrew": "false",
   "slides_insert_target": "current_slide",
-  "slides_insert_warning_chars": "1000"
+  "slides_insert_warning_chars": "1000",
+  "several_sections_translation": "most_coverage"
 });
 
 function writeActiveProfileDefaults_(expectedProfile, values, preset) {

@@ -182,6 +182,12 @@ function getUnavailablePreviewVersions(response, versions, outputMode) {
 // old, partially successful payload is not enough for the newly chosen mode.
 function refreshPreviewForOutputMode() {
   if (appMode !== 'texts') return;
+  // Several sections: their translations follow Display (none for Original).
+  if (data && data.severalSections) {
+    renderSeveralSections(data.severalSections);
+    setFooterButtonStates();
+    return;
+  }
   if (!hasResolvedReference || !data || !data.ref) {
     if (selectedRefValue) refreshSelectedResult();
     return;

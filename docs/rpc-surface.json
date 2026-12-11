@@ -338,6 +338,11 @@
       "definedIn": "apps-script/server/sefaria-fetch.gs"
     },
     {
+      "name": "getSectionsTranslationCoverage",
+      "arity": 2,
+      "definedIn": "apps-script/server/sefaria-fetch.gs"
+    },
+    {
       "name": "insertReferences",
       "arity": 2,
       "definedIn": "apps-script/server/insertion.gs"

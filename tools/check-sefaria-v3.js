@@ -42,7 +42,7 @@ const ctx = {
     computeDigest: (algorithm, value) => Array.from(crypto.createHash(algorithm).update(value).digest()),
     base64EncodeWebSafe: (bytes) => Buffer.from(bytes).toString('base64url'),
   },
-  UrlFetchApp: { fetch: fetchResponse },
+  UrlFetchApp: { fetch: fetchResponse, fetchAll: (requests) => requests.map((request) => fetchResponse(request.url)) },
   PropertiesService: { getUserProperties: () => ({ getProperties: () => ({}), getProperty: () => null }) },
   CacheService: { getUserCache: () => ({ get: (key) => cache[key] || null, put: (key, value) => { cache[key] = value; } }) },
 };
@@ -195,6 +195,38 @@ check('tiers: Pesach Haggadah pairs its parts', () => {
   const tier = ctx.resolveSefariaTextRef_('Pesach Haggadah', true).resolved;
   assert.equal(tier && tier.contentsOf, 'tier');
   return { ref: tier.ref, labels: Array.from(tier.bookContents, (e) => e.label) };
+});
+// Which translation each of several sections takes (getSectionsTranslationCoverage).
+check('coverage: Tosafot on Berakhot 2a, lines 1 and 10, in English', () => {
+  const answer = ctx.getSectionsTranslationCoverage(['Tosafot on Berakhot 2a:1', 'Tosafot on Berakhot 2a:10', 'Tosafot on Berakhot 2a'], { language: 'en' });
+  assert.equal(answer.incomplete, false);
+  const [one, ten, whole] = answer.sections;
+  const buckler = 'Tosafot, Translated by Jan Buckler.';
+  const community = 'Sefaria Community Translation';
+  assert.deepEqual([one.checked, one.segments, one.editions[buckler], one.editions[community]], [true, 1, 1, undefined]);
+  assert.deepEqual([ten.segments, ten.editions[buckler], ten.editions[community]], [2, 2, 2]);
+  assert.deepEqual([whole.segments, whole.editions[buckler], whole.editions[community]], [5, 5, 4], 'the whole amud, as inserted');
+  return { sections: Array.from(answer.sections, (s) => ({ ref: s.ref, segments: s.segments, editions: s.editions })) };
+});
+check('coverage: a section fetched in its chosen translation answers under that exact title', () => {
+  for (const [ref, title] of [
+    ['Tosafot on Berakhot 2a:1', 'Tosafot, Translated by Jan Buckler.'],
+    ['Tosafot on Berakhot 2a:10', 'Sefaria Community Translation'],
+    ['Tosafot on Berakhot 2a', 'Sefaria Community Translation'],
+  ]) {
+    const d = ctx.findReference(ref, { en: title });
+    assert.equal(d.versionTitle, title, ref);
+  }
+  return { ok: true };
+});
+check('coverage: Genesis 2 and 4 in French', () => {
+  const answer = ctx.getSectionsTranslationCoverage(['Genesis 2', 'Genesis 4'], { language: 'fr' });
+  assert.equal(answer.incomplete, false);
+  for (const section of answer.sections) {
+    assert.ok(section.checked && section.segments > 0, section.ref);
+    assert.ok(Object.keys(section.editions).length > 0, section.ref + ': no French edition');
+  }
+  return { sections: Array.from(answer.sections, (s) => ({ ref: s.ref, segments: s.segments, editions: s.editions })) };
 });
 check('structural heading without arbitrary chapter', () => {
   const before = requests.length;

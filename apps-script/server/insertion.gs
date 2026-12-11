@@ -1491,13 +1491,16 @@ function severalSectionsMessage_(sources, segments, characters, size) {
  * Then they go one after another at the cursor or selection, as one source
  * would, an empty paragraph between them.
  *
- * Each is fetched in its own default editions and credited as such: no gap
- * is filled from another edition (hard rule 9).
+ * Each is fetched in Sefaria's primary edition and the translation chosen
+ * for it (`opts.translations`), else Sefaria's default, and credited as such:
+ * no gap is filled from another edition (hard rule 9), and a reply in another
+ * translation than the one chosen stops the insert.
  *
  * @param {string[]} refs  At most SEVERAL_SECTIONS_MAX_.
  * @param {Object} opts    insertReference's options, the same for every
- *        source, and `sessionId` (the sidebar's fetch-time overrides) and
- *        `confirmLong` (the reader ticked "Insert all").
+ *        source, and `sessionId` (the sidebar's fetch-time overrides),
+ *        `confirmLong` (the reader ticked "Insert all") and `translations`
+ *        ({ ref: versionTitle }, the sidebar's choice for each section).
  * @return {{inserted: string[], notice: string}|{needsConfirm: true, size: string,
  *         message: string, action: string, confirmLabel: string}} Above the
  *         size limit without `confirmLong`, nothing is inserted and the answer
@@ -1535,10 +1538,21 @@ function insertReferences(refs, opts) {
     typography.sourceNotesMode = normalizeSourceNotesMode_(options.sourceNotesMode);
   }
 
+  // The translation chosen for each section (getSectionsTranslationCoverage,
+  // then Most coverage or the reader's ranking); none: Sefaria's default.
+  const chosen = options.translations && typeof options.translations === 'object' ? options.translations : {};
   const sources = list.map(function (ref) {
-    const data = options.sessionId ? findReferenceForSidebar(ref, null, options.sessionId) : findReference(ref);
+    const title = Object.prototype.hasOwnProperty.call(chosen, ref) && typeof chosen[ref] === 'string' &&
+      chosen[ref].length <= 300 && chosen[ref].trim() ? chosen[ref] : '';
+    const versions = title ? { en: title } : null;
+    const data = options.sessionId ? findReferenceForSidebar(ref, versions, options.sessionId) : findReference(ref, versions || undefined);
     if (!data || !data.ref || (data.wholeSection && data.wholeSection.size === 'tooLong')) {
       throw new Error('Sefaria has no text to insert for ' + ref + '. Nothing was inserted.');
+    }
+    // Never another edition in its place, under its credit (hard rule 9).
+    if (title && data.versionTitle !== title) {
+      throw new Error(ref + ': Sefaria didn’t send the translation chosen for it (' + title.trim() +
+        '). Nothing was inserted. Try again, or choose another translation.');
     }
     let language;
     try {

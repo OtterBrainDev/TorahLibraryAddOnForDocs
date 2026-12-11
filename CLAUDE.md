@@ -150,7 +150,7 @@ follows it:
   it is told about.
 - **`prefsSchemaVersion` moves on its own clock:** with every migration, in
   that migration's commit (hard rule 1), and never resets. The version moves
-  at release. A listed copy that names both (`2.0.0, schema 36`) is checked
+  at release. A listed copy that names both (`2.0.0, schema 37`) is checked
   for both.
 - **Dated records keep their number:** a CHANGELOG heading, a past build's
   live test checklist, a design doc's target. Don't list them, and don't
@@ -207,7 +207,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1342 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1354 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -221,7 +221,9 @@ and fix it before touching the feature you came to change.
   key has a defined canonical default. Schema 33 supplies the existing Voices
   and Lexicon workflow defaults and repairs only their old generated
   `undefined` sentinel, preserving valid saved choices. Schema 36 gives the
-  Slides add-on's two settings their defaults and keeps a stored choice.
+  Slides add-on's two settings their defaults and keeps a stored choice;
+  schema 37 gives `several_sections_translation` its default, `most_coverage`,
+  and keeps a stored choice.
 - `menu-layout.test.js` — the customizable add-on menu: default layout
   matches the pre-customization menu, Preferences and Help are always last,
   dividers collapse, stored layouts are normalized; the Menu Bar's labelled
@@ -233,7 +235,8 @@ and fix it before touching the feature you came to change.
   trips; an import writes only `SETTINGS` keys with valid values, only the
   parts ticked and only what differs, refuses foreign, broken or newer files,
   and takes a file's interface mode through the Interface switch; Reset To
-  Defaults leaves one menu, the one for the interface in use.
+  Defaults leaves one menu, the one for the interface in use. The several
+  sections translation choice is in *Text and layout* and in a profile.
 - `extended-gemara.test.js`, `format-data-for-pesukim.test.js` — the
   regressions named in `docs/regression-log.md`, and a spanning range's
   headings: the level Sefaria nests the range by (the first address where
@@ -368,6 +371,12 @@ and fix it before touching the feature you came to change.
   passage), long ones held until *Insert all N sections* is ticked; Add
   Source sends them to `insertReferences`; a host that says no
   (`severalSectionsAllowed`, Slides) shows neither *All of …* nor *Browse…*.
+  The summary checks each section's translations
+  (`getSectionsTranslationCoverage`) and names the one each takes: the most
+  sections first, or, with *Let me choose*, the reader's clicked order (Add
+  Source off until one is clicked); Translation only with a section that
+  has none keeps Add Source off; an unanswered check takes Sefaria's default
+  and says so; Add Source sends `translations`.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
@@ -444,7 +453,16 @@ and fix it before touching the feature you came to change.
   fetches; inserted in order at one place, each with its own title and
   credit. `getContents` answers a book's or part's contents for the Library
   window; `mergeContentsSelection` joins list neighbours into a range and
-  `contentsAllOfEntry` offers a tier of 2–20 openable parts.
+  `contentsAllOfEntry` offers a tier of 2–20 openable parts. Which
+  translation each section takes (captured `text_only` reply,
+  `fixtures/sefaria-v3-coverage-tosafot.json`): `getSectionsTranslationCoverage`
+  counts a translation's passages where the primary edition has text, asks
+  for the language's own families only, and a section unanswered or answered
+  for another ref is unknown; `contentsRankByCoverage` puts the most whole
+  sections first (ties: in part, Sefaria's priority), `assignSectionTranslations`
+  gives each section the first ranked translation that has all of it; a
+  section is fetched in its translation, and a reply in another is refused
+  before any write. Live: `node tools/check-sefaria-v3.js coverage`.
 - `sefaria-unavailable.test.js` — "couldn't reach Sefaria" and a find-refs
   timeout throw, instead of reading as "no match" / "no citations".
 - `sefaria-v3.test.js` — real captured v3 and Ref payloads, exact editions and

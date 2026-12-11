@@ -51,13 +51,38 @@ is a fix; the second follows each style's tradition where readings differ.
 - **How they are inserted.** **Add Source** fetches every section first and
   checks each against **Display** (Translation needs a translation in each);
   if any fails, nothing is written and the message names the section. Each is
-  inserted in Sefaria's default editions for it and credited as such:
-  choosing one translation for several sections isn't offered yet. Above the
+  inserted in Sefaria's primary edition for its original, with the translation
+  chosen for it (next item), and credited as such. Above the
   same size limit as a whole part, summed (150 lines or 60,000 characters),
   the sidebar asks first with **Insert all 3 sections**; above 600 lines or
   250,000 characters it isn't inserted. Each section is recorded in **Recent**
   as itself. Not in the Slides add-on yet: its sidebar has no **Browse…** and
   no *All of …*.
+- **New: which translation each section gets (schema 37).** The summary
+  checks which translations, in the sidebar's translation language, Sefaria
+  has for each section, and names the one each will take. Preferences →
+  Insertion → **Several sections at once** chooses how:
+  - **The one with the most sections first** (the default): the translation
+    that has the most sections whole comes first, then the one with the most
+    of the rest, and so on. A section no translation has whole takes the one
+    with the most of it, and the summary says so (*1 of 2 passages
+    translated*).
+  - **Let me choose, in order**: the summary lists the translations with how
+    many sections each has (*4 of 5 sections, 1 in part*); click them in the
+    order you prefer. Each section takes the first one that has all of it.
+
+  A translation never fills another's gaps: each section is inserted in one
+  translation, under that translation's credit. A section with no translation
+  in the language inserts its original only with Original with Translation,
+  and blocks **Add Source** with Translation only, saying which. If Sefaria
+  can't say which translations it has, each section takes Sefaria's default,
+  as before, and the summary says so. If Sefaria sends a section in another
+  translation than the one chosen, nothing is inserted.
+- **Migration, schema 37.** Everyone gets *The one with the most sections
+  first*, the new behavior; a stored choice is kept. The setting is part of a
+  settings profile and of a settings file's *Text and layout* part. Nothing
+  else changes for existing users: until now, several sections at once
+  weren't available.
 
 ### Siddurim and other books with named parts, tier by tier
 

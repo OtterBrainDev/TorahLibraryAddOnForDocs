@@ -299,7 +299,10 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
    Session Library window, where **Select multiple** sends several sections
    back; either shows a summary, and Add Source inserts them in order through
    `insertReferences`, which writes nothing if one fails
-   (`multi-section-insert.test.js`).
+   (`multi-section-insert.test.js`). The summary names each section's
+   translation, from `getSectionsTranslationCoverage` and the
+   `several_sections_translation` preference (schema 37): the one with the
+   most sections first, or the reader's order.
    With a language selected in **A א**, a hit in a translation proves its
    language; rows of unknown language stay listed while
    `getSearchTranslationMatches` checks them, twelve a request, and only a

@@ -714,7 +714,7 @@ test('schema 36 gives the Slides add-on\'s two settings their defaults and keeps
   unset.context.runUserPreferenceMigrationsIfNeeded_();
   assert.equal(unset.userProperties.getProperty('slides_insert_target'), 'current_slide');
   assert.equal(unset.userProperties.getProperty('slides_insert_warning_chars'), '1000');
-  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '36');
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '37');
   assert.equal(unset.context.migrateToV36_(unset.userProperties), false);
 
   const chosen = loadMigrations({ prefs_schema_version: '35', slides_insert_target: 'new_slide', slides_insert_warning_chars: '2500' });
@@ -725,6 +725,19 @@ test('schema 36 gives the Slides add-on\'s two settings their defaults and keeps
   const defaults = unset.context.getDefaultPreferences();
   assert.equal(defaults.slides_insert_target, 'current_slide');
   assert.equal(defaults.slides_insert_warning_chars, '1000');
+});
+
+test('schema 37: several sections take the translation with the most sections first, unless one was chosen', () => {
+  const unset = loadMigrations({ prefs_schema_version: '36' });
+  unset.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(unset.userProperties.getProperty('several_sections_translation'), 'most_coverage');
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '37');
+  assert.equal(unset.context.migrateToV37_(unset.userProperties), false);
+
+  const chosen = loadMigrations({ prefs_schema_version: '36', several_sections_translation: 'ask' });
+  chosen.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(chosen.userProperties.getProperty('several_sections_translation'), 'ask');
+  assert.equal(chosen.context.getDefaultPreferences().several_sections_translation, 'most_coverage');
 });
 
 test('the Slides settings are read as the slider and the two targets can hold them', () => {

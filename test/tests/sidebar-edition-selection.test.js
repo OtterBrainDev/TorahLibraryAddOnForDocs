@@ -120,6 +120,7 @@ function load() {
       withSuccessHandler(ok) { return { withFailureHandler(fail) { return {
         findReferenceForSidebar(ref, versions, session) { calls.push({ name: 'fetch', ref, versions, session, ok, fail }); },
         setSidebarSessionState(session, payload) { calls.push({ name: 'save', session, payload, ok, fail }); },
+        getSectionsTranslationCoverage(refs, opts) { calls.push({ name: 'coverage', refs, opts, ok, fail }); },
       }; } }; },
     } } },
   };
@@ -133,7 +134,7 @@ function load() {
     applyEffectivePreferencesToUI() { if (ctx.activeTranslationOptions) ctx.activeTranslationOptions.refresh(); },
     refreshSidebarLivePreview() { if (ctx.hasResolvedReference) ctx.updateSuggestion(ctx.data, ctx.data.ref); },
     sidebarSessionId: 'session-one', selectedRefValue: 'Genesis 1:1',
-    selectedResultSummary: { label: 'Genesis 1:1' },
+    selectedResultSummary: { label: 'Genesis 1:1' }, setFooterButtonStates() {},
   });
   const schedule = body('sidebar/js/composition-controls.html').match(/var SELECTED_RESULT_REFRESH_DELAY_MS[\s\S]*?\n}\n/)[0];
   vm.runInContext(schedule, ctx);
@@ -142,7 +143,8 @@ function load() {
   const outputEnd = bindings.indexOf('\n});', outputStart) + '\n});'.length;
   vm.runInContext(bindings.slice(outputStart, outputEnd), ctx);
   const fetches = () => calls.filter((c) => c.name === 'fetch');
-  return { ctx, ...dom, calls, insertStates, fetches, tick() {
+  const coverage = () => calls.filter((c) => c.name === 'coverage');
+  return { ctx, ...dom, calls, insertStates, fetches, coverage, tick() {
     const entry = timers.entries().next().value;
     assert.ok(entry, 'a refresh timer is pending');
     timers.delete(entry[0]); entry[1]();
@@ -706,6 +708,13 @@ const prepTier = (names = ['Modeh Ani', 'Netilat Yadayim', 'Asher Yatzar']) => (
   bookContents: names.map((name) => ({ ref: PREP + ', ' + name, label: name })),
 });
 
+// What getSectionsTranslationCoverage answers for the three prayers.
+const prepCoverage = () => ({ language: 'en', incomplete: false, priority: { 'Metsudah Siddur': 0, Community: 0 }, sections: [
+  { ref: PREP + ', Modeh Ani', checked: true, segments: 1, editions: { 'Metsudah Siddur': 1, Community: 1 } },
+  { ref: PREP + ', Netilat Yadayim', checked: true, segments: 1, editions: { 'Metsudah Siddur': 1 } },
+  { ref: PREP + ', Asher Yatzar', checked: true, segments: 2, editions: { Community: 1 } },
+] });
+
 test('a tier of passages offers “All of …”, a summary of its parts that Add Source inserts', () => {
   const env = load();
   env.ctx.resolveSelectedResult(PREP, PREP);
@@ -721,7 +730,20 @@ test('a tier of passages offers “All of …”, a summary of its parts that Ad
   const summary = env.$('.several-sections');
   assert.equal(summary.find('.several-sections-heading').text(), '3 sections selected. They will be inserted in this order:');
   assert.deepEqual(summary.find('li').map(function () { return this.textContent; }).get(), ['Modeh Ani', 'Netilat Yadayim', 'Asher Yatzar']);
-  assert.match(summary.text(), /Each in Sefaria’s default editions, with its own title and credit\./);
+  // Which English translations Sefaria has for each: Add Source waits for it.
+  assert.equal(env.$('.several-sections-editions').text(), 'Checking which English translations Sefaria has for each…');
+  assert.deepEqual(env.coverage()[0].refs, prepTier().bookContents.map((e) => e.ref));
+  assert.deepEqual(JSON.parse(JSON.stringify(env.coverage()[0].opts)), { language: 'en' });
+  assert.equal(env.ctx.severalSectionsCanInsert(), false);
+  env.coverage()[0].ok(prepCoverage());
+  // Most coverage first: Metsudah has two in full; Asher Yatzar, in neither in
+  // full, takes the one with most of it, and says how much.
+  assert.deepEqual(env.$('.several-sections-list li').map(function () { return this.textContent; }).get(),
+    ['Modeh AniMetsudah Siddur', 'Netilat YadayimMetsudah Siddur', 'Asher YatzarCommunity (1 of 2 passages translated)']);
+  assert.match(env.$('.several-sections').text(), /Each with its own title and credit; a translation never fills another’s gaps\./);
+  assert.equal(env.ctx.severalSectionsCanInsert(), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.ctx.severalSectionsTranslations(env.ctx.data.severalSections))), {
+    [PREP + ', Modeh Ani']: 'Metsudah Siddur', [PREP + ', Netilat Yadayim']: 'Metsudah Siddur', [PREP + ', Asher Yatzar']: 'Community' });
   assert.deepEqual(env.ctx.data.severalSections.sources.map((s) => s.ref), prepTier().bookContents.map((e) => e.ref));
   assert.equal(env.ctx.hasResolvedReference, false, 'not one passage');
   assert.equal(env.ctx.selectedRefValue, null, 'an options refresh fetches nothing');
@@ -739,7 +761,7 @@ test('a run of neighbours is one passage; a long answer waits for its tickbox', 
   const env = load();
   env.ctx.showSeveralSections([{ ref: 'Tosafot on Berakhot 2a:1', label: 'Line 1', count: 1 },
     { ref: 'Tosafot on Berakhot 2a:7-13', label: 'Line 7 – Line 13', count: 3 }], 'Tosafot on Berakhot 2a', 'Tosafot on Berakhot 2a');
-  assert.deepEqual(env.$('.several-sections li').map(function () { return this.textContent; }).get(),
+  assert.deepEqual(env.$('.several-sections-list li').map(function () { return this.textContent; }).get(),
     ['Line 1', 'Line 7 – Line 13 (as one passage)']);
   const several = env.ctx.data.severalSections;
   assert.equal(env.ctx.severalSectionsAwaitConfirmation(), false);
@@ -767,9 +789,75 @@ test('a host that can’t insert several sections offers neither “All of …�
   assert.equal(env.$('.contents-browse').length, 0);
 });
 
+test('“Let me choose”: the translations with their counts, picked in order; each section takes the first with all of it', () => {
+  const env = load();
+  env.ctx.effectivePreferences = { several_sections_translation: 'ask' };
+  env.ctx.showSeveralSections(prepTier().bookContents.map((e) => ({ ref: e.ref, label: e.label, count: 1 })), 'Preparatory Prayers', PREP);
+  env.coverage()[0].ok(prepCoverage());
+  const options = () => env.$('.several-translation-option').map(function () {
+    return [this.getAttribute('data-title'), this.querySelector('.lexicon-entry-check').textContent, this.querySelector('.lexicon-entry-gloss').textContent];
+  }).get();
+  assert.deepEqual(options(), [['Metsudah Siddur', '', '2 of 3 sections'], ['Community', '', '1 of 3 sections, 1 in part']]);
+  assert.equal(env.$('.several-sections-ranking-needed').text(), 'Choose at least one to insert.');
+  assert.equal(env.ctx.severalSectionsCanInsert(), false, 'nothing picked yet');
+
+  env.ctx.toggleSeveralSectionsTranslation('Community');
+  env.ctx.toggleSeveralSectionsTranslation('Metsudah Siddur');
+  assert.deepEqual(options().map((o) => o[1]), ['2', '1']);
+  assert.equal(env.ctx.severalSectionsCanInsert(), true);
+  assert.deepEqual(env.$('.several-sections-list li').map(function () { return this.textContent; }).get(),
+    ['Modeh AniCommunity', 'Netilat YadayimMetsudah Siddur', 'Asher YatzarCommunity (1 of 2 passages translated)']);
+
+  // Only Metsudah picked: Asher Yatzar has none of it, so the original alone.
+  env.ctx.toggleSeveralSectionsTranslation('Community');
+  assert.deepEqual(options().map((o) => o[1]), ['1', '']);
+  assert.equal(env.$('.several-sections-list li').get(2).textContent, 'Asher Yatzarno English translation: original only');
+});
+
+test('several sections and Display: Original needs no translation; Translation stops at a section without one', () => {
+  const env = load();
+  env.ctx.showSeveralSections(prepTier().bookContents.map((e) => ({ ref: e.ref, label: e.label, count: 1 })), 'Preparatory Prayers', PREP);
+  const coverage = prepCoverage();
+  coverage.sections[2].editions = {};
+  env.coverage()[0].ok(coverage);
+  assert.equal(env.$('.several-sections-list li').get(2).textContent, 'Asher Yatzarno English translation: original only');
+  assert.equal(env.ctx.severalSectionsCanInsert(), true);
+
+  env.change('.output-mode-selection', 'en');
+  assert.equal(env.$('.several-sections-list li').get(2).textContent, 'Asher Yatzarno English translation');
+  assert.match(env.$('.several-sections-missing').text(), /^One section has no English translation to insert\./);
+  assert.equal(env.ctx.severalSectionsCanInsert(), false);
+
+  env.change('.output-mode-selection', 'he');
+  assert.deepEqual(env.$('.several-sections-list li').map(function () { return this.textContent; }).get(), ['Modeh Ani', 'Netilat Yadayim', 'Asher Yatzar']);
+  assert.equal(env.$('.several-sections-editions').text(), 'Each in Sefaria’s primary edition, with its own title and credit.');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.ctx.severalSectionsTranslations(env.ctx.data.severalSections))), {});
+  assert.equal(env.ctx.severalSectionsCanInsert(), true);
+});
+
+test('several sections when Sefaria can’t say which translations it has: each takes Sefaria’s default', () => {
+  for (const reply of ['fail', 'unchecked']) {
+    const env = load();
+    env.ctx.showSeveralSections(prepTier().bookContents.slice(0, 2).map((e) => ({ ref: e.ref, label: e.label, count: 1 })), 'Preparatory Prayers', PREP);
+    if (reply === 'fail') {
+      env.coverage()[0].fail(new Error('Sefaria is unavailable'));
+      assert.equal(env.$('.several-sections-editions').text(), 'Couldn’t check which translations Sefaria has, so each takes Sefaria’s default translation.');
+    } else {
+      env.coverage()[0].ok({ language: 'en', incomplete: true, priority: {}, sections: [
+        { ref: PREP + ', Modeh Ani', checked: false, segments: 0, editions: {} },
+        { ref: PREP + ', Netilat Yadayim', checked: true, segments: 1, editions: { 'Metsudah Siddur': 1 } }] });
+      assert.deepEqual(env.$('.several-sections-list li').map(function () { return this.textContent; }).get(),
+        ['Modeh Anicouldn’t be checked: Sefaria’s default translation', 'Netilat YadayimMetsudah Siddur']);
+    }
+    assert.equal(env.ctx.severalSectionsCanInsert(), true, reply);
+    assert.deepEqual(JSON.parse(JSON.stringify(env.ctx.severalSectionsTranslations(env.ctx.data.severalSections))),
+      reply === 'fail' ? {} : { [PREP + ', Netilat Yadayim']: 'Metsudah Siddur' });
+  }
+});
+
 test('Add Source sends the summary’s sections with the sidebar’s options, records each, and confirms a long one', () => {
   const env = load();
-  const sent = [], recorded = [], notices = [];
+  const sent = [], recorded = [], notices = [], checks = [];
   Object.assign(env.ctx, {
     clearInsertWarning() {}, showBusyOverlay() {}, hideBusyOverlay() {}, showInsertFailure() {},
     showInsertNotice: (result) => notices.push(result),
@@ -783,12 +871,20 @@ test('Add Source sends the summary’s sections with the sidebar’s options, re
   env.ctx.setFooterButtonStates = () => {};
   env.ctx.google = { script: { run: { withSuccessHandler(ok) { return { withFailureHandler() { return {
     insertReferences(refs, options) { sent.push({ refs, options, ok }); },
+    getSectionsTranslationCoverage(refs, opts) { checks.push({ refs, opts, ok }); },
   }; } }; } } } };
   env.ctx.showSeveralSections([{ ref: 'Genesis 2', label: 'Chapter 2', count: 1 }, { ref: 'Genesis 4-5', label: 'Chapter 4 – Chapter 5', count: 2 }],
     'Genesis', 'Genesis');
   const several = env.ctx.data.severalSections;
   env.ctx.insertSeveralSections(several);
+  assert.equal(sent.length, 0, 'waits for Sefaria to say which translations it has');
+  checks[0].ok({ language: 'en', incomplete: false, priority: { JPS: 2, Koren: 1 }, sections: [
+    { ref: 'Genesis 2', checked: true, segments: 25, editions: { JPS: 25, Koren: 25 } },
+    { ref: 'Genesis 4-5', checked: true, segments: 58, editions: { Koren: 58, JPS: 40 } }] });
+  env.ctx.insertSeveralSections(several);
   assert.deepEqual(sent[0].refs, ['Genesis 2', 'Genesis 4-5']);
+  // Koren has both in full: one translation for the two.
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].options.translations)), { 'Genesis 2': 'Koren', 'Genesis 4-5': 'Koren' });
   assert.equal(sent[0].options.sessionId, 'session-one');
   assert.equal(sent[0].options.confirmLong, false);
   assert.equal(sent[0].options.bilingualLayout, 'he-top');
