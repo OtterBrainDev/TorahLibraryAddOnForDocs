@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1292 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1293 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -228,7 +228,8 @@ and fix it before touching the feature you came to change.
   regressions named in `docs/regression-log.md`.
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
-  rewrites the search box.
+  rewrites the search box and waits for a real pause (`SEARCH_TYPING_PAUSE_MS`,
+  800 ms; Enter searches at once).
 - `reference-normalization.test.js` — `normalizeReferenceInput` makes
   characters consistent and never loses meaning: gershayim (רמב״ם), the space
   after an English title's colon and ordinary references are kept, bidi

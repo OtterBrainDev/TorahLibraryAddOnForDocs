@@ -75,6 +75,10 @@ search, not repairs.
   ("Hilchos Shabbos", "Hil. Tzitzit", "Hil. Berachos"). A name that fits no
   section, or more than one, is left as written. This applies to Link Texts
   as well.
+- **Enhanced: the search waits longer for you to stop typing.** It ran a
+  third of a second after the last key, which for anyone who types slowly or
+  looks at the keys meant a search after the first two letters. It now waits
+  0.8 seconds. Press **Enter** to search at once, as before.
 
 ### Fixes
 

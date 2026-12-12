@@ -7,13 +7,19 @@
 
 $('#run-sefaria').off('click').on('click', runUnifiedQuery);
 
+// How long the reader must stop typing before the search runs by itself.
+// Set for someone who types slowly or looks at the keys, so a search doesn't
+// start between letters: 320 ms searched after the first two. Enter and the
+// search button still search at once.
+var SEARCH_TYPING_PAUSE_MS = 800;
+
 // Debounced unified search replaces legacy autocomplete dropdown.
 $('.input').on('input', function () {
   var value = $(this).val() || '';
   if (searchDebounceHandle) clearTimeout(searchDebounceHandle);
   searchDebounceHandle = setTimeout(function () {
     if ((value || '').trim().length >= 2) runUnifiedQuery({ fromTyping: true });
-  }, 320);
+  }, SEARCH_TYPING_PAUSE_MS);
 });
 
 $('.input').on('keydown', function (event) {

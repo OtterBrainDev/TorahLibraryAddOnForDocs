@@ -449,6 +449,16 @@ test('the as-you-type search does not write the normalized query back into the f
   });
 });
 
+test('the as-you-type search waits for a real pause in typing', () => {
+  const bindings = fs.readFileSync(path.join(ROOT, 'apps-script/sidebar/js/event-bindings.html'), 'utf8');
+  // 320 ms searched between the letters of anyone who types slowly or looks
+  // at the keys. The pause is one named constant, used by the input handler.
+  const pause = bindings.match(/var SEARCH_TYPING_PAUSE_MS = (\d+);/);
+  assert.ok(pause, 'SEARCH_TYPING_PAUSE_MS is defined');
+  assert.ok(Number(pause[1]) >= 700 && Number(pause[1]) <= 1000, 'pause is ' + pause[1] + ' ms');
+  assert.match(bindings, /runUnifiedQuery\(\{ fromTyping: true \}\);\s*\}, SEARCH_TYPING_PAUSE_MS\);/);
+});
+
 test('the bounded edit distance and the histogram bound agree with the full distance', () => {
   const { levenshteinDistance, levenshteinWithin_, fuzzyCharHistogram_, fuzzyHistogramLowerBound_ } = loadSuggester(CATALOGUE);
 

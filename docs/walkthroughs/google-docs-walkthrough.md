@@ -182,7 +182,7 @@ Existing users keep Everything and never see the setup.
 
 ## Find a text (Texts tab)
 
-The search runs as you type (after two characters), or press <kbd>Enter</kbd>.
+The search runs when you stop typing for a moment (after two characters), or press <kbd>Enter</kbd> to search at once.
 You can search for:
 
 - a reference — `Exodus 20:1-14`, `Berakhot 2a`, `Mishnah Avot 1:1`
