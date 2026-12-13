@@ -197,7 +197,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1297 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1299 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -212,7 +212,8 @@ and fix it before touching the feature you came to change.
   and Lexicon workflow defaults and repairs only their old generated
   `undefined` sentinel, preserving valid saved choices. Schema 36 gives the
   Slides add-on's two settings their defaults and keeps a stored choice;
-  schema 37 gives `search_typing_pause` its default (800) and keeps a choice.
+  schema 37 gives `search_as_you_type` (true) and `search_typing_pause` (800)
+  their defaults and keeps a choice.
 - `menu-layout.test.js` — the customizable add-on menu: default layout
   matches the pre-customization menu, Preferences and Help are always last,
   dividers collapse, stored layouts are normalized; the Menu Bar's labelled
@@ -229,11 +230,13 @@ and fix it before touching the feature you came to change.
   regressions named in `docs/regression-log.md`.
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
-  rewrites the search box; it waits for the pause chosen in Preferences →
-  Search → Advanced → Search as you type (`search_typing_pause`: 400, 800 (the
-  default), 1200 or 1600 ms, or `enter`, no search until Enter), running the
+  rewrites the search box. Preferences → Search → Advanced: with "Search as
+  you type" (`search_as_you_type`) on, it waits the chosen "Wait before
+  searching" (`search_typing_pause`: 400, 800 (the default), 1200 or 1600 ms);
+  off (only `"false"`), only Enter and the search button search. Runs the
   sidebar's real typing handler; the server's list, the Preferences menu and
-  the sidebar's agree.
+  the sidebar's agree; the wait follows the switch and hides while it is off,
+  keeping its value.
 - `reference-normalization.test.js` — `normalizeReferenceInput` makes
   characters consistent and never loses meaning: gershayim (רמב״ם), the space
   after an English title's colon and ordinary references are kept, bidi
@@ -681,7 +684,8 @@ and in `test/ui/`:
   what a row shows, the count line and "Show more results", and About lists
   it; no current document describes the search as it used to work; the
   changelog files the search work under *Search enhancements*, apart from
-  *Fixes*.
+  *Fixes*. Find a text says in plain words how to make the search wait longer
+  or stop searching while typing, and how to reach the Search tab from Simple.
 - `walkthrough-claims.test.js` — the walkthroughs, the user guide, the
   README and Help say what the code does where they had drifted: the Session
   Library hand-off through Apps Script (`PRIVACY.md` §3), Link Texts and

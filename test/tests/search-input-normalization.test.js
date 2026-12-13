@@ -497,12 +497,20 @@ test('the as-you-type search waits for the pause chosen in Preferences, 0.8 s un
   assert.equal(short.searches.length, 0);
 });
 
-test('"Only when I press Enter" schedules no search while typing', () => {
-  const { ctx, type, live, searches } = loadTypingHandler({ search_typing_pause: 'enter' });
-  type('Genesis');
-  assert.equal(live().length, 0);
-  assert.equal(searches.length, 0);
-  assert.equal(ctx.searchDebounceHandle, null);
+test('"Search as you type" off schedules no search while typing; only "false" turns it off', () => {
+  for (const off of ['false', false]) {
+    const { ctx, type, live, searches } = loadTypingHandler({ search_as_you_type: off, search_typing_pause: '400' });
+    type('Genesis');
+    assert.equal(live().length, 0, String(off));
+    assert.equal(searches.length, 0);
+    assert.equal(ctx.searchDebounceHandle, null);
+  }
+  for (const on of ['true', true, undefined, '', 'junk']) {
+    const { type, live } = loadTypingHandler({ search_as_you_type: on, search_typing_pause: '1200' });
+    type('Genesis');
+    assert.equal(live().length, 1, String(on));
+    assert.equal(live()[0].ms, 1200);
+  }
 });
 
 test('the pause choices agree: the server, the Preferences menu and the sidebar', () => {
@@ -516,14 +524,40 @@ test('the pause choices agree: the server, the Preferences menu and the sidebar'
   const options = [...select[1].matchAll(/<option value="(\w+)"( selected)?>/g)];
   assert.deepEqual(options.map((o) => o[1]), serverChoices);
   assert.deepEqual(options.filter((o) => o[2]).map((o) => o[1]), [serverDefault]);
-  // It is under Search → Advanced.
+  // Both are under Search → Advanced, the switch first and the wait right
+  // after it, in the row the switch shows and hides.
   const advanced = prefs.slice(prefs.indexOf('id="search-advanced"'));
-  assert.ok(advanced.indexOf('id="search_typing_pause"') > 0 && advanced.indexOf('id="search_typing_pause"') < advanced.indexOf('</details>'));
+  const section = advanced.slice(0, advanced.indexOf('</details>'));
+  const toggle = section.indexOf('<input id="search_as_you_type" type="checkbox" name="search_as_you_type">');
+  const row = section.indexOf('<div id="search_typing_pause_row">');
+  assert.ok(toggle > 0, 'the Search as you type switch is in Search → Advanced');
+  assert.ok(row > toggle && section.indexOf('id="search_typing_pause"') > row, 'the wait follows the switch, inside its row');
+  assert.ok(!/<div id="search_typing_pause_row"[^>]*hidden/.test(section), 'the row starts shown');
 
   const { ctx } = loadTypingHandler({});
-  const sidebarChoices = Array.from(vm.runInContext('SEARCH_TYPING_PAUSE_CHOICES_MS', ctx), String).concat('enter');
+  const sidebarChoices = Array.from(vm.runInContext('SEARCH_TYPING_PAUSE_CHOICES_MS', ctx), String);
   assert.deepEqual(sidebarChoices, serverChoices);
   assert.equal(String(vm.runInContext('SEARCH_TYPING_PAUSE_MS', ctx)), serverDefault);
+});
+
+test('Preferences hides "Wait before searching" while "Search as you type" is off, keeping its value', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'apps-script/preferences/js.html'), 'utf8');
+  const body = js.match(/function syncSearchTypingPauseRow\(\) \{[\s\S]*?\n    \}/);
+  assert.ok(body, 'syncSearchTypingPauseRow is defined');
+  // Run whenever the switch changes and whenever the form is filled in.
+  assert.match(js, /\$\('#search_as_you_type'\)\.on\('change', syncSearchTypingPauseRow\);/);
+  assert.match(js, /syncLinkerInsertToggle\(\);\s*syncSearchTypingPauseRow\(\);/);
+  const row = { hidden: false };
+  const toggle = { checked: false };
+  const select = { value: '1600' };
+  const byId = (id) => ({ search_typing_pause_row: row, search_as_you_type: toggle }[id]);
+  const sync = vm.runInNewContext('(' + body[0] + ')', { byId });
+  sync();
+  assert.equal(row.hidden, true);
+  toggle.checked = true;
+  sync();
+  assert.equal(row.hidden, false);
+  assert.equal(select.value, '1600');
 });
 
 test('the bounded edit distance and the histogram bound agree with the full distance', () => {

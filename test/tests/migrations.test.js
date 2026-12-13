@@ -741,20 +741,24 @@ test('the Slides settings are read as the slider and the two targets can hold th
   }
 });
 
-test('schema 37 gives the pause before the search runs its default and keeps a stored choice', () => {
+test('schema 37 gives searching as you type and its pause their defaults and keeps a stored choice', () => {
   const unset = loadMigrations({ prefs_schema_version: '36' });
   unset.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(unset.userProperties.getProperty('search_as_you_type'), 'true');
   assert.equal(unset.userProperties.getProperty('search_typing_pause'), '800');
   assert.equal(unset.userProperties.getProperty('prefs_schema_version'), vm.runInContext('PREFS_SCHEMA_CURRENT_', unset.context));
   assert.equal(unset.context.migrateToV37_(unset.userProperties), false);
 
-  for (const choice of ['400', '1600', 'enter']) {
-    const chosen = loadMigrations({ prefs_schema_version: '36', search_typing_pause: choice });
+  for (const choice of ['400', '1600']) {
+    const chosen = loadMigrations({ prefs_schema_version: '36', search_as_you_type: 'false', search_typing_pause: choice });
     chosen.context.runUserPreferenceMigrationsIfNeeded_();
+    assert.equal(chosen.userProperties.getProperty('search_as_you_type'), 'false');
     assert.equal(chosen.userProperties.getProperty('search_typing_pause'), choice);
   }
 
   const defaults = unset.context.getDefaultPreferences();
+  assert.equal(defaults.search_as_you_type, true);
   assert.equal(defaults.search_typing_pause, '800');
-  assert.ok(vm.runInContext('SETTINGS', unset.context).includes('search_typing_pause'));
+  const settings = vm.runInContext('SETTINGS', unset.context);
+  assert.ok(settings.includes('search_as_you_type') && settings.includes('search_typing_pause'));
 });

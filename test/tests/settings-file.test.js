@@ -283,7 +283,7 @@ test('Factory applies the complete preset while preserving inactive profiles, hi
   };
   const { ctx, props, calls } = load(initial);
   const preset = vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx);
-  assert.equal(Object.keys(preset).length, 116);
+  assert.equal(Object.keys(preset).length, 117);
   const result = ctx.restorePreferencePreset('factory', 'p1');
   assert.equal(result.uiMode, 'simple');
   assert.equal(result.preferences.source_notes_mode, 'separate');
@@ -343,17 +343,23 @@ test('the Slides settings: in the Search part, never in a profile, and only valu
   }
 });
 
-test('the pause before the search runs: in the Search part, never in a profile, only the menu\'s choices', () => {
+test('searching as you type and its pause: in the Search part, never in a profile, only values they can hold', () => {
   const { ctx } = load();
   const defaults = ctx.getDefaultPreferences();
-  assert.equal(ctx.settingsFileGroupOf_('search_typing_pause'), 'search');
-  assert.ok(ctx.settingsFileKeys_().includes('search_typing_pause'));
-  assert.ok(!ctx.settingsProfileKeys_().includes('search_typing_pause'), 'not part of a profile');
-  for (const ok of ['400', '800', '1200', '1600', 'enter']) {
+  for (const key of ['search_as_you_type', 'search_typing_pause']) {
+    assert.equal(ctx.settingsFileGroupOf_(key), 'search', key);
+    assert.ok(ctx.settingsFileKeys_().includes(key), key);
+    assert.ok(!ctx.settingsProfileKeys_().includes(key), key + ' is not part of a profile');
+  }
+  for (const ok of ['true', 'false', true, false]) assert.ok(ctx.settingsFileValueOk_('search_as_you_type', ok, defaults), String(ok));
+  for (const bad of ['yes', 'off', '']) assert.ok(!ctx.settingsFileValueOk_('search_as_you_type', bad, defaults), bad);
+  for (const ok of ['400', '800', '1200', '1600']) {
     assert.ok(ctx.settingsFileValueOk_('search_typing_pause', ok, defaults), ok);
   }
-  for (const bad of ['0', '320', '100000', 'Enter', 'never', '']) {
+  for (const bad of ['0', '320', '100000', 'enter', 'never', '']) {
     assert.ok(!ctx.settingsFileValueOk_('search_typing_pause', bad, defaults), bad);
   }
-  assert.equal(vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx).search_typing_pause, '800');
+  const factory = vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx);
+  assert.equal(factory.search_as_you_type, 'true');
+  assert.equal(factory.search_typing_pause, '800');
 });

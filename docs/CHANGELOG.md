@@ -76,11 +76,12 @@ search, not repairs.
   section, or more than one, is left as written. This applies to Link Texts
   as well.
 - **Enhanced: the search waits longer for you to stop typing, and you can
-  choose how long.** It ran a third of a second after the last key, which for
-  anyone who types slowly or looks at the keys meant a search after the first
-  two letters. It now waits 0.8 seconds. **Preferences → Search → Advanced →
-  Search as you type** offers 0.4, 0.8, 1.2 or 1.6 seconds, or *Only when I
-  press Enter*. Press **Enter** to search at once, as before.
+  choose how long, or turn it off.** It ran a third of a second after the last
+  key, which for anyone who types slowly or looks at the keys meant a search
+  after the first two letters. It now waits 0.8 seconds. In **Preferences →
+  Search → Advanced**, **Wait before searching** offers 0.4, 0.8, 1.2 or 1.6
+  seconds, and turning off **Search as you type** leaves searching to
+  **Enter** and the search button. Both search at once, as before.
 
 ### Fixes
 
@@ -321,14 +322,18 @@ its permissions are as they were.
 
 ### Preference schema 37: the pause before the search runs
 
-- `search_typing_pause` (Preferences → Search → Advanced → *Search as you
-  type*): how long the sidebar waits after the last keystroke before it
-  searches, in milliseconds (`400`, `800`, `1200`, `1600`), or `enter` to
-  search only on Enter. **Migration:** `migrateToV37_` gives everyone without
-  a choice the default, `800`. This changes how the search behaves for every
+- `search_as_you_type` (Preferences → Search → Advanced → *Search as you
+  type*): whether the sidebar searches by itself when you pause while typing.
+  On by default, as the sidebar always behaved; off, only Enter and the search
+  button search.
+- `search_typing_pause` (*Wait before searching*, shown while *Search as you
+  type* is on): how long the sidebar waits after the last keystroke, in
+  milliseconds (`400`, `800`, `1200` or `1600`).
+- **Migration:** `migrateToV37_` gives everyone without a choice the
+  defaults, `true` and `800`. This changes how the search behaves for every
   existing user: it used to wait a fixed 320 ms. A stored choice is kept.
-- A settings file carries it in its Search and linking part and accepts only
-  those five values; a profile does not hold it. The Factory preset lists it.
+- A settings file carries both in its Search and linking part and accepts
+  only their values; a profile holds neither. The Factory preset lists both.
 
 ### Preference schema 36: two settings for the Slides add-on
 
