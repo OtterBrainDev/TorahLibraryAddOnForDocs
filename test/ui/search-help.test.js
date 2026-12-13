@@ -74,13 +74,16 @@ test('the changelog files the search work as enhancements, apart from the fixes'
 test('Help → Find a text says, in plain words, how to make the search wait longer or stop searching while typing', () => {
   const texts = topic('texts');
   assert.match(texts, /If it starts searching before you've finished typing/);
-  assert.match(texts, /Preferences → Search → Advanced/);
+  assert.match(texts, /Preferences → Sidebar → Searching/);
+  assert.doesNotMatch(texts, /Preferences → Search → Advanced/);
   assert.match(texts, /Wait before searching/);
   assert.match(texts, /If you'd rather it didn't search while you type at all/);
   assert.match(texts, /turn off <span class="ui-label">Search as you type<\/span>/);
   assert.match(texts, /press <kbd>Enter<\/kbd> or click the search button/);
-  // The Search tab is hidden in Simple: say how to reach it.
-  assert.match(texts, /Simple interface[\s\S]*?Everything/);
+  // Preferences → Sidebar is in Simple too, so there is no detour to explain.
+  assert.doesNotMatch(texts, /Don't see the <span class="ui-label">Search<\/span> tab/);
+  // What the sidebar shows lists Searching with the rest of the Sidebar tab.
+  assert.match(topic('sidebar-controls'), /<span class="ui-label">Searching<\/span><\/td><td><em>Search as you type<\/em>[\s\S]*?<em>Wait before searching<\/em>/);
   // And Help's search finds the topic by the words a reader would use.
   assert.match(texts, /data-search-terms="[^"]*wait longer[^"]*"/);
 });

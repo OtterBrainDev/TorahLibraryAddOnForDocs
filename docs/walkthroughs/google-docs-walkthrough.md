@@ -184,9 +184,9 @@ Existing users keep Everything and never see the setup.
 
 Once you stop typing for a moment (after two characters), the sidebar searches by itself. To search straight away, press <kbd>Enter</kbd> or click the search button (🔍) at the end of the box.
 
-- **If it starts searching before you've finished typing**, or you'd like it to wait longer: open **Preferences → Search → Advanced** and choose a longer time under **Wait before searching** (it waits 0.8 seconds unless you change it).
+- **If it starts searching before you've finished typing**, or you'd like it to wait longer: open **Preferences → Sidebar → Searching** and choose a longer time under **Wait before searching** (it waits 0.8 seconds unless you change it).
 - **If you'd rather it didn't search while you type at all**: turn off **Search as you type** in the same place. The sidebar then searches only when you press <kbd>Enter</kbd> or click the search button.
-- Don't see the **Search** tab in Preferences? You're using the Simple interface: switch **Interface** to **Everything** at the top of Preferences, and it appears.
+
 You can search for:
 
 - a reference — `Exodus 20:1-14`, `Berakhot 2a`, `Mishnah Avot 1:1`
@@ -626,7 +626,7 @@ not saved named profile snapshots.
 | --- | --- |
 | **Insertion** | Default Layout (the sidebar's pickers, plus the titles' **Title style** — e.g. Heading 2 — and **Citation style**, 8 pt italic in the font of the text above unless changed); Insertion Defaults for Texts (the card, plus the translation **Language**), Voices and Lexicon; Transliteration Mapping; Divine Name Mappings; Insert from Selection (also used by Link Texts' Insert). Every font button (each title, the Hebrew, transliteration and translation text, the citation) opens that font's full settings in place: font, size, style, colour, highlight and a preview, and for a title its **Hyperlink formatting override**. Under each **Link title to Sefaria**, while it is on, **Name the edition in the title** (Source) and **Name the translation in the title** (Translation) say whether a linked title names its edition. |
 | **Details** | The profile in use: rename (🖉), delete (🗑), **⇅ Import/Export**, and the reset options (Clone Account Settings, Reset active profile, 🏭 Restore Factory preset). Switch or create profiles in the Profiles column. |
-| **Search** | Text Search Results (group order and hidden groups); **Voices Topics** (the order of the topic groups, and the topics to leave out); **Lexicon Dictionaries** (the order a word's entries are listed in, and the dictionaries to leave out); Translation Languages; Advanced (Search as you type, on or off; Wait before searching, how long the sidebar waits after your last keystroke; Show unavailable translations). A chip in the sidebar brings a hidden topic or dictionary back for one search. |
+| **Search** | Text Search Results (group order and hidden groups); **Voices Topics** (the order of the topic groups, and the topics to leave out); **Lexicon Dictionaries** (the order a word's entries are listed in, and the dictionaries to leave out); Translation Languages; Advanced (Show unavailable translations). A chip in the sidebar brings a hidden topic or dictionary back for one search. |
 | **Linking** | After linking; Insert text after linking; Document scanning. |
 | **Sidebar** | What the sidebar shows (see below). |
 | **Menu Bar** | Reorder, group, hide and divide menu items; **Move to Quick Actions ▸** / **◂ Move to main menu** move an item into the submenu or out. |
@@ -650,6 +650,10 @@ use. Save applies it, and an open sidebar follows at once.
 - **Search tabs:** the Voices and Lexicon tabs. Texts is always there. A tab
   switched off can still be opened from its menu item, and shows while you're
   in it.
+- **Searching:** **Search as you type**, on unless you turn it off (off, the
+  sidebar searches only when you press Enter or click the search button), and
+  **Wait before searching**, how long it waits after your last keystroke (0.8
+  seconds unless you change it).
 - **Quick Actions:** which buttons the 🏃 panel offers. The menu is arranged
   separately, in Menu Bar.
 - **Insertion Options** (Everything): which controls 📰 Insertion Options

@@ -524,15 +524,29 @@ test('the pause choices agree: the server, the Preferences menu and the sidebar'
   const options = [...select[1].matchAll(/<option value="(\w+)"( selected)?>/g)];
   assert.deepEqual(options.map((o) => o[1]), serverChoices);
   assert.deepEqual(options.filter((o) => o[2]).map((o) => o[1]), [serverDefault]);
-  // Both are under Search → Advanced, the switch first and the wait right
-  // after it, in the row the switch shows and hides.
-  const advanced = prefs.slice(prefs.indexOf('id="search-advanced"'));
-  const section = advanced.slice(0, advanced.indexOf('</details>'));
+  // Both are under Sidebar → Searching, which shows in Simple as well as
+  // Everything (the Search tab is Everything only): the switch first and the
+  // wait right after it, in the row the switch shows and hides.
+  const sidebarTab = prefs.slice(prefs.indexOf('id="pref-tab-sidebar"'));
+  const searching = sidebarTab.slice(sidebarTab.indexOf('id="sidebar-search-typing"'));
+  assert.ok(sidebarTab.indexOf('id="sidebar-search-typing"') > 0
+    && sidebarTab.indexOf('id="sidebar-search-typing"') < sidebarTab.indexOf('class="pref-tab-panel"'),
+    'Searching is a section of the Sidebar tab');
+  const section = searching.slice(0, searching.indexOf('</details>'));
+  assert.match(section, /<summary class="section-card-summary"><span>Searching<\/span><\/summary>/);
   const toggle = section.indexOf('<input id="search_as_you_type" type="checkbox" name="search_as_you_type">');
   const row = section.indexOf('<div id="search_typing_pause_row">');
-  assert.ok(toggle > 0, 'the Search as you type switch is in Search → Advanced');
+  assert.ok(toggle > 0, 'the Search as you type switch is in Sidebar → Searching');
   assert.ok(row > toggle && section.indexOf('id="search_typing_pause"') > row, 'the wait follows the switch, inside its row');
   assert.ok(!/<div id="search_typing_pause_row"[^>]*hidden/.test(section), 'the row starts shown');
+  // Once only, and no longer under Search → Advanced.
+  assert.equal(prefs.split('name="search_as_you_type"').length, 2);
+  assert.equal(prefs.split('name="search_typing_pause"').length, 2);
+  const advanced = prefs.slice(prefs.indexOf('id="search-advanced"'));
+  assert.ok(!/search_as_you_type|search_typing_pause/.test(advanced.slice(0, advanced.indexOf('</details>'))));
+  // Simple mode hides nothing in it (only Insertion Options is Everything only).
+  const css = fs.readFileSync(path.join(ROOT, 'apps-script/preferences/css.html'), 'utf8');
+  assert.ok(!/sidebar-search-typing|search_as_you_type|search_typing_pause/.test(css));
 
   const { ctx } = loadTypingHandler({});
   const sidebarChoices = Array.from(vm.runInContext('SEARCH_TYPING_PAUSE_CHOICES_MS', ctx), String);

@@ -79,9 +79,10 @@ search, not repairs.
   choose how long, or turn it off.** It ran a third of a second after the last
   key, which for anyone who types slowly or looks at the keys meant a search
   after the first two letters. It now waits 0.8 seconds. In **Preferences →
-  Search → Advanced**, **Wait before searching** offers 0.4, 0.8, 1.2 or 1.6
-  seconds, and turning off **Search as you type** leaves searching to
-  **Enter** and the search button. Both search at once, as before.
+  Sidebar → Searching**, in Simple and Everything, **Wait before searching**
+  offers 0.4, 0.8, 1.2 or 1.6 seconds, and turning off **Search as you type**
+  leaves searching to **Enter** and the search button. Both search at once,
+  as before.
 
 ### Fixes
 
@@ -327,7 +328,7 @@ its permissions are as they were.
   `1200` or `1600`). **Migration:** `migrateToV37_` gives everyone without a
   choice the default, `800`. This changes how the search behaves for every
   existing user: it used to wait a fixed 320 ms. A stored choice is kept.
-- **Schema 38, `search_as_you_type`** (Preferences → Search → Advanced →
+- **Schema 38, `search_as_you_type`** (Preferences → Sidebar → Searching →
   *Search as you type*, with *Wait before searching* under it): whether the
   sidebar searches by itself when you pause while typing. On by default, as
   the sidebar always behaved; off, only Enter and the search button search.
@@ -335,7 +336,7 @@ its permissions are as they were.
   Schema 37's wait menu briefly had an *Only when I press Enter* choice
   (`enter`, in test builds only); anyone who chose it gets the switch off and
   the default wait instead. A stored switch is kept.
-- A settings file carries both in its Search and linking part and accepts
+- A settings file carries both in its Menu and interface part and accepts
   only their values; a profile holds neither. The Factory preset lists both.
 
 ### Preference schema 36: two settings for the Slides add-on

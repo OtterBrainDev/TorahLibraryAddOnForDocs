@@ -975,8 +975,10 @@
           </details>
         </div>
 
-        <!-- Preferences → Sidebar: what the sidebar shows, in either interface
-             (Insertion Options only in Everything). The Voices and Lexicon
+        <!-- Preferences → Sidebar: what the sidebar shows, and when its search
+             box searches (Searching: search_as_you_type and
+             search_typing_pause), in either interface (Insertion Options only
+             in Everything). The Voices and Lexicon
              switches are settings of their own; the Quick Actions and
              Insertion Options switches are helpers (no name) that write the
              two hidden lists, so Save collects them like any other setting.
@@ -985,7 +987,7 @@
              SIDEBAR_QUICK_ACTIONS_ and SIDEBAR_OPTION_CONTROLS_ in
              server/preferences.gs. -->
         <div class="pref-tab-panel" id="pref-tab-sidebar" role="tabpanel" aria-labelledby="pref-tab-sidebar-btn" hidden>
-          <p class="section-note pref-tab-intro">What the sidebar shows. Disabled Voices and Lexicon tabs also stay out of the menu in both interfaces. Other hidden controls continue using your saved settings.</p>
+          <p class="section-note pref-tab-intro">What the sidebar shows, and when its search box searches. Disabled Voices and Lexicon tabs also stay out of the menu in both interfaces. Other hidden controls continue using your saved settings.</p>
 
           <details class="section-card section-accordion" id="sidebar-search-tabs" name="sidebar-search-tabs" open>
             <summary class="section-card-summary"><span>Search tabs</span></summary>
@@ -1010,6 +1012,34 @@
                   <input type="checkbox" name="show_lexicon_tab" id="show_lexicon_tab" class="sidebar-tab-switch" data-sidebar-tab="lexicon" checked aria-label="Show the Lexicon tab">
                   <span class="slider"></span>
                 </label>
+              </div>
+            </div>
+          </details>
+
+          <details class="section-card section-accordion" id="sidebar-search-typing" name="sidebar-search-typing" open>
+            <summary class="section-card-summary"><span>Searching</span></summary>
+            <div class="section-card-body">
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <div class="toggle-title">Search as you type</div>
+                  <div class="toggle-help">The sidebar searches by itself when you pause while typing. Turn this off if you'd rather search only when you press <kbd>Enter</kbd> or click the search button.</div>
+                </div>
+                <label class="switch" for="search_as_you_type">
+                  <input id="search_as_you_type" type="checkbox" name="search_as_you_type">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div id="search_typing_pause_row">
+                <div class="compact-field">
+                  <label for="search_typing_pause">Wait before searching</label>
+                  <select name="search_typing_pause" id="search_typing_pause">
+                    <option value="400">0.4 seconds (quick)</option>
+                    <option value="800" selected>0.8 seconds (recommended)</option>
+                    <option value="1200">1.2 seconds</option>
+                    <option value="1600">1.6 seconds (most patient)</option>
+                  </select>
+                </div>
+                <p class="subsection-note">How long the sidebar waits after your last keystroke. If it starts searching before you've finished typing, choose a longer wait.</p>
               </div>
             </div>
           </details>
@@ -1207,28 +1237,6 @@
             <summary class="section-card-summary"><span>Advanced</span></summary>
             <div class="section-card-body">
               <div class="pref-field-group">
-                <div class="toggle-row">
-                  <div class="toggle-copy">
-                    <div class="toggle-title">Search as you type</div>
-                    <div class="toggle-help">The sidebar searches by itself when you pause while typing. Turn this off if you'd rather search only when you press <kbd>Enter</kbd> or click the search button.</div>
-                  </div>
-                  <label class="switch" for="search_as_you_type">
-                    <input id="search_as_you_type" type="checkbox" name="search_as_you_type">
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div id="search_typing_pause_row">
-                  <div class="compact-field">
-                    <label for="search_typing_pause">Wait before searching</label>
-                    <select name="search_typing_pause" id="search_typing_pause">
-                      <option value="400">0.4 seconds (quick)</option>
-                      <option value="800" selected>0.8 seconds (recommended)</option>
-                      <option value="1200">1.2 seconds</option>
-                      <option value="1600">1.6 seconds (most patient)</option>
-                    </select>
-                  </div>
-                  <p class="subsection-note">How long the sidebar waits after your last keystroke. If it starts searching before you've finished typing, choose a longer wait.</p>
-                </div>
                 <div class="toggle-row">
                   <div class="toggle-copy">
                     <div class="toggle-title">Show unavailable translations</div>

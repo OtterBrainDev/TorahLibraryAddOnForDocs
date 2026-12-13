@@ -343,11 +343,11 @@ test('the Slides settings: in the Search part, never in a profile, and only valu
   }
 });
 
-test('searching as you type and its pause: in the Search part, never in a profile, only values they can hold', () => {
+test('searching as you type and its pause: in the Menu and interface part, beside the other Sidebar settings, never in a profile, only values they can hold', () => {
   const { ctx } = load();
   const defaults = ctx.getDefaultPreferences();
   for (const key of ['search_as_you_type', 'search_typing_pause']) {
-    assert.equal(ctx.settingsFileGroupOf_(key), 'search', key);
+    assert.equal(ctx.settingsFileGroupOf_(key), 'menu', key);
     assert.ok(ctx.settingsFileKeys_().includes(key), key);
     assert.ok(!ctx.settingsProfileKeys_().includes(key), key + ' is not part of a profile');
   }

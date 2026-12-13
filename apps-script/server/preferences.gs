@@ -252,7 +252,7 @@ function getDefaultPreferences() {
     // Translations with no text for the passage are left out of the version
     // list; true lists them greyed out instead (for diagnosing Sefaria data).
     show_unavailable_translations: false,
-    // Preferences → Search → Advanced. Whether the sidebar searches by itself
+    // Preferences → Sidebar → Searching. Whether the sidebar searches by itself
     // when the reader pauses while typing (false: only Enter or the search
     // button searches), and how long it waits after the last keystroke, in
     // milliseconds (SEARCH_TYPING_PAUSES_ below).
@@ -399,7 +399,7 @@ function getDefaultPreferences() {
 }
 
 // ── Search: searching as you type (schema 37) ─────────────────────────────
-// The choices of Preferences → Search → Advanced → "Wait before searching",
+// The choices of Preferences → Sidebar → Searching → "Wait before searching",
 // shown while "Search as you type" is on: milliseconds after the last
 // keystroke. The sidebar's copy is searchTypingPauseMs in
 // sidebar/js/event-bindings.

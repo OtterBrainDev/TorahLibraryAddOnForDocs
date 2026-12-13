@@ -231,8 +231,8 @@ and fix it before touching the feature you came to change.
   regressions named in `docs/regression-log.md`.
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
-  rewrites the search box. Preferences → Search → Advanced: with "Search as
-  you type" (`search_as_you_type`) on, it waits the chosen "Wait before
+  rewrites the search box. Preferences → Sidebar → Searching (both
+  interfaces): with "Search as you type" (`search_as_you_type`) on, it waits the chosen "Wait before
   searching" (`search_typing_pause`: 400, 800 (the default), 1200 or 1600 ms);
   off (only `"false"`), only Enter and the search button search. Runs the
   sidebar's real typing handler; the server's list, the Preferences menu and
@@ -686,7 +686,8 @@ and in `test/ui/`:
   it; no current document describes the search as it used to work; the
   changelog files the search work under *Search enhancements*, apart from
   *Fixes*. Find a text says in plain words how to make the search wait longer
-  or stop searching while typing, and how to reach the Search tab from Simple.
+  or stop searching while typing (Preferences → Sidebar → Searching), and What
+  the sidebar shows lists Searching.
 - `walkthrough-claims.test.js` — the walkthroughs, the user guide, the
   README and Help say what the code does where they had drifted: the Session
   Library hand-off through Apps Script (`PRIVACY.md` §3), Link Texts and

@@ -888,7 +888,7 @@ function migrateToV36_(userProperties) {
 }
 
 /**
- * Preferences → Search → Advanced → "Search as you type": how long the
+ * Preferences → Sidebar → Searching → "Search as you type": how long the
  * sidebar waits after the last keystroke. Anyone without a choice gets the
  * default, 0.8 s; a stored choice is kept.
  */
@@ -899,7 +899,7 @@ function migrateToV37_(userProperties) {
 }
 
 /**
- * Preferences → Search → Advanced → "Search as you type", now a switch with
+ * Preferences → Sidebar → Searching → "Search as you type", now a switch with
  * "Wait before searching" under it. Anyone without a choice has it on, as
  * the sidebar always behaved. Schema 37's wait menu also offered "enter"
  * (search only on Enter): that choice becomes the switch off, and the wait
