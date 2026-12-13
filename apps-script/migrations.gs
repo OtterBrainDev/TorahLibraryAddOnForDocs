@@ -26,7 +26,7 @@ only a profile's keys.
 */
 
 var PREFS_SCHEMA_KEY_ = 'prefs_schema_version';
-var PREFS_SCHEMA_CURRENT_ = '37';
+var PREFS_SCHEMA_CURRENT_ = '38';
 
 function runUserPreferenceMigrationsIfNeeded_() {
   var userProperties = PropertiesService.getUserProperties();
@@ -299,9 +299,12 @@ function applyMigrationsFrom_(userProperties, from) {
   // v36: the Slides add-on's two settings. Nothing stored is changed; the Docs
   // add-on reads neither.
   if (from < 36) migrateToV36_(userProperties);
-  // v37: which translation each of several sections gets, inserted at once.
-  // New with that feature, so nobody had another behaviour to keep.
+  // v37: the pause after typing before the sidebar searches. Its default,
+  // 0.8 s, is the new waiting time for everyone (it was a fixed 0.32 s).
   if (from < 37) migrateToV37_(userProperties);
+  // v38: which translation each of several sections gets, inserted at once.
+  // New with that feature, so nobody had another behaviour to keep.
+  if (from < 38) migrateToV38_(userProperties);
 }
 
 /**
@@ -884,12 +887,25 @@ function migrateToV36_(userProperties) {
 }
 
 /**
- * Several sections inserted at once: "most_coverage" (the translation with
- * the most sections first) for anyone without a choice. A stored choice is
- * kept.
+ * Preferences → Search → Advanced → "Search as you type": how long the
+ * sidebar waits after the last keystroke. Anyone without a choice gets the
+ * default, 0.8 s; a stored choice is kept.
  */
 function migrateToV37_(userProperties) {
-  if (userProperties.getProperty('several_sections_translation') != null) return false;
+  if (userProperties.getProperty('search_typing_pause') != null) return false;
+  userProperties.setProperty('search_typing_pause', SEARCH_TYPING_PAUSE_DEFAULT_);
+  return true;
+}
+
+/**
+ * Several sections inserted at once: "most_coverage" (the translation with
+ * the most sections first) for anyone without a choice. A stored choice is
+ * kept. A pre-release copy numbered this step 37, so a store already at 37
+ * may lack the search pause: it gets its default here too.
+ */
+function migrateToV38_(userProperties) {
+  var wrote = migrateToV37_(userProperties);
+  if (userProperties.getProperty('several_sections_translation') != null) return wrote;
   userProperties.setProperty('several_sections_translation', 'most_coverage');
   return true;
 }

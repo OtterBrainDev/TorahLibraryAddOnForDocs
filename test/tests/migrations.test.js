@@ -714,7 +714,7 @@ test('schema 36 gives the Slides add-on\'s two settings their defaults and keeps
   unset.context.runUserPreferenceMigrationsIfNeeded_();
   assert.equal(unset.userProperties.getProperty('slides_insert_target'), 'current_slide');
   assert.equal(unset.userProperties.getProperty('slides_insert_warning_chars'), '1000');
-  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '37');
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), vm.runInContext('PREFS_SCHEMA_CURRENT_', unset.context));
   assert.equal(unset.context.migrateToV36_(unset.userProperties), false);
 
   const chosen = loadMigrations({ prefs_schema_version: '35', slides_insert_target: 'new_slide', slides_insert_warning_chars: '2500' });
@@ -727,17 +727,29 @@ test('schema 36 gives the Slides add-on\'s two settings their defaults and keeps
   assert.equal(defaults.slides_insert_warning_chars, '1000');
 });
 
-test('schema 37: several sections take the translation with the most sections first, unless one was chosen', () => {
-  const unset = loadMigrations({ prefs_schema_version: '36' });
+test('schema 38: several sections take the translation with the most sections first, unless one was chosen', () => {
+  const unset = loadMigrations({ prefs_schema_version: '37' });
   unset.context.runUserPreferenceMigrationsIfNeeded_();
   assert.equal(unset.userProperties.getProperty('several_sections_translation'), 'most_coverage');
-  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '37');
-  assert.equal(unset.context.migrateToV37_(unset.userProperties), false);
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '38');
+  assert.equal(unset.context.migrateToV38_(unset.userProperties), false);
 
-  const chosen = loadMigrations({ prefs_schema_version: '36', several_sections_translation: 'ask' });
+  const chosen = loadMigrations({ prefs_schema_version: '37', several_sections_translation: 'ask' });
   chosen.context.runUserPreferenceMigrationsIfNeeded_();
   assert.equal(chosen.userProperties.getProperty('several_sections_translation'), 'ask');
   assert.equal(chosen.context.getDefaultPreferences().several_sections_translation, 'most_coverage');
+});
+
+test('schema 38 gives a store a pre-release copy left at 37 the search pause too, keeping a choice', () => {
+  const missing = loadMigrations({ prefs_schema_version: '37', several_sections_translation: 'ask' });
+  missing.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(missing.userProperties.getProperty('search_typing_pause'), '800');
+  assert.equal(missing.userProperties.getProperty('several_sections_translation'), 'ask');
+
+  const kept = loadMigrations({ prefs_schema_version: '37', search_typing_pause: 'enter' });
+  kept.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(kept.userProperties.getProperty('search_typing_pause'), 'enter');
+  assert.equal(kept.userProperties.getProperty('several_sections_translation'), 'most_coverage');
 });
 
 test('the Slides settings are read as the slider and the two targets can hold them', () => {
@@ -754,3 +766,20 @@ test('the Slides settings are read as the slider and the two targets can hold th
   }
 });
 
+test('schema 37 gives the pause before the search runs its default and keeps a stored choice', () => {
+  const unset = loadMigrations({ prefs_schema_version: '36' });
+  unset.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(unset.userProperties.getProperty('search_typing_pause'), '800');
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), vm.runInContext('PREFS_SCHEMA_CURRENT_', unset.context));
+  assert.equal(unset.context.migrateToV37_(unset.userProperties), false);
+
+  for (const choice of ['400', '1600', 'enter']) {
+    const chosen = loadMigrations({ prefs_schema_version: '36', search_typing_pause: choice });
+    chosen.context.runUserPreferenceMigrationsIfNeeded_();
+    assert.equal(chosen.userProperties.getProperty('search_typing_pause'), choice);
+  }
+
+  const defaults = unset.context.getDefaultPreferences();
+  assert.equal(defaults.search_typing_pause, '800');
+  assert.ok(vm.runInContext('SETTINGS', unset.context).includes('search_typing_pause'));
+});

@@ -67,7 +67,7 @@ For anything deeper it quietly showed less than the reader asked for:
      place, each with its own title and credit. The limit is 20.
    - The Slides add-on does not show these controls yet.
 6. **The translation each section takes** (Preferences → Insertion → Several
-   sections at once; schema 37).
+   sections at once; schema 38).
    - The default, *The one with the most sections first*, ranks the
      translations by how many sections each has whole.
    - *Let me choose, in order* lets the reader click their own order.
@@ -113,7 +113,7 @@ For anything deeper it quietly showed less than the reader asked for:
 - **Docs add-on first.** Slides shares the contents lists and tiers, but not
   several sections at once.
 - **No change for existing users' settings.** The one new preference
-  defaults to the new behavior through a migration (schema 37), and a stored
+  defaults to the new behavior through a migration (schema 38), and a stored
   choice is kept.
 
 ## Why
@@ -463,7 +463,7 @@ an older sidebar still reads.
   families, a part above the section checked as its whole range). A
   translation covers a section where it has text wherever the primary
   edition does. Preferences → Insertion → *Several sections at once*
-  (`several_sections_translation`, schema 37, in a profile) decides the
+  (`several_sections_translation`, schema 38, in a profile) decides the
   order: *The one with the most sections first* (`most_coverage`, the
   default: greedy, the most whole sections, then the most of the rest; ties
   by sections in part, then Sefaria's priority) or *Let me choose, in order*
@@ -546,7 +546,7 @@ window, so nothing there can send several).
 A pin is for one section; with several selected, the pin button is hidden.
 
 **No new preference** for the checkbox: it is per session and starts
-unticked. The translation choice added one (schema 37, above).
+unticked. The translation choice added one (schema 38, above).
 
 ## Order, and what each step touches
 

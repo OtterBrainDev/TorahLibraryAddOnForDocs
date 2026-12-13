@@ -1223,6 +1223,17 @@
             <summary class="section-card-summary"><span>Advanced</span></summary>
             <div class="section-card-body">
               <div class="pref-field-group">
+                <div class="compact-field">
+                  <label for="search_typing_pause">Search as you type</label>
+                  <select name="search_typing_pause" id="search_typing_pause">
+                    <option value="400">Quickly: 0.4 seconds after I stop typing</option>
+                    <option value="800" selected>After a short pause: 0.8 seconds (recommended)</option>
+                    <option value="1200">After a longer pause: 1.2 seconds</option>
+                    <option value="1600">After a long pause: 1.6 seconds</option>
+                    <option value="enter">Only when I press Enter</option>
+                  </select>
+                </div>
+                <p class="subsection-note">How long the sidebar waits after your last keystroke before it searches. If a search starts while you are still typing, choose a longer pause. <kbd>Enter</kbd> and the search button always search at once.</p>
                 <div class="toggle-row">
                   <div class="toggle-copy">
                     <div class="toggle-title">Show unavailable translations</div>

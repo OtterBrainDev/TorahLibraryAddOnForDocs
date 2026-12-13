@@ -155,7 +155,7 @@ follows it:
   it is told about.
 - **`prefsSchemaVersion` moves on its own clock:** with every migration, in
   that migration's commit (hard rule 1), and never resets. The version moves
-  at release. A listed copy that names both (`2.0.0, schema 37`) is checked
+  at release. A listed copy that names both (`2.0.0, schema 38`) is checked
   for both.
 - **Dated records keep their number:** a CHANGELOG heading, a past build's
   live test checklist, a design doc's target. Don't list them, and don't
@@ -212,7 +212,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1355 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1361 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -227,8 +227,10 @@ and fix it before touching the feature you came to change.
   and Lexicon workflow defaults and repairs only their old generated
   `undefined` sentinel, preserving valid saved choices. Schema 36 gives the
   Slides add-on's two settings their defaults and keeps a stored choice;
-  schema 37 gives `several_sections_translation` its default, `most_coverage`,
-  and keeps a stored choice.
+  schema 37 gives `search_typing_pause` its default (800) and keeps a choice;
+  schema 38 gives `several_sections_translation` its default, `most_coverage`,
+  and keeps a stored choice (and gives `search_typing_pause` its default to a
+  store a pre-release copy left at 37 without it).
 - `menu-layout.test.js` — the customizable add-on menu: default layout
   matches the pre-customization menu, Preferences and Help are always last,
   dividers collapse, stored layouts are normalized; the Menu Bar's labelled
@@ -252,7 +254,11 @@ and fix it before touching the feature you came to change.
   from 1, not from the verse's number).
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
-  rewrites the search box.
+  rewrites the search box; it waits for the pause chosen in Preferences →
+  Search → Advanced → Search as you type (`search_typing_pause`: 400, 800 (the
+  default), 1200 or 1600 ms, or `enter`, no search until Enter), running the
+  sidebar's real typing handler; the server's list, the Preferences menu and
+  the sidebar's agree.
 - `reference-normalization.test.js` — `normalizeReferenceInput` makes
   characters consistent and never loses meaning: gershayim (רמב״ם), the space
   after an English title's colon and ordinary references are kept, bidi
@@ -865,8 +871,8 @@ and in `test/ui/`:
   markup, the CSS and Preferences; the Sidebar tab is in both interfaces (its
   Insertion Options part in Everything), saved with Save, and takes the
   Insertion Defaults sub-tabs with it.
-- `settings-profiles-ui.test.js` — the profiles column is Everything only,
-  beside the tabs, in a wider dialog; a name is drawn as text (linkedom); a
+- `settings-profiles-ui.test.js` — the profiles column is beside the tabs in
+  both interfaces (the dialog is wider in Everything); a name is drawn as text (linkedom); a
   switch or new profile asks about unsaved changes first, a rename doesn't;
   every change reloads and tells an open sidebar; the sidebar's picker shows
   with two or more and names the profile in use, and a switch there or in
@@ -1100,7 +1106,7 @@ different repo.
   `talmud-names.txt`. Never hand-edit the `.gs`; add a Talmud name to the
   `.txt` and re-run the generator.
 - `apps-script/server/settings-file.gs` — the settings file (Preferences → Import/Export): what an export holds and what an import may write.
-- `apps-script/server/settings-profiles.gs` — settings profiles (Everything's
+- `apps-script/server/settings-profiles.gs` — settings profiles (Preferences'
   Profiles column, the sidebar's Profile list): what a profile holds, and how
   a switch stores and restores it.
 - `test/tests/` — Node unit tests.
