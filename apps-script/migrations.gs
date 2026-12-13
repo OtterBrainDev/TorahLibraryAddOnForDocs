@@ -26,7 +26,7 @@ only a profile's keys.
 */
 
 var PREFS_SCHEMA_KEY_ = 'prefs_schema_version';
-var PREFS_SCHEMA_CURRENT_ = '38';
+var PREFS_SCHEMA_CURRENT_ = '39';
 
 function runUserPreferenceMigrationsIfNeeded_() {
   var userProperties = PropertiesService.getUserProperties();
@@ -302,9 +302,13 @@ function applyMigrationsFrom_(userProperties, from) {
   // v37: the pause after typing before the sidebar searches. Its default,
   // 0.8 s, is the new waiting time for everyone (it was a fixed 0.32 s).
   if (from < 37) migrateToV37_(userProperties);
-  // v38: which translation each of several sections gets, inserted at once.
-  // New with that feature, so nobody had another behaviour to keep.
+  // v38: the "Search as you type" switch, on as the sidebar always behaved.
+  // Schema 37's wait menu briefly offered "enter" (only Enter searches);
+  // that choice becomes the switch off, with the default wait.
   if (from < 38) migrateToV38_(userProperties);
+  // v39: which translation each of several sections gets, inserted at once.
+  // New with that feature, so nobody had another behaviour to keep.
+  if (from < 39) migrateToV39_(userProperties);
 }
 
 /**
@@ -887,7 +891,7 @@ function migrateToV36_(userProperties) {
 }
 
 /**
- * Preferences → Search → Advanced → "Search as you type": how long the
+ * Preferences → Sidebar → Searching → "Search as you type": how long the
  * sidebar waits after the last keystroke. Anyone without a choice gets the
  * default, 0.8 s; a stored choice is kept.
  */
@@ -898,13 +902,36 @@ function migrateToV37_(userProperties) {
 }
 
 /**
- * Several sections inserted at once: "most_coverage" (the translation with
- * the most sections first) for anyone without a choice. A stored choice is
- * kept. A pre-release copy numbered this step 37, so a store already at 37
- * may lack the search pause: it gets its default here too.
+ * Preferences → Sidebar → Searching → "Search as you type", now a switch with
+ * "Wait before searching" under it. Anyone without a choice has it on, as
+ * the sidebar always behaved. Schema 37's wait menu also offered "enter"
+ * (search only on Enter): that choice becomes the switch off, and the wait
+ * the default, since "enter" is no longer a wait. A stored switch is kept.
  */
 function migrateToV38_(userProperties) {
+  var wrote = false;
+  var enterOnly = userProperties.getProperty('search_typing_pause') === 'enter';
+  if (enterOnly) {
+    userProperties.setProperty('search_typing_pause', SEARCH_TYPING_PAUSE_DEFAULT_);
+    wrote = true;
+  }
+  if (userProperties.getProperty('search_as_you_type') == null) {
+    userProperties.setProperty('search_as_you_type', enterOnly ? 'false' : 'true');
+    wrote = true;
+  }
+  return wrote;
+}
+
+/**
+ * Several sections inserted at once: "most_coverage" (the translation with
+ * the most sections first) for anyone without a choice. A stored choice is
+ * kept. Pre-release copies numbered this step 37 and then 38, so a store
+ * already at 37 or 38 may lack the search settings of those numbers on
+ * master: their steps run here too (each keeps what is stored).
+ */
+function migrateToV39_(userProperties) {
   var wrote = migrateToV37_(userProperties);
+  wrote = migrateToV38_(userProperties) || wrote;
   if (userProperties.getProperty('several_sections_translation') != null) return wrote;
   userProperties.setProperty('several_sections_translation', 'most_coverage');
   return true;

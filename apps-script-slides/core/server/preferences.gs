@@ -60,6 +60,7 @@ const SETTINGS = [
   "voices_topic_excluded",
   "hidden_translation_languages",
   "show_unavailable_translations",
+  "search_as_you_type",
   "search_typing_pause",
   "meforash_replace",
   "meforash_replacement",
@@ -253,9 +254,11 @@ function getDefaultPreferences() {
     // Translations with no text for the passage are left out of the version
     // list; true lists them greyed out instead (for diagnosing Sefaria data).
     show_unavailable_translations: false,
-    // How long the sidebar waits after the last keystroke before it searches
-    // by itself, in milliseconds, or "enter" to search only on Enter
-    // (Preferences → Search → Advanced). SEARCH_TYPING_PAUSES_ below.
+    // Preferences → Sidebar → Searching. Whether the sidebar searches by itself
+    // when the reader pauses while typing (false: only Enter or the search
+    // button searches), and how long it waits after the last keystroke, in
+    // milliseconds (SEARCH_TYPING_PAUSES_ below).
+    search_as_you_type: true,
     search_typing_pause: SEARCH_TYPING_PAUSE_DEFAULT_,
     meforash_replace: true,
     meforash_replacement: "יי",
@@ -394,7 +397,7 @@ function getDefaultPreferences() {
     // visible characters fill a full slide at the reference font
     // (apps-script-slides/server/slides-capacity.gs). Preferences' slider.
     slides_insert_warning_chars: String(SLIDES_WARNING_CHARS_.fallback),
-    // Several sections inserted at once (schema 38): which translation each
+    // Several sections inserted at once (schema 39): which translation each
     // gets. "most_coverage": the translation with the most sections first,
     // then the one with the most of the rest, and so on; "ask": the reader
     // ranks the translations in the sidebar's summary. One language, the
@@ -403,14 +406,15 @@ function getDefaultPreferences() {
   };
 }
 
-// Preferences → Insertion → Several sections at once (schema 38).
+// Preferences → Insertion → Several sections at once (schema 39).
 var SEVERAL_SECTIONS_TRANSLATION_MODES_ = ['most_coverage', 'ask'];
 
-// ── Search: the pause after typing (schema 37) ────────────────────────────
-// The choices of Preferences → Search → Advanced → "Search as you type":
-// milliseconds after the last keystroke, or "enter" (only Enter searches).
-// The sidebar's copy is searchTypingPauseMs in sidebar/js/event-bindings.
-var SEARCH_TYPING_PAUSES_ = ['400', '800', '1200', '1600', 'enter'];
+// ── Search: searching as you type (schema 37) ─────────────────────────────
+// The choices of Preferences → Sidebar → Searching → "Wait before searching",
+// shown while "Search as you type" is on: milliseconds after the last
+// keystroke. The sidebar's copy is searchTypingPauseMs in
+// sidebar/js/event-bindings.
+var SEARCH_TYPING_PAUSES_ = ['400', '800', '1200', '1600'];
 var SEARCH_TYPING_PAUSE_DEFAULT_ = '800';
 
 // ── Slides add-on settings (schema 36) ────────────────────────────────────

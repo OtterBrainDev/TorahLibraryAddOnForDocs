@@ -81,7 +81,7 @@ The **Marketplace release** runs the numbered version set in the SDK (section
    never overwrites one. `menu_layout` is deliberately left unset, so the user
    keeps tracking the code's default menu.
 2. `runUserPreferenceMigrationsIfNeeded_()` reads `prefs_schema_version` and
-   runs every `migrateToV<N>_` with `from < N`, then stamps `37`
+   runs every `migrateToV<N>_` with `from < N`, then stamps `38`
    (`PREFS_SCHEMA_CURRENT_`). Each migration only fills keys that are absent,
    or rewrites a value whose meaning changed (v24's old `teamim_filter =
    "torah"`, which meant Tanakh only, becomes `"tanakh"`).
@@ -301,7 +301,7 @@ Executions page (`getSidebarBootstrapData`, `returnTitles`).
    `insertReferences`, which writes nothing if one fails
    (`multi-section-insert.test.js`). The summary names each section's
    translation, from `getSectionsTranslationCoverage` and the
-   `several_sections_translation` preference (schema 38): the one with the
+   `several_sections_translation` preference (schema 39): the one with the
    most sections first, or the reader's order.
    With a language selected in **A א**, a hit in a translation proves its
    language; rows of unknown language stay listed while

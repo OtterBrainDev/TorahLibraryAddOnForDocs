@@ -155,7 +155,7 @@ follows it:
   it is told about.
 - **`prefsSchemaVersion` moves on its own clock:** with every migration, in
   that migration's commit (hard rule 1), and never resets. The version moves
-  at release. A listed copy that names both (`2.0.0, schema 38`) is checked
+  at release. A listed copy that names both (`2.0.0, schema 39`) is checked
   for both.
 - **Dated records keep their number:** a CHANGELOG heading, a past build's
   live test checklist, a design doc's target. Don't list them, and don't
@@ -212,7 +212,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1361 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1364 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -227,10 +227,11 @@ and fix it before touching the feature you came to change.
   and Lexicon workflow defaults and repairs only their old generated
   `undefined` sentinel, preserving valid saved choices. Schema 36 gives the
   Slides add-on's two settings their defaults and keeps a stored choice;
-  schema 37 gives `search_typing_pause` its default (800) and keeps a choice;
-  schema 38 gives `several_sections_translation` its default, `most_coverage`,
-  and keeps a stored choice (and gives `search_typing_pause` its default to a
-  store a pre-release copy left at 37 without it).
+  schema 37 gives `search_typing_pause` its default (800) and schema 38
+  `search_as_you_type` (true; schema 37's stored `enter` becomes false), each
+  keeping a choice; schema 39 gives `several_sections_translation` its
+  default, `most_coverage`, and keeps a stored choice (and runs 37 and 38's
+  steps for a store a pre-release copy left at 37 or 38 without them).
 - `menu-layout.test.js` — the customizable add-on menu: default layout
   matches the pre-customization menu, Preferences and Help are always last,
   dividers collapse, stored layouts are normalized; the Menu Bar's labelled
@@ -254,11 +255,13 @@ and fix it before touching the feature you came to change.
   from 1, not from the verse's number).
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
-  rewrites the search box; it waits for the pause chosen in Preferences →
-  Search → Advanced → Search as you type (`search_typing_pause`: 400, 800 (the
-  default), 1200 or 1600 ms, or `enter`, no search until Enter), running the
+  rewrites the search box. Preferences → Sidebar → Searching (both
+  interfaces): with "Search as you type" (`search_as_you_type`) on, it waits the chosen "Wait before
+  searching" (`search_typing_pause`: 400, 800 (the default), 1200 or 1600 ms);
+  off (only `"false"`), only Enter and the search button search. Runs the
   sidebar's real typing handler; the server's list, the Preferences menu and
-  the sidebar's agree.
+  the sidebar's agree; the wait follows the switch and hides while it is off,
+  keeping its value.
 - `reference-normalization.test.js` — `normalizeReferenceInput` makes
   characters consistent and never loses meaning: gershayim (רמב״ם), the space
   after an English title's colon and ordinary references are kept, bidi
@@ -771,7 +774,9 @@ and in `test/ui/`:
   what a row shows, the count line and "Show more results", and About lists
   it; no current document describes the search as it used to work; the
   changelog files the search work under *Search enhancements*, apart from
-  *Fixes*.
+  *Fixes*. Find a text says in plain words how to make the search wait longer
+  or stop searching while typing (Preferences → Sidebar → Searching), and What
+  the sidebar shows lists Searching.
 - `walkthrough-claims.test.js` — the walkthroughs, the user guide, the
   README and Help say what the code does where they had drifted: the Session
   Library hand-off through Apps Script (`PRIVACY.md` §3), Link Texts and
