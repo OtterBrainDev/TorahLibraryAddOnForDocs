@@ -52,6 +52,7 @@ const FACTORY_PREFERENCE_VALUES_ = Object.freeze({
   "voices_topic_excluded": "[]",
   "hidden_translation_languages": "[]",
   "show_unavailable_translations": "false",
+  "search_as_you_type": "true",
   "search_typing_pause": "800",
   "meforash_replace": "true",
   "meforash_replacement": "יי",

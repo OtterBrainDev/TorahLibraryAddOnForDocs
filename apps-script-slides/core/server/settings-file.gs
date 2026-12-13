@@ -53,12 +53,12 @@ var SETTINGS_FILE_GROUPS_ = [
   { id: 'text', label: 'Text and layout', help: 'Vowels, cantillation, punctuation, display and arrangement, citation, commentary, marked notes, transliteration, translation language, divine names' },
   { id: 'look', label: 'Fonts, colours and titles', help: 'Every font, size, style, colour and highlight; title and citation styles; linked-title look' },
   { id: 'search', label: 'Search and linking', help: 'Corpus and dictionary order, hidden languages, Link Texts and Insert from Selection' },
-  { id: 'menu', label: 'Menu and interface', help: 'The add-on menu, Simple or Everything, the sidebar\'s tabs, Quick Actions and Insertion Options, experimental features' }
+  { id: 'menu', label: 'Menu and interface', help: 'The add-on menu, Simple or Everything, the sidebar\'s tabs, searching as you type, Quick Actions and Insertion Options, experimental features' }
 ];
 
 function settingsFileGroupOf_(key) {
-  if (key === 'menu_layout' || key === 'experimental_features_enabled' || key === 'surprise_me_enabled' || /^show_(voices|lexicon)_tab$|^sidebar_/.test(key)) return 'menu';
-  if (/^search_corpus_|^lexicon_dictionary_|^voices_topic_|^hidden_translation_languages$|^show_unavailable_translations$|^search_typing_pause$|^link_texts_default$|^link_sources_insert_after_linking$|^linker_|^insert_from_selection_replace$|^slides_insert_/.test(key)) return 'search';
+  if (key === 'menu_layout' || key === 'experimental_features_enabled' || key === 'surprise_me_enabled' || /^show_(voices|lexicon)_tab$|^sidebar_|^search_as_you_type$|^search_typing_pause$/.test(key)) return 'menu';
+  if (/^search_corpus_|^lexicon_dictionary_|^voices_topic_|^hidden_translation_languages$|^show_unavailable_translations$|^link_texts_default$|^link_sources_insert_after_linking$|^linker_|^insert_from_selection_replace$|^slides_insert_/.test(key)) return 'search';
   if (key === 'auto_scale_hebrew') return 'look';
   if (/_font(_size|_style|_color|_background)?$|^emphasis_(bold|italic)_|_format_override$|_edition_label$|^source_title_heading$|^translation_language_typography$/.test(key)) return 'look';
   return 'text';
