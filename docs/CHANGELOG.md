@@ -76,11 +76,12 @@ search, not repairs.
   section, or more than one, is left as written. This applies to Link Texts
   as well.
 - **Enhanced: the search waits longer for you to stop typing, and you can
-  choose how long.** It ran a third of a second after the last key, which for
-  anyone who types slowly or looks at the keys meant a search after the first
-  two letters. It now waits 0.8 seconds. **Preferences → Search → Advanced →
-  Search as you type** offers 0.4, 0.8, 1.2 or 1.6 seconds, or *Only when I
-  press Enter*. Press **Enter** to search at once, as before.
+  choose how long, or turn it off.** It ran a third of a second after the last
+  key, which for anyone who types slowly or looks at the keys meant a search
+  after the first two letters. It now waits 0.8 seconds. In **Preferences →
+  Search → Advanced**, **Wait before searching** offers 0.4, 0.8, 1.2 or 1.6
+  seconds, and turning off **Search as you type** leaves searching to
+  **Enter** and the search button. Both search at once, as before.
 
 ### Fixes
 
@@ -319,16 +320,23 @@ its permissions are as they were.
   Docs add-on. Like the rest of the Slides add-on, it has not yet been run in
   Google Slides.
 
-### Preference schema 37: the pause before the search runs
+### Preference schemas 37 and 38: searching as you type
 
-- `search_typing_pause` (Preferences → Search → Advanced → *Search as you
-  type*): how long the sidebar waits after the last keystroke before it
-  searches, in milliseconds (`400`, `800`, `1200`, `1600`), or `enter` to
-  search only on Enter. **Migration:** `migrateToV37_` gives everyone without
-  a choice the default, `800`. This changes how the search behaves for every
+- **Schema 37, `search_typing_pause`** (*Wait before searching*): how long
+  the sidebar waits after the last keystroke, in milliseconds (`400`, `800`,
+  `1200` or `1600`). **Migration:** `migrateToV37_` gives everyone without a
+  choice the default, `800`. This changes how the search behaves for every
   existing user: it used to wait a fixed 320 ms. A stored choice is kept.
-- A settings file carries it in its Search and linking part and accepts only
-  those five values; a profile does not hold it. The Factory preset lists it.
+- **Schema 38, `search_as_you_type`** (Preferences → Search → Advanced →
+  *Search as you type*, with *Wait before searching* under it): whether the
+  sidebar searches by itself when you pause while typing. On by default, as
+  the sidebar always behaved; off, only Enter and the search button search.
+  **Migration:** `migrateToV38_` turns it on for everyone without a choice.
+  Schema 37's wait menu briefly had an *Only when I press Enter* choice
+  (`enter`, in test builds only); anyone who chose it gets the switch off and
+  the default wait instead. A stored switch is kept.
+- A settings file carries both in its Search and linking part and accepts
+  only their values; a profile holds neither. The Factory preset lists both.
 
 ### Preference schema 36: two settings for the Slides add-on
 

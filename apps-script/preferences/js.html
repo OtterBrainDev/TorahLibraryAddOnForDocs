@@ -816,6 +816,7 @@
               loadTranslationLanguagesFromField();
               syncExperimentalChildToggles();
               syncLinkerInsertToggle();
+              syncSearchTypingPauseRow();
               loadSidebarControlsFromFields_();
               loadMenuLayoutEditor(preferences.menu_layout);
               markFormClean_();
@@ -848,6 +849,17 @@
     }
 
     $('#linker_review_mode').on('change', syncLinkerInsertToggle);
+
+    // "Wait before searching" only means something while "Search as you type"
+    // is on. Hiding keeps the stored wait; switching back on restores it.
+    function syncSearchTypingPauseRow() {
+      var row = byId('search_typing_pause_row');
+      var toggle = byId('search_as_you_type');
+      if (!row || !toggle) return;
+      row.hidden = !toggle.checked;
+    }
+
+    $('#search_as_you_type').on('change', syncSearchTypingPauseRow);
 
     function setResultsMessage(message) {
       $("#results").text(message);

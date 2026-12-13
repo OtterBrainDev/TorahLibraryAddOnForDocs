@@ -27,7 +27,7 @@ only a profile's keys.
 */
 
 var PREFS_SCHEMA_KEY_ = 'prefs_schema_version';
-var PREFS_SCHEMA_CURRENT_ = '37';
+var PREFS_SCHEMA_CURRENT_ = '38';
 
 function runUserPreferenceMigrationsIfNeeded_() {
   var userProperties = PropertiesService.getUserProperties();
@@ -303,6 +303,10 @@ function applyMigrationsFrom_(userProperties, from) {
   // v37: the pause after typing before the sidebar searches. Its default,
   // 0.8 s, is the new waiting time for everyone (it was a fixed 0.32 s).
   if (from < 37) migrateToV37_(userProperties);
+  // v38: the "Search as you type" switch, on as the sidebar always behaved.
+  // Schema 37's wait menu briefly offered "enter" (only Enter searches);
+  // that choice becomes the switch off, with the default wait.
+  if (from < 38) migrateToV38_(userProperties);
 }
 
 /**
@@ -893,4 +897,25 @@ function migrateToV37_(userProperties) {
   if (userProperties.getProperty('search_typing_pause') != null) return false;
   userProperties.setProperty('search_typing_pause', SEARCH_TYPING_PAUSE_DEFAULT_);
   return true;
+}
+
+/**
+ * Preferences → Search → Advanced → "Search as you type", now a switch with
+ * "Wait before searching" under it. Anyone without a choice has it on, as
+ * the sidebar always behaved. Schema 37's wait menu also offered "enter"
+ * (search only on Enter): that choice becomes the switch off, and the wait
+ * the default, since "enter" is no longer a wait. A stored switch is kept.
+ */
+function migrateToV38_(userProperties) {
+  var wrote = false;
+  var enterOnly = userProperties.getProperty('search_typing_pause') === 'enter';
+  if (enterOnly) {
+    userProperties.setProperty('search_typing_pause', SEARCH_TYPING_PAUSE_DEFAULT_);
+    wrote = true;
+  }
+  if (userProperties.getProperty('search_as_you_type') == null) {
+    userProperties.setProperty('search_as_you_type', enterOnly ? 'false' : 'true');
+    wrote = true;
+  }
+  return wrote;
 }
