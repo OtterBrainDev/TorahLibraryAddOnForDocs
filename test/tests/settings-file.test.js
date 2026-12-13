@@ -283,7 +283,7 @@ test('Factory applies the complete preset while preserving inactive profiles, hi
   };
   const { ctx, props, calls } = load(initial);
   const preset = vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx);
-  assert.equal(Object.keys(preset).length, 115);
+  assert.equal(Object.keys(preset).length, 116);
   const result = ctx.restorePreferencePreset('factory', 'p1');
   assert.equal(result.uiMode, 'simple');
   assert.equal(result.preferences.source_notes_mode, 'separate');
@@ -341,4 +341,19 @@ test('the Slides settings: in the Search part, never in a profile, and only valu
   for (const bad of ['150', '4050', '1025', 'lots', '']) {
     assert.ok(!ctx.settingsFileValueOk_('slides_insert_warning_chars', bad, defaults), bad);
   }
+});
+
+test('the pause before the search runs: in the Search part, never in a profile, only the menu\'s choices', () => {
+  const { ctx } = load();
+  const defaults = ctx.getDefaultPreferences();
+  assert.equal(ctx.settingsFileGroupOf_('search_typing_pause'), 'search');
+  assert.ok(ctx.settingsFileKeys_().includes('search_typing_pause'));
+  assert.ok(!ctx.settingsProfileKeys_().includes('search_typing_pause'), 'not part of a profile');
+  for (const ok of ['400', '800', '1200', '1600', 'enter']) {
+    assert.ok(ctx.settingsFileValueOk_('search_typing_pause', ok, defaults), ok);
+  }
+  for (const bad of ['0', '320', '100000', 'Enter', 'never', '']) {
+    assert.ok(!ctx.settingsFileValueOk_('search_typing_pause', bad, defaults), bad);
+  }
+  assert.equal(vm.runInContext('FACTORY_PREFERENCE_VALUES_', ctx).search_typing_pause, '800');
 });

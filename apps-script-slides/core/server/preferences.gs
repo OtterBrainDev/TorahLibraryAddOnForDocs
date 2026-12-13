@@ -60,6 +60,7 @@ const SETTINGS = [
   "voices_topic_excluded",
   "hidden_translation_languages",
   "show_unavailable_translations",
+  "search_typing_pause",
   "meforash_replace",
   "meforash_replacement",
   "nekudot",
@@ -251,6 +252,10 @@ function getDefaultPreferences() {
     // Translations with no text for the passage are left out of the version
     // list; true lists them greyed out instead (for diagnosing Sefaria data).
     show_unavailable_translations: false,
+    // How long the sidebar waits after the last keystroke before it searches
+    // by itself, in milliseconds, or "enter" to search only on Enter
+    // (Preferences → Search → Advanced). SEARCH_TYPING_PAUSES_ below.
+    search_typing_pause: SEARCH_TYPING_PAUSE_DEFAULT_,
     meforash_replace: true,
     meforash_replacement: "יי",
     nekudot: true,
@@ -390,6 +395,13 @@ function getDefaultPreferences() {
     slides_insert_warning_chars: String(SLIDES_WARNING_CHARS_.fallback)
   };
 }
+
+// ── Search: the pause after typing (schema 37) ────────────────────────────
+// The choices of Preferences → Search → Advanced → "Search as you type":
+// milliseconds after the last keystroke, or "enter" (only Enter searches).
+// The sidebar's copy is searchTypingPauseMs in sidebar/js/event-bindings.
+var SEARCH_TYPING_PAUSES_ = ['400', '800', '1200', '1600', 'enter'];
+var SEARCH_TYPING_PAUSE_DEFAULT_ = '800';
 
 // ── Slides add-on settings (schema 36) ────────────────────────────────────
 var SLIDES_INSERT_TARGETS_ = ['current_slide', 'new_slide'];

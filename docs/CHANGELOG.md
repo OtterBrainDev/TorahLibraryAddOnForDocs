@@ -75,10 +75,12 @@ search, not repairs.
   ("Hilchos Shabbos", "Hil. Tzitzit", "Hil. Berachos"). A name that fits no
   section, or more than one, is left as written. This applies to Link Texts
   as well.
-- **Enhanced: the search waits longer for you to stop typing.** It ran a
-  third of a second after the last key, which for anyone who types slowly or
-  looks at the keys meant a search after the first two letters. It now waits
-  0.8 seconds. Press **Enter** to search at once, as before.
+- **Enhanced: the search waits longer for you to stop typing, and you can
+  choose how long.** It ran a third of a second after the last key, which for
+  anyone who types slowly or looks at the keys meant a search after the first
+  two letters. It now waits 0.8 seconds. **Preferences → Search → Advanced →
+  Search as you type** offers 0.4, 0.8, 1.2 or 1.6 seconds, or *Only when I
+  press Enter*. Press **Enter** to search at once, as before.
 
 ### Fixes
 
@@ -316,6 +318,17 @@ its permissions are as they were.
   `server/menu.gs` into `server/session-library.gs`, with no change in the
   Docs add-on. Like the rest of the Slides add-on, it has not yet been run in
   Google Slides.
+
+### Preference schema 37: the pause before the search runs
+
+- `search_typing_pause` (Preferences → Search → Advanced → *Search as you
+  type*): how long the sidebar waits after the last keystroke before it
+  searches, in milliseconds (`400`, `800`, `1200`, `1600`), or `enter` to
+  search only on Enter. **Migration:** `migrateToV37_` gives everyone without
+  a choice the default, `800`. This changes how the search behaves for every
+  existing user: it used to wait a fixed 320 ms. A stored choice is kept.
+- A settings file carries it in its Search and linking part and accepts only
+  those five values; a profile does not hold it. The Factory preset lists it.
 
 ### Preference schema 36: two settings for the Slides add-on
 

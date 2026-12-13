@@ -449,14 +449,81 @@ test('the as-you-type search does not write the normalized query back into the f
   });
 });
 
-test('the as-you-type search waits for a real pause in typing', () => {
+// Runs the sidebar's real typing handler (event-bindings) with a stand-in
+// jQuery and clock: what it schedules, and when it searches.
+function loadTypingHandler(preferences) {
   const bindings = fs.readFileSync(path.join(ROOT, 'apps-script/sidebar/js/event-bindings.html'), 'utf8');
+  const from = bindings.indexOf('var SEARCH_TYPING_PAUSE_MS');
+  const to = bindings.indexOf("$('.input').on('keydown'");
+  assert.ok(from >= 0 && to > from, 'the typing handler is where the test expects it');
+  const handlers = {};
+  const timers = [];
+  const searches = [];
+  let field = '';
+  const ctx = vm.createContext({
+    effectivePreferences: preferences,
+    searchDebounceHandle: null,
+    runUnifiedQuery: (options) => searches.push(options),
+    setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length; },
+    clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].live = false; },
+    $: (target) => ({
+      on: (event, fn) => { handlers[target + ' ' + event] = fn; },
+      val: () => field,
+    }),
+  });
+  vm.runInContext(bindings.slice(from, to), ctx);
+  const type = (text) => { field = text; handlers['.input input'].call({}); };
+  const live = () => timers.filter((t) => t.live);
+  return { ctx, type, live, searches };
+}
+
+test('the as-you-type search waits for the pause chosen in Preferences, 0.8 s unless changed', () => {
   // 320 ms searched between the letters of anyone who types slowly or looks
-  // at the keys. The pause is one named constant, used by the input handler.
-  const pause = bindings.match(/var SEARCH_TYPING_PAUSE_MS = (\d+);/);
-  assert.ok(pause, 'SEARCH_TYPING_PAUSE_MS is defined');
-  assert.ok(Number(pause[1]) >= 700 && Number(pause[1]) <= 1000, 'pause is ' + pause[1] + ' ms');
-  assert.match(bindings, /runUnifiedQuery\(\{ fromTyping: true \}\);\s*\}, SEARCH_TYPING_PAUSE_MS\);/);
+  // at the keys.
+  for (const [stored, ms] of [[undefined, 800], ['800', 800], ['400', 400], ['1200', 1200], ['1600', 1600],
+    ['320', 800], ['', 800], ['junk', 800]]) {
+    const { type, live, searches } = loadTypingHandler({ search_typing_pause: stored });
+    type('Ge');
+    type('Gen');
+    assert.equal(live().length, 1, 'one search waiting, for ' + stored);
+    assert.equal(live()[0].ms, ms, 'pause for ' + stored);
+    live()[0].fn();
+    assert.equal(JSON.stringify(searches), JSON.stringify([{ fromTyping: true }]));
+  }
+  // Fewer than two characters: the pause ends without a search.
+  const short = loadTypingHandler({});
+  short.type('G');
+  short.live()[0].fn();
+  assert.equal(short.searches.length, 0);
+});
+
+test('"Only when I press Enter" schedules no search while typing', () => {
+  const { ctx, type, live, searches } = loadTypingHandler({ search_typing_pause: 'enter' });
+  type('Genesis');
+  assert.equal(live().length, 0);
+  assert.equal(searches.length, 0);
+  assert.equal(ctx.searchDebounceHandle, null);
+});
+
+test('the pause choices agree: the server, the Preferences menu and the sidebar', () => {
+  const server = fs.readFileSync(path.join(ROOT, 'apps-script/server/preferences.gs'), 'utf8');
+  const serverChoices = JSON.parse(server.match(/var SEARCH_TYPING_PAUSES_ = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
+  const serverDefault = server.match(/var SEARCH_TYPING_PAUSE_DEFAULT_ = '(\w+)';/)[1];
+
+  const prefs = fs.readFileSync(path.join(ROOT, 'apps-script/preferences.html'), 'utf8');
+  const select = prefs.match(/<select name="search_typing_pause" id="search_typing_pause">([\s\S]*?)<\/select>/);
+  assert.ok(select, 'Preferences has the Search as you type menu');
+  const options = [...select[1].matchAll(/<option value="(\w+)"( selected)?>/g)];
+  assert.deepEqual(options.map((o) => o[1]), serverChoices);
+  assert.deepEqual(options.filter((o) => o[2]).map((o) => o[1]), [serverDefault]);
+  // It is under Search → Advanced.
+  const advanced = prefs.slice(prefs.indexOf('id="search-advanced"'));
+  assert.ok(advanced.indexOf('id="search_typing_pause"') > 0 && advanced.indexOf('id="search_typing_pause"') < advanced.indexOf('</details>'));
+
+  const { ctx } = loadTypingHandler({});
+  const sidebarChoices = Array.from(vm.runInContext('SEARCH_TYPING_PAUSE_CHOICES_MS', ctx), String).concat('enter');
+  assert.deepEqual(sidebarChoices, serverChoices);
+  assert.equal(String(vm.runInContext('SEARCH_TYPING_PAUSE_MS', ctx)), serverDefault);
 });
 
 test('the bounded edit distance and the histogram bound agree with the full distance', () => {
