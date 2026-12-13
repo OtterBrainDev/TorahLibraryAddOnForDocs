@@ -923,6 +923,22 @@
             </div>
           </details>
 
+          <details class="section-card section-accordion" id="several-sections" name="several-sections">
+            <summary class="section-card-summary"><span>Several sections at once</span></summary>
+            <div class="section-card-body">
+              <div class="pref-field-group">
+                <div class="compact-field">
+                  <label for="several_sections_translation">Translations</label>
+                  <select name="several_sections_translation" id="several_sections_translation">
+                    <option value="most_coverage" selected>The one with the most sections first</option>
+                    <option value="ask">Let me choose, in order</option>
+                  </select>
+                </div>
+                <p class="subsection-note">Which translation each section takes when you insert several together. The sidebar shows each section&rsquo;s translation before you insert; Help &rarr; Find a text explains both choices.</p>
+              </div>
+            </div>
+          </details>
+
         </div>
 
         <div class="pref-tab-panel" id="pref-tab-linking" role="tabpanel" aria-labelledby="pref-tab-linking-btn" hidden>

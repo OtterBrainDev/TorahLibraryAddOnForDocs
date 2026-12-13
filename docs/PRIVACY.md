@@ -144,7 +144,7 @@ author, topics and Sefaria's summary of it — is sent to Google's Apps
 Script service to build the window. When you close it, the list as you left
 it is put in Google's per-user `CacheService` storage for this add-on, where
 the sidebar collects it, normally within a few seconds, and then deletes it;
-if it is never collected it expires within an hour. (Versions before
+if it is never collected it expires within an hour. Opened with **Browse…**, the window is also given the reference whose contents it shows, and asks Sefaria for them through the add-on as the sidebar does; **Send to sidebar** adds the references of the sections you ticked to that hand-off, and nothing else. (Versions before
 30 October 2026 kept that copy in `PropertiesService` until you next opened
 the window; opening it still deletes any such copy.) The list is not stored
 anywhere else, and the add-on's authors cannot read it. If the window can't

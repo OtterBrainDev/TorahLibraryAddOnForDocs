@@ -64,7 +64,7 @@ test('linker dialog: "Customize this insertion" uses the shared insertion option
   assert.match(html, /initCompositionCard\(\{/);
   // The panel's settings go with every insert of the pass, as overrides; they
   // are saved only from "Save as defaults".
-  assert.match(html, /\.insertLinkedSourceAtPosition\(item\.ref, item, overrides\)/);
+  assert.match(html, /\.insertLinkedSourceAtPosition\(item\.ref, item, overrides, item\.confirmLong\)/);
   assert.match(html, /var overrides = changedInsertPrefs\(\);/);
   assert.equal((html.match(/\.setPreferences\(/g) || []).length, 1);
   assert.match(html, /\.setPreferences\(changed\)/);

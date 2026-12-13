@@ -134,15 +134,17 @@ function overlaySelectors() {
   return [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].flatMap((m) => m[1].split(',').map((selector) => selector.trim()).filter(Boolean));
 }
 
-test('the overlay hides with CSS only, and changes three things in script', () => {
+test('the overlay hides with CSS only, and changes four things in script', () => {
   const css = /<style>([\s\S]*?)<\/style>/.exec(OVERLAY)[1].replace(/\/\*[\s\S]*?\*\//g, '');
   const declarations = [...css.matchAll(/\{([^}]*)\}/g)].map((m) => m[1].trim().replace(/\s+/g, ' '));
   assert.deepEqual(declarations, ['display: none !important;', 'grid-template-columns: repeat(2, minmax(0, 1fr));']);
   const script = /<script>([\s\S]*?)<\/script>/.exec(OVERLAY)[1].replace(/\/\/.*$/gm, '').trim().split(/\n\s*\n/);
-  assert.equal(script.length, 3);
+  assert.equal(script.length, 4);
   assert.equal(script[0], 'window.translationMultiSelectAllowed = function () { return false; };');
-  assert.equal(script[1], "window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };");
-  assert.match(script[2], /^var SLIDES_OUTCOME_[\s\S]*\nwindow\.watchPendingInsert = function \(result, entry\) \{[\s\S]*\};$/);
+  // No Browse… and no "All of …": several sections aren't built for Slides.
+  assert.equal(script[1], 'window.severalSectionsAllowed = function () { return false; };');
+  assert.equal(script[2], "window.sessionLibraryShowsEntry = function (item) { return !!item && (!item.mode || item.mode === 'text'); };");
+  assert.match(script[3], /^var SLIDES_OUTCOME_[\s\S]*\nwindow\.watchPendingInsert = function \(result, entry\) \{[\s\S]*\};$/);
   // One server call, the length warning's outcome; nothing written into the page.
   assert.equal((OVERLAY.match(/google\.script\.run/g) || []).length, 1);
   assert.match(OVERLAY, /\.checkSlidesInsertOutcome\(token\);/);

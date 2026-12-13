@@ -1,0 +1,192 @@
+<script>
+// Lists of contents (a book's sections, a part's lines, a tier's parts), as
+// the sidebar and the Library window's Contents tab both show them, and what
+// several entries chosen together are sent as. Shared by sidebar.html and
+// session-library-modal.html. See docs/contents-navigation-plan.md, step 3.
+
+// As the server's SEVERAL_SECTIONS_MAX_ (insertReferences).
+var CONTENTS_SELECTION_MAX = 20;
+
+function formatWholeSectionCount(n, about) {
+  var value = about && n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(Number(n) || 0);
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+// "Line 7 · 3 comments", "Weekday · 3 parts", "Whole amud · 5 comments (long)".
+function bookContentsEntryText(response, entry) {
+  var text = entry.label;
+  if (entry.segments && Array.isArray(response.segmentNoun)) {
+    text += ' · ' + formatWholeSectionCount(entry.segments) + ' ' + response.segmentNoun[entry.segments === 1 ? 0 : 1];
+  }
+  if (entry.tier && entry.count && Array.isArray(entry.noun)) {
+    text += ' · ' + formatWholeSectionCount(entry.count) + ' ' + entry.noun[entry.count === 1 ? 0 : 1];
+  }
+  if (entry.whole && entry.size === 'long') text += ' (long)';
+  if (entry.whole && entry.size === 'tooLong') text += ' (too long to insert whole)';
+  return text;
+}
+
+// An entry that can be chosen with others: a passage, never a "Whole …"
+// (it already is all of them) or a heading with tiers of its own.
+function contentsEntrySelectable(entry) {
+  return !!(entry && entry.ref && !entry.whole && !entry.tier);
+}
+
+// The last address of a ref: "Genesis 2" → ["Genesis ", "2"], "Tosafot on
+// Berakhot 2a:7" → ["Tosafot on Berakhot 2a:", "7"]; null for a named part.
+function contentsRefAddress(ref) {
+  var match = /^(.*[ :])(\d+[ab]?)$/.exec(String(ref || ''));
+  return match ? { prefix: match[1], address: match[2] } : null;
+}
+
+// Two neighbouring entries as one range: Line 7 to Line 13 of 2a is
+// "…2a:7-13", Berakhot 2a to 3b "Berakhot 2a-3b". Null when they don't share
+// everything but their last address (named parts, two books).
+function contentsRangeRef(firstRef, lastRef) {
+  if (firstRef === lastRef) return firstRef;
+  var first = contentsRefAddress(firstRef);
+  var last = contentsRefAddress(lastRef);
+  if (!first || !last || first.prefix !== last.prefix) return null;
+  return first.prefix + first.address + '-' + last.address;
+}
+
+// The chosen entries of one list (their indexes in it), in the list's order,
+// as the sources they are inserted as: a run of neighbours in the list is one
+// range (lines left out of the list, with nothing in them, don't break it),
+// anything else one source each. Each: { ref, label, count } (count: the
+// entries it holds).
+function mergeContentsSelection(entries, indexes) {
+  var chosen = (indexes || []).filter(function (i) {
+    return contentsEntrySelectable(entries[i]);
+  }).sort(function (a, b) { return a - b; }).filter(function (i, n, all) { return n === 0 || all[n - 1] !== i; });
+  var sources = [];
+  var run = null;
+  function close() {
+    if (!run) return;
+    var range = run.length > 1 ? contentsRangeRef(entries[run[0]].ref, entries[run[run.length - 1]].ref) : null;
+    if (range) {
+      sources.push({ ref: range, label: entries[run[0]].label + ' – ' + entries[run[run.length - 1]].label, count: run.length });
+    } else {
+      run.forEach(function (i) { sources.push({ ref: entries[i].ref, label: entries[i].label, count: 1 }); });
+    }
+    run = null;
+  }
+  chosen.forEach(function (i) {
+    if (run && i === run[run.length - 1] + 1) run.push(i);
+    else { close(); run = [i]; }
+  });
+  close();
+  return sources;
+}
+
+// A tier whose entries are all passages: "All of Blessings of the Shema · 5
+// parts", each its own source. Null for a tier with headings in it, or with
+// fewer than two or more than CONTENTS_SELECTION_MAX parts.
+function contentsAllOfEntry(response) {
+  if (!response || response.contentsOf !== 'tier' || !Array.isArray(response.bookContents)) return null;
+  var entries = response.bookContents;
+  if (entries.length < 2 || entries.length > CONTENTS_SELECTION_MAX || !entries.every(contentsEntrySelectable)) return null;
+  var title = response.title || response.ref;
+  return {
+    ref: response.ref, allOf: true,
+    label: 'All of ' + title + ' · ' + formatWholeSectionCount(entries.length) + ' parts',
+    sources: entries.map(function (entry) { return { ref: entry.ref, label: entry.label, count: 1 }; })
+  };
+}
+
+// ── Which translation each section gets ──────────────────────────────────
+// `coverage` is getSectionsTranslationCoverage's answer: for each section,
+// how many of its passages each translation has text for, out of `segments`.
+// Preferences → Insertion → Several sections at once picks the mode:
+// "most_coverage" ranks the translations itself (contentsRankByCoverage),
+// "ask" takes the reader's ranking. Either way assignSectionTranslations
+// gives each section the first translation in the ranking that has all of it.
+
+function contentsCoverageSections(coverage) {
+  return coverage && Array.isArray(coverage.sections) ? coverage.sections : [];
+}
+
+function contentsCoverageFull(section, title) {
+  return !!(section && section.checked && section.segments > 0 && section.editions &&
+    section.editions[title] >= section.segments);
+}
+
+function contentsCoveragePriority(coverage, title) {
+  return Number(coverage && coverage.priority && coverage.priority[title]) || 0;
+}
+
+// Every translation that has text for any section: { title, full, partial },
+// those with most sections in full first, then in part, then Sefaria's
+// priority, then by title.
+function contentsTranslationTotals(coverage) {
+  var totals = {};
+  contentsCoverageSections(coverage).forEach(function (section) {
+    if (!section || !section.checked || !section.editions) return;
+    Object.keys(section.editions).forEach(function (title) {
+      if (!(section.editions[title] > 0)) return;
+      var total = totals[title] || (totals[title] = { title: title, full: 0, partial: 0 });
+      if (contentsCoverageFull(section, title)) total.full += 1; else total.partial += 1;
+    });
+  });
+  return Object.keys(totals).map(function (title) { return totals[title]; }).sort(function (a, b) {
+    return b.full - a.full || b.partial - a.partial ||
+      contentsCoveragePriority(coverage, b.title) - contentsCoveragePriority(coverage, a.title) ||
+      (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
+  });
+}
+
+// Most coverage first: the translation that has the most sections in full;
+// then, of the sections still without one, the translation that has the most
+// of those; and so on, until no translation has any of the rest in full.
+// Ties: more sections in part, then Sefaria's priority, then the title.
+function contentsRankByCoverage(coverage) {
+  var sections = contentsCoverageSections(coverage);
+  var totals = contentsTranslationTotals(coverage);
+  var left = sections.filter(function (section) { return section && section.checked; });
+  var ranking = [];
+  while (left.length) {
+    var best = null;
+    var bestCount = 0;
+    totals.forEach(function (total) {
+      if (ranking.indexOf(total.title) >= 0) return;
+      var count = left.filter(function (section) { return contentsCoverageFull(section, total.title); }).length;
+      if (count > bestCount) { best = total.title; bestCount = count; }
+    });
+    if (!best) break;
+    ranking.push(best);
+    left = left.filter(function (section) { return !contentsCoverageFull(section, best); });
+  }
+  return ranking;
+}
+
+// Each section's translation, in the sections' order:
+// { ref, title, covered, segments, state } where state is "full", "partial"
+// (the translation has only `covered` of its `segments` passages), "none" (no
+// translation in the language) or "unknown" (not checked: Sefaria's default).
+// A section no ranked translation has in full takes, under "most_coverage",
+// the translation with the most of it; under "ask", the first ranked one with
+// any of it.
+function assignSectionTranslations(coverage, ranking, mode) {
+  var order = Array.isArray(ranking) ? ranking : [];
+  return contentsCoverageSections(coverage).map(function (section) {
+    var answer = { ref: section.ref, title: '', covered: 0, segments: section.segments || 0, state: 'unknown' };
+    if (!section.checked) return answer;
+    var editions = section.editions || {};
+    var title = order.filter(function (candidate) { return contentsCoverageFull(section, candidate); })[0];
+    if (!title) {
+      var candidates = mode === 'ask'
+        ? order.filter(function (candidate) { return editions[candidate] > 0; }).slice(0, 1)
+        : Object.keys(editions).filter(function (candidate) { return editions[candidate] > 0; }).sort(function (a, b) {
+          return editions[b] - editions[a] ||
+            contentsCoveragePriority(coverage, b) - contentsCoveragePriority(coverage, a) || (a < b ? -1 : a > b ? 1 : 0);
+        });
+      title = candidates[0];
+    }
+    if (!title) { answer.state = 'none'; return answer; }
+    answer.title = title;
+    answer.covered = Math.min(editions[title] || 0, answer.segments);
+    answer.state = contentsCoverageFull(section, title) ? 'full' : 'partial';
+    return answer;
+  });
+}
+</script>

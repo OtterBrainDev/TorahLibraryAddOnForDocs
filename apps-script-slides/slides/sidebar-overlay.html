@@ -39,6 +39,11 @@
 // asks this function whether several may be picked.
 window.translationMultiSelectAllowed = function () { return false; };
 
+// Several sections at once need the Library window's Contents tab and
+// insertReferences, neither built for Slides yet: no Browse… under a list of
+// contents, and no "All of …" entry in a tier. The shared sidebar asks.
+window.severalSectionsAllowed = function () { return false; };
+
 // The Session Library shows Texts' entries only, as Texts is the one tab.
 // The shared library asks this function; an entry it is told no is kept in
 // storage as it was (sidebar/js/session-library).

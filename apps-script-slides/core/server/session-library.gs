@@ -18,9 +18,11 @@ var SL_DIALOG_ACTION_TTL_SECONDS_ = 3600;
  * The dialog's page, told the sidebar's library. Clears any earlier hand-off
  * first, so the sidebar's poll only sees this dialog's answer.
  * @param {string} sessionDataJson  the sidebar's library, { pinned, inserted }
+ * @param {string} [contentsRef]  open on the Contents tab, at this reference's
+ *        contents (the sidebar's *Browse…*); without it, there is no such tab.
  * @returns {GoogleAppsScript.HTML.HtmlOutput}
  */
-function sessionLibraryDialog_(sessionDataJson) {
+function sessionLibraryDialog_(sessionDataJson, contentsRef) {
   CacheService.getUserCache().remove(SL_DIALOG_ACTION_KEY_);
   // Before 30 October 2026 the hand-off lived in UserProperties and was
   // deleted here; keep deleting any left there (PRIVACY.md §3 says so).
@@ -36,6 +38,8 @@ function sessionLibraryDialog_(sessionDataJson) {
   const template = HtmlService.createTemplateFromFile(
     typeof resolveIncludePath_ === 'function' ? resolveIncludePath_(name) : name);
   template.sessionDataJson = toEmbeddedJson_(parsed);
+  const browse = typeof contentsRef === 'string' && contentsRef.length <= 240 ? contentsRef.trim() : '';
+  template.contentsRefJson = toEmbeddedJson_(browse);
   return template.evaluate().setWidth(680).setHeight(640);
 }
 

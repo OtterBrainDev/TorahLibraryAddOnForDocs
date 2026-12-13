@@ -26,7 +26,7 @@ const pythonFetch = [
 function fetchResponse(url) {
   const parsed = new URL(url);
   assert.equal(parsed.origin, 'https://www.sefaria.org');
-  assert.match(parsed.pathname, /^\/api\/(ref\/|v3\/texts\/|texts\/versions\/)/);
+  assert.match(parsed.pathname, /^\/api\/(ref\/|v3\/texts\/|texts\/versions\/|shape\/|v2\/raw\/index\/)/);
   const started = Date.now();
   const response = JSON.parse(execFileSync('python3', ['-c', pythonFetch, url], {
     encoding: 'utf8', timeout: 45000, maxBuffer: 8 * 1024 * 1024,
@@ -42,7 +42,7 @@ const ctx = {
     computeDigest: (algorithm, value) => Array.from(crypto.createHash(algorithm).update(value).digest()),
     base64EncodeWebSafe: (bytes) => Buffer.from(bytes).toString('base64url'),
   },
-  UrlFetchApp: { fetch: fetchResponse },
+  UrlFetchApp: { fetch: fetchResponse, fetchAll: (requests) => requests.map((request) => fetchResponse(request.url)) },
   PropertiesService: { getUserProperties: () => ({ getProperties: () => ({}), getProperty: () => null }) },
   CacheService: { getUserCache: () => ({ get: (key) => cache[key] || null, put: (key, value) => { cache[key] = value; } }) },
 };
@@ -126,7 +126,6 @@ check('spanning range and formatted chapter boundaries', () => {
 for (const [requested, expected] of [
   ['Obadiah', 'Obadiah 1'],
   ['Sefer HaChinukh', 'Sefer HaChinukh 1'],
-  ['Rashi on Genesis 1', 'Rashi on Genesis 1:1'],
   ['Berakhot 2a:1', 'Berakhot 2a:1'],
 ]) {
   check('bounded reference: ' + requested, () => {
@@ -136,6 +135,102 @@ for (const [requested, expected] of [
     return { requested, ref: d.ref };
   });
 }
+// A part between the book and its section level: contents in the sidebar
+// (browse), its whole range elsewhere, read from /api/ref and /api/shape.
+check('whole part: contents of Tosafot on Berakhot 2a', () => {
+  const plan = ctx.resolveSefariaTextRef_('Tosafot on Berakhot 2a', true);
+  const contents = plan.resolved && plan.resolved.bookContents;
+  assert.ok(contents, 'no contents');
+  const entries = Array.from(contents, (e) => e.label + ' · ' + e.segments);
+  assert.deepEqual(entries.slice(0, 2), ['Whole amud · 5', 'Line 1 · 1']);
+  assert.equal(contents[0].ref, 'Tosafot on Berakhot 2a:1-13');
+  return { ref: plan.resolved.ref, entries };
+});
+for (const [requested, expected, segments] of [
+  ['Tosafot on Berakhot 2a', 'Tosafot on Berakhot 2a:1-13', 5],
+  ['Rashi on Genesis 1', 'Rashi on Genesis 1:1-31', 55],
+  ['Rashi on Exodus 12', 'Rashi on Exodus 12:1-49', 126],
+]) {
+  check('whole part: ' + requested + ' fetched whole', () => {
+    const d = ctx.findReference(requested);
+    assert.equal(d.ref, expected);
+    assert.equal(d.contentsNotice, undefined);
+    assert.equal(d.wholeSection.segments, segments);
+    assert.equal(d.wholeSection.size, 'ok');
+    return { requested, ref: d.ref, segments, characters: d.wholeSection.characters };
+  });
+}
+check('whole part: Or HaChaim on Genesis 1 is long by its characters', () => {
+  const d = ctx.findReference('Or HaChaim on Genesis 1');
+  assert.equal(d.wholeSection.size, 'long');
+  assert.ok(d.wholeSection.segments < ctx.WHOLE_SECTION_LIMITS_.segments);
+  assert.ok(d.wholeSection.characters > ctx.WHOLE_SECTION_LIMITS_.characters);
+  return { ref: d.ref, segments: d.wholeSection.segments, characters: d.wholeSection.characters, message: d.wholeSection.message };
+});
+// Tiers of a book with named parts: its index schema paired with its shape.
+check('tiers: Siddur Ashkenaz opens at its parts', () => {
+  const plan = ctx.resolveSefariaTextRef_('Siddur Ashkenaz', true);
+  const tier = plan.resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  const labels = Array.from(tier.bookContents, (e) => e.label);
+  assert.ok(labels.includes('Weekday'), labels.join(', '));
+  assert.equal(requests.filter((r) => r.path.includes('/v3/texts/')).length, 0);
+  return { ref: tier.ref, labels };
+});
+check('tiers: Preparatory Prayers lists Modeh Ani, under three tiers', () => {
+  const tier = ctx.resolveSefariaTextRef_('Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers', true).resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  assert.equal(tier.bookContents[0].ref, 'Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers, Modeh Ani');
+  assert.deepEqual(Array.from(tier.path, (p) => p.label), ['Siddur Ashkenaz', 'Weekday', 'Shacharit']);
+  return { ref: tier.ref, entries: tier.bookContents.length };
+});
+check('tiers: Tanya Part I lists its chapters inline', () => {
+  const tier = ctx.resolveSefariaTextRef_('Tanya, Part I; Likkutei Amarim', true).resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  const chapter = Array.from(tier.bookContents).find((e) => e.label === 'Chapter 1');
+  assert.equal(chapter && chapter.ref, 'Tanya, Part I; Likkutei Amarim 1');
+  return { ref: tier.ref, entries: tier.bookContents.length };
+});
+check('tiers: Pesach Haggadah pairs its parts', () => {
+  const tier = ctx.resolveSefariaTextRef_('Pesach Haggadah', true).resolved;
+  assert.equal(tier && tier.contentsOf, 'tier');
+  return { ref: tier.ref, labels: Array.from(tier.bookContents, (e) => e.label) };
+});
+// Which translation each of several sections takes (getSectionsTranslationCoverage).
+check('coverage: Tosafot on Berakhot 2a, lines 1 and 10, in English', () => {
+  const answer = ctx.getSectionsTranslationCoverage(['Tosafot on Berakhot 2a:1', 'Tosafot on Berakhot 2a:10', 'Tosafot on Berakhot 2a'], { language: 'en' });
+  assert.equal(answer.incomplete, false);
+  const [one, ten, whole] = answer.sections;
+  const buckler = 'Tosafot, Translated by Jan Buckler.';
+  const community = 'Sefaria Community Translation';
+  assert.deepEqual([one.checked, one.segments, one.editions[buckler], one.editions[community]], [true, 1, 1, undefined]);
+  assert.deepEqual([ten.segments, ten.editions[buckler], ten.editions[community]], [2, 2, 2]);
+  assert.deepEqual([whole.segments, whole.editions[buckler], whole.editions[community]], [5, 5, 4], 'the whole amud, as inserted');
+  // A commentary, filed as such, so Commentary (inline commentary) never applies.
+  assert.deepEqual(Array.from(one.categories).slice(0, 3), ['Talmud', 'Bavli', 'Rishonim on Talmud']);
+  assert.equal(ctx.sourceCommentaryProfile_({ versionTitle: buckler, actualLanguage: 'en', categories: one.categories, indexTitle: one.indexTitle }), 'none');
+  return { sections: Array.from(answer.sections, (s) => ({ ref: s.ref, segments: s.segments, editions: s.editions })) };
+});
+check('coverage: a section fetched in its chosen translation answers under that exact title', () => {
+  for (const [ref, title] of [
+    ['Tosafot on Berakhot 2a:1', 'Tosafot, Translated by Jan Buckler.'],
+    ['Tosafot on Berakhot 2a:10', 'Sefaria Community Translation'],
+    ['Tosafot on Berakhot 2a', 'Sefaria Community Translation'],
+  ]) {
+    const d = ctx.findReference(ref, { en: title });
+    assert.equal(d.versionTitle, title, ref);
+  }
+  return { ok: true };
+});
+check('coverage: Genesis 2 and 4 in French', () => {
+  const answer = ctx.getSectionsTranslationCoverage(['Genesis 2', 'Genesis 4'], { language: 'fr' });
+  assert.equal(answer.incomplete, false);
+  for (const section of answer.sections) {
+    assert.ok(section.checked && section.segments > 0, section.ref);
+    assert.ok(Object.keys(section.editions).length > 0, section.ref + ': no French edition');
+  }
+  return { sections: Array.from(answer.sections, (s) => ({ ref: s.ref, segments: s.segments, editions: s.editions })) };
+});
 check('structural heading without arbitrary chapter', () => {
   const before = requests.length;
   const d = ctx.findReference('Pesach Haggadah');

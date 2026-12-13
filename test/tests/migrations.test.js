@@ -727,6 +727,40 @@ test('schema 36 gives the Slides add-on\'s two settings their defaults and keeps
   assert.equal(defaults.slides_insert_warning_chars, '1000');
 });
 
+test('schema 39: several sections take the translation with the most sections first, unless one was chosen', () => {
+  const unset = loadMigrations({ prefs_schema_version: '38', search_as_you_type: 'true', search_typing_pause: '800' });
+  unset.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(unset.userProperties.getProperty('several_sections_translation'), 'most_coverage');
+  assert.equal(unset.userProperties.getProperty('prefs_schema_version'), '39');
+  assert.equal(unset.context.migrateToV39_(unset.userProperties), false);
+
+  const chosen = loadMigrations({ prefs_schema_version: '38', several_sections_translation: 'ask' });
+  chosen.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(chosen.userProperties.getProperty('several_sections_translation'), 'ask');
+  assert.equal(chosen.context.getDefaultPreferences().several_sections_translation, 'most_coverage');
+});
+
+test('schema 39 gives a store a pre-release copy left at 37 or 38 the search settings too, keeping a choice', () => {
+  // A pre-release copy numbered the several-sections step 38: such a store
+  // has no search_as_you_type, and may hold schema 37's "enter".
+  const missing = loadMigrations({ prefs_schema_version: '38', several_sections_translation: 'ask' });
+  missing.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(missing.userProperties.getProperty('search_typing_pause'), '800');
+  assert.equal(missing.userProperties.getProperty('search_as_you_type'), 'true');
+  assert.equal(missing.userProperties.getProperty('several_sections_translation'), 'ask');
+
+  const enterOnly = loadMigrations({ prefs_schema_version: '38', search_typing_pause: 'enter' });
+  enterOnly.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(enterOnly.userProperties.getProperty('search_as_you_type'), 'false');
+  assert.equal(enterOnly.userProperties.getProperty('search_typing_pause'), '800');
+  assert.equal(enterOnly.userProperties.getProperty('several_sections_translation'), 'most_coverage');
+
+  const kept = loadMigrations({ prefs_schema_version: '38', search_as_you_type: 'false', search_typing_pause: '1600' });
+  kept.context.runUserPreferenceMigrationsIfNeeded_();
+  assert.equal(kept.userProperties.getProperty('search_as_you_type'), 'false');
+  assert.equal(kept.userProperties.getProperty('search_typing_pause'), '1600');
+});
+
 test('the Slides settings are read as the slider and the two targets can hold them', () => {
   const { context } = loadMigrations({});
   assert.equal(context.normalizeSlidesInsertTarget_('new_slide'), 'new_slide');

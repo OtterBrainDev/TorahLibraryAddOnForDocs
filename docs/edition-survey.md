@@ -89,7 +89,11 @@ and prints the totals quoted below.
   bold or brackets, 436 of them Hebrew). Commentary profiles are English-only, and Commentary never filters the Hebrew. A
   French, German or other translation with a convention of its own would
   need the same hand reading; none was done.
-- **Commentaries.** Only base texts, Midrash and Targum were surveyed.
+- **Commentaries.** Only base texts, Midrash and Targum were surveyed. A
+  commentary (Rashi, Tosafot, Steinsaltz on a tractate) is a text of its own,
+  not inline commentary, and no profile can match one: each matches only its
+  base work's own categories, which a commentary, filed under *Rishonim on
+  Talmud* and the like, never has (see `docs/sefaria-api-migration.md`).
 - **Sections between the first and the last.** An edition whose convention
   starts later, or that has text only in the middle of a work, was not seen:
   948 work × edition pairs listed by Sefaria had no text in either
@@ -130,7 +134,8 @@ no note text to place or omit, so every Notes choice leaves them as they are. Th
 
 ## What this means in the sidebar
 
-The sidebar shows **Commentary** only for an edition in the table, and
+The sidebar shows **Commentary** only for an edition in the table (for
+several sections at once, only when one of their translations is), and
 **Notes** only when the text shown has marked notes (both hidden while their
 choice is kept; Preferences always shows them). The survey is why those two
 tests are enough: the first is a list read by hand, the second is markup

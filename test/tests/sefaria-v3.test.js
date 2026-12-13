@@ -204,6 +204,51 @@ test('cross-chapter v3 arrays keep their shape and produce correct numbered chap
   assert.deepEqual(plain(lines.lineMarkerNumbers), [31, 1]);
 });
 
+test('a commentary range across chapters becomes its verses, each headed with its chapter', () => {
+  const { ctx } = load();
+  const raw = fixture('commentary-spanning');
+  const result = ctx.normalizeSefariaV3TextResponse_(raw);
+  // Sefaria nests it chapters → verses → comments; the readers below take
+  // sections of segments, so it is the verses 1:30, 1:31, 2:1, 2:2.
+  const he = raw.versions.find((v) => v.language === 'he').text;
+  assert.deepEqual(plain(result.he), [he[0][0], he[0][1], he[1][0], he[1][1]]);
+  assert.equal(result.spanningSectionLevel, 0);
+  assert.deepEqual(plain(result.spanningSections), [
+    [['1', 0], ['30', 0]], [['1', 0], ['30', 1]], [['1', 1], [null, 0]], [['1', 1], [null, 1]],
+  ]);
+  assert.equal(raw.versions[0].text.length, 2, 'the wire payload is unchanged');
+  const lines = ctx.formatDataForPesukim(result, true);
+  // 1:30 and 2:1 have no Rashi; each verse's comments start again at 1.
+  assert.deepEqual(plain(lines.sectionHeadingLines),
+    ['פרק א, פסוק לא', 'פרק ב, פסוק ב', 'Chapter 1, Verse 31', 'Chapter 2, Verse 2']);
+  assert.match(lines.text, /^Chapter 1, Verse 31\n\(1\) יום הששי THE SIXTH DAY/);
+  assert.match(lines.text, /\nChapter 2, Verse 2\n\(1\) /);
+  // formatDataForPesukim joins `result` in place; Line by line reads a fresh one.
+  const rows = ctx.buildAlignedLinePairs_(ctx.normalizeSefariaV3TextResponse_(raw), true);
+  assert.deepEqual(plain(rows.filter((row) => row.heading).map((row) => row.en)),
+    ['Chapter 1, Verse 31', 'Chapter 2, Verse 2']);
+});
+
+test('flattening walks the languages together and leaves a shape it cannot read', () => {
+  const { ctx } = load();
+  const base = {
+    isSpanning: true, textDepth: 3, sections: ['1', '30'], toSections: ['2', '1'],
+    sectionNames: ['Chapter', 'Verse', 'Comment'],
+  };
+  // The translation lacks verse 1:31 altogether: its 2:1 stays at 2:1.
+  const flat = ctx.flattenSpanningSections_(Object.assign({}, base, {
+    he: [[['a'], ['b']], [['c']]], text: [[['A']], [['C']]],
+  }));
+  assert.deepEqual(plain(flat.he), [['a'], ['b'], ['c']]);
+  assert.deepEqual(plain(flat.text), [['A'], [], ['C']]);
+  // A verse given as a string where comments belong is not guessed at.
+  const odd = Object.assign({}, base, { he: [['a', 'b'], [['c']]], text: [] });
+  assert.equal(ctx.flattenSpanningSections_(odd), odd);
+  // A range within one chapter is already verses of comments.
+  const verses = Object.assign({}, base, { toSections: ['1', '31'], he: [['a'], ['b']], text: [] });
+  assert.equal(ctx.flattenSpanningSections_(verses), verses);
+});
+
 test('null segments become empty strings without collapsing bilingual or chapter alignment', () => {
   const { ctx } = load();
   const raw = fixture('spanning');

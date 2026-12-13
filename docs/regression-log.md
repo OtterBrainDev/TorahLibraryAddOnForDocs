@@ -188,6 +188,49 @@ editor’s payload and keeps the existing RPC retry for a failed initial read.
 The single-account editor fixture must still exercise a search and a save,
 which use the HTML Service bridge. [Google troubleshooting](https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts)
 
+### Contents below the book and whole parts (2026-12-10)
+
+Hard rule 9's bounding sentence was rewritten in the same commit (contents
+first in the sidebar, whole parts elsewhere, a size limit with a
+confirmation). The RPC surface changed: `insertLinkedSourceAtPosition` takes
+a fourth argument, `confirmLong`, and `getLinkedSourceSizes(refs)` is new;
+the Link Texts dialog is their only caller.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| *Rashi on Genesis 1* and *Tosafot on Berakhot 2a* opened, and Link Texts inserted, only their first verse's or line's comments (Rashi on Genesis 1:1, Tosafot 2a:1), without saying so. | **a book's bound applied to every reference above the section level, silently.** A part above the section now shows its contents in the sidebar and is fetched as its whole range elsewhere; when the contents can't be read, the first section opens with a notice. | `test/tests/whole-section.test.js`; `linker-insert-replace.test.js`; `sidebar-edition-selection.test.js` |
+| *Rashi on Exodus 12* as a whole was the range 12:1-430: Sefaria's `last_subref` for it names a verse the chapter doesn't have. | **a metadata bound trusted without the shape it describes.** The whole range runs from the first to the last part with text in the shape data, which must match the Ref reply's address and part count. | `test/tests/whole-section.test.js` — verses without comments left out; a mismatched shape falls back |
+| *Or HaChaim on Genesis 1* (121 comments, about 165,000 characters) passed a limit that counted comments only. | **a size known before the fetch treated as the whole size.** Link Texts asks `getLinkedSourceSizes`, which reads each part's text to count its characters, and the insert checks the fetched text again. | `test/tests/whole-section.test.js`, `test/tests/linker-insert-replace.test.js` — refused by characters alone |
+| A Link Texts dialog still open from before this change calls `insertLinkedSourceAtPosition` with three arguments. | **RPC arity change.** A missing `confirmLong` means not confirmed: a long part is refused with the sentence that says why, a short one inserts as before. | `test/ui/rpc-surface.test.js`, `test/ui/linker-dialog.test.js` |
+
+### Tiers for books with named parts (2026-12-10)
+
+Hard rule 9 now names headings of a book with named parts beside parts. No
+RPC changed.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| *Siddur Ashkenaz, Weekday, Shacharit, Preparatory Prayers* couldn't be opened: picked, it read as a heading with no text of its own, and the siddur's contents were one list of 456 prayers. | **a book's tiers ignored.** The sidebar now lists one tier at a time, from the index schema paired leaf by leaf with the shape data, and a heading opens at its tier; when they don't pair the flat list stays. | `test/tests/book-tiers.test.js`; `sidebar-edition-selection.test.js` |
+| (Guarded before it shipped.) Plans and contents cached for six hours by the build before a deploy would have gone on answering in the old shape. | **a cache key unchanged when its value's meaning changed.** The prefix moved from `sefaria_v3_` to `sefaria_v3b_`; change it again whenever a cached plan's shape changes. | `docs/sefaria-api-migration.md` *Reference bounds* |
+
+### Several sections at once (2026-12-10)
+
+Three RPCs are new, each listed in `docs/rpc-surface.json` and
+`docs/rpc-surface-slides.json`: `getContents(ref)` (the Library window's
+Contents tab), `contentsLibraryPopup(sessionDataJson, ref)` (the sidebar's
+*Browse…*) and `insertReferences(refs, opts)` (Add Source for a selection).
+Slides answers the last two with "not available in Slides yet". The Session
+Library hand-off may now carry `selectedRefs`, `contentsRef` and
+`contentsTitle`; an older sidebar ignores them.
+
+| What was wrong | Cause | Pinned by |
+| --- | --- | --- |
+| (Guarded before it shipped.) Inserting a selection one section at a time would leave the first sections in the document when a later one failed. | **a batch written as it was fetched.** `insertReferences` fetches and checks every section, and sums their size, before it resolves the insertion point; one that fails stops the batch with its name and nothing written. | `test/tests/multi-section-insert.test.js` |
+| (Guarded before it shipped.) A selection Sefaria would answer as one passage (*Tosafot on Berakhot 2a:1*, *2a:7*, neighbours in the list) inserted as several. | **list neighbours not merged.** `mergeContentsSelection` (`shared/contents/js.html`, used by the sidebar and the Library window alike) joins a run into one range. | `test/tests/multi-section-insert.test.js`; `session-library-handoff.test.js` |
+| (Guarded before it shipped, 2026-12-11.) A section without the translation the others take would have been filled from another edition, or inserted in Sefaria's default without saying so. | **one credit over several editions.** A new RPC, `getSectionsTranslationCoverage(refs, opts)` (listed in both RPC surfaces; it reads, never writes), tells the sidebar which translations each section has; each section is sent with its own `translations[ref]`, and `insertReferences` refuses, before writing, a reply in another edition. A section Sefaria didn't answer is unknown, not untranslated. Preference `several_sections_translation`, schema 39, with its migration. | `test/tests/multi-section-insert.test.js`; `sidebar-edition-selection.test.js`; `migrations.test.js` |
+| (Guarded before it shipped.) The Slides sidebar would offer *All of …* and *Browse…*, whose RPCs Slides doesn't build. | **a shared control shown to a host that can't serve it.** The sidebar asks `severalSectionsAllowed()`; the Slides overlay answers false. | `test/ui/slides-sidebar.test.js`; `sidebar-edition-selection.test.js` — host says no |
+| (Guarded before it shipped, 2026-12-11.) The William Davidson edition profile would have treated a Talmud commentary or minor tractate in that edition as inline commentary: its rule left out only works filed under a category named `Commentary`, which Sefaria never uses (Tosafot is `Rishonim on Talmud`). None has that edition today. Several sections at once also showed Commentary for Tosafot. | **a category filter on a word Sefaria doesn't use**; a profile must name its base work's own categories. The Bavli profile now takes exactly `Talmud`, `Bavli`, `Seder …` (all 37 tractates). `getSectionsTranslationCoverage` reports each section's `indexTitle` and `categories` (an answer field, not a change of arity) so the sidebar hides Commentary when no section's translation has a profile. | `test/tests/source-text.test.js` — the Davidson negative cases (Tosafot, Rashi, Steinsaltz, Tractate Kallah); `sidebar-edition-selection.test.js` — "several sections hide Commentary…"; `multi-section-insert.test.js`; live: `node tools/check-sefaria-v3.js coverage` | A commentary text is a source, never inline commentary: match an edition profile on its base work's exact categories, never on the absence of a word. |
+
 ## Process
 
 - Add a row in the same change that fixes the regression and ships the

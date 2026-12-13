@@ -66,7 +66,11 @@ Surprise Me all receive the add-on's internal `he` / `text` payload.
   becomes the internal `versions` picker catalog. This catalog can be filtered
   to the requested passage; it is not necessarily every edition of the book.
   Reference/category metadata and nested segment arrays survive; null segment
-  gaps become empty strings. Selected edition metadata is also retained as
+  gaps become empty strings. A range Sefaria nests deeper than sections of
+  segments (a commentary across chapters: chapter, verse, comment) becomes
+  its sections in order, each keeping its address in `spanningSections`
+  (`flattenSpanningSections_`), so every reader sees the shape of a verse
+  range. Selected edition metadata is also retained as
   `sourceVersion` and `translationVersion` for the edition-specific commentary
   rules below.
 
@@ -76,6 +80,57 @@ Live checks found that a bare v3 `Genesis` request can return the entire book,
 despite the current documentation's first-section description. A Ref
 preflight bounds the request: `Genesis` opens `Genesis 1`, while an explicit
 segment, chapter or cross-chapter range retains its bounds.
+
+A reference between the book and its section level, such as *Tosafot on
+Berakhot 2a* (Daf → Line → Comment) or *Rashi on Genesis 1* (Chapter → Verse
+→ Comment), is a part. The Ref reply gives its address (`start_indexes`,
+1-based; Talmud 2a is 3) and its section names and address types;
+`/api/shape/<book>` gives the comment count of every line or verse, nested
+by level. The part's node in the shape must have as many children as the
+Ref reply's address implies, under a shape whose title is the book's;
+otherwise the shape is not trusted. From it:
+
+- the sidebar lists the part's contents: *Whole amud · 5 comments*, then each
+  line or verse with comments (`buildSectionContents_`);
+- the whole part is the range from its first to its last child with text,
+  `Tosafot on Berakhot 2a:1-13` (`wholeSectionRange_`). Ref's own
+  `last_subref` is not used: for *Rashi on Exodus 12* it is 12:430;
+- outside the sidebar (Link Texts, Insert from Selection, Surprise Me) the
+  part is fetched as that range, and v3 answers it under the same ref.
+
+`WHOLE_SECTION_LIMITS_` sets two sizes. Above 150 comments or 60,000
+characters (Hebrew and translation, tags left out) a whole part is *long*:
+it is inserted only once the reader ticks *Insert all N comments*. Above 600
+comments or 250,000 characters it is *too long* and never requested whole.
+The comment count comes from the shape before any text is fetched; the
+characters only from the text, so Link Texts' `getLinkedSourceSizes` reads
+each part to count them (*Or HaChaim on Genesis 1*: 121 comments, about
+165,000 characters). The ceiling is provisional until it is measured in a
+live document. When the shape is missing or doesn't match, the first section
+opens, as for a book, with a notice that says so (`contentsFallbackNotice_`).
+
+A book with named parts (a complex index such as *Siddur Ashkenaz* or
+*Tanya*) is shown in tiers in the sidebar: the book, then *Weekday*, then
+*Shacharit*, down to the prayers. The tiers come from the index schema,
+`/api/v2/raw/index/<title>` (the `schema` tree with each node's `titles`,
+`depth`, `addressTypes`, `sectionNames` and `default`), one request per book,
+cached with the shape (`fetchBookTiers_`). They are trusted only when the
+schema's leaves, depth first, pair one for one with `/api/shape/<book>`'s
+entries, each leaf's joined path equal to its shape title, every entry used
+(`buildBookTiers_`). A default node takes no tier: its chapters are listed in
+its parent (*Tanya, Part I; Likkutei Amarim* lists *Title Page …* then
+*Chapter 1 … 53*), and a heading whose default is a single run of segments
+opens as text. A heading typed or searched opens at its tier
+(`buildTierContents_`, with a `path` of the tiers above it), not as a heading
+with no text of its own. When the schema is missing or doesn't pair, the book
+keeps its flat list and a heading opens its first section with the notice. A
+book whose root is a default node (*Sefer HaChinukh*) has a shape of the
+simple kind, so nothing pairs and its contents are as before. Outside the
+sidebar a heading is bounded as before; no tier is read.
+
+Plans and contents are cached for six hours under `sefaria_v3b_…` keys; the
+prefix changed with the tiers so a deploy doesn't serve an earlier build's
+plans.
 
 Complex books enter their default text before choosing a section; an
 introduction must not displace the main text. Metadata traversal is limited
@@ -203,7 +258,7 @@ alone prove that words are commentary.
 
 | Edition and scope | Default | Combine | Drop |
 | --- | --- | --- | --- |
-| `William Davidson Edition - English`, Babylonian Talmud and Mishnah (categories exactly `Mishnah`, `Seder …`) | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
+| `William Davidson Edition - English`, Babylonian Talmud (categories exactly `Talmud`, `Bavli`, `Seder …`) and Mishnah (categories exactly `Mishnah`, `Seder …`) | Keep bold base text and plain explanation | Keep all words; remove source bold, retain italics | Keep the bold base text, with its retained italics |
 | `The Rashi chumash by Rabbi Shraga Silverstein`, the five Torah books | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | `The Rashi Ketuvim by Rabbi Shraga Silverstein`, Tanakh / Writings | Keep bracketed Rashi additions | Keep the additions, removing their square brackets | Remove the bracketed additions |
 | `The Kehot Chumash; Chabad House Publications, Los Angeles`, the five Torah books | Keep bold verse and plain interpolated commentary | Keep all words; remove source bold, retain italics | Keep the bold verse |
@@ -225,6 +280,28 @@ Metzia 2:1, Sanhedrin 10:1) under the same exact title and the same Koren
 without a Bavli (Peah, Avot, Kelim, Middot, Yadayim) default to Mishnah Yomit,
 which uses no bold. Only a tractate's own categories (`Mishnah`, `Seder …`)
 qualify, so a commentary such as Bartenura, filed deeper, stays unregistered.
+
+**A commentary text is never inline commentary.** Rashi, Tosafot, Steinsaltz
+on a tractate and every other work in Sefaria's commentary collection are
+sources of their own. Sefaria files them under categories such as `Rishonim
+on Talmud`, `Rishonim on Tanakh` or `Modern Commentary on Talmud` — never the
+literal word `Commentary` — and titles them `Rashi on Genesis`, `Tosafot on
+Berakhot`. Each profile therefore matches only its base work's own
+categories: the Torah and Writings profiles their second category and book
+title, the Mishnah profiles exactly `Mishnah`, `Seder …`, and the Bavli
+profile exactly `Talmud`, `Bavli`, `Seder …` (all 37 tractates; checked
+against the live index on 2026-12-11, with 1,202 other works under `Bavli`,
+commentaries and the minor tractates, filed otherwise). The Bavli rule once
+excluded only categories containing `Commentary`, which no commentary has;
+no commentary or minor tractate carries a Davidson edition today, so nothing
+was ever filtered wrongly, but the rule now holds if one ever does. Notes,
+by contrast, applies to a commentary text's marked footnotes as to any
+other text's.
+
+Several sections at once (`getSectionsTranslationCoverage`) report each
+section's `indexTitle` and `categories` with the translation it takes, so the
+sidebar can show Commentary only when one of those translations has a profile
+(Tosafot in Buckler's translation: hidden; Berakhot in Davidson: shown).
 
 #### The 2026-12-06 corpus survey
 

@@ -805,6 +805,162 @@
 }
 
 /* =============================================================
+   SESSION LIBRARY MODAL — tabs (opened from a list of contents) and the
+   Contents tab
+   ============================================================= */
+
+.sl-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 22px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.sl-tabs[hidden] {
+  display: none;
+}
+
+.sl-tab {
+  padding: 8px 12px;
+  color: #4b5563;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  font-weight: 500;
+}
+
+.sl-tab--active {
+  color: var(--sefaria-blue);
+  border-bottom-color: var(--selected);
+}
+
+.sl-library-panel,
+.slc-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sl-library-panel[hidden],
+.slc-panel[hidden] {
+  display: none;
+}
+
+.slc-toolbar {
+  display: grid;
+  gap: 6px;
+  padding: 10px 22px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.slc-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.slc-path:empty {
+  display: none;
+}
+
+.slc-path-link {
+  padding: 0;
+  color: var(--sefaria-blue);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.slc-path-sep {
+  color: var(--muted);
+}
+
+.slc-path-here {
+  font-weight: 600;
+}
+
+.slc-heading-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slc-title {
+  margin: 0;
+  color: var(--sefaria-blue);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.slc-multiple {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.slc-status {
+  min-height: 1.35em;
+  margin: 0;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.slc-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 22px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.slc-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 6px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+}
+
+.slc-row:hover {
+  background: #f9fafb;
+}
+
+.slc-row:focus-visible {
+  outline: 2px solid var(--selected);
+  outline-offset: -2px;
+}
+
+.slc-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.slc-more {
+  color: var(--muted);
+}
+
+/* =============================================================
    SESSION LIBRARY MODAL — toolbar
    ============================================================= */
 

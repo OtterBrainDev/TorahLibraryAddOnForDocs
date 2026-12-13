@@ -127,7 +127,8 @@ const SETTINGS = [
   "menu_layout",
   "insert_from_selection_replace",
   "slides_insert_target",
-  "slides_insert_warning_chars"
+  "slides_insert_warning_chars",
+  "several_sections_translation"
 ];
 
 //returns the user preference w.r.t. displaying the versioning dropdowns in the insertion module
@@ -395,9 +396,18 @@ function getDefaultPreferences() {
     // Warn before an insert estimated to fill more of its box than this many
     // visible characters fill a full slide at the reference font
     // (apps-script-slides/server/slides-capacity.gs). Preferences' slider.
-    slides_insert_warning_chars: String(SLIDES_WARNING_CHARS_.fallback)
+    slides_insert_warning_chars: String(SLIDES_WARNING_CHARS_.fallback),
+    // Several sections inserted at once (schema 39): which translation each
+    // gets. "most_coverage": the translation with the most sections first,
+    // then the one with the most of the rest, and so on; "ask": the reader
+    // ranks the translations in the sidebar's summary. One language, the
+    // sidebar's; Sefaria's primary edition for the original either way.
+    several_sections_translation: SEVERAL_SECTIONS_TRANSLATION_MODES_[0]
   };
 }
+
+// Preferences → Insertion → Several sections at once (schema 39).
+var SEVERAL_SECTIONS_TRANSLATION_MODES_ = ['most_coverage', 'ask'];
 
 // ── Search: searching as you type (schema 37) ─────────────────────────────
 // The choices of Preferences → Sidebar → Searching → "Wait before searching",

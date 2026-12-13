@@ -262,6 +262,9 @@ function slidesNotYet_(what) {
 
 function insertSheet(payload, options) { slidesNotYet_('Inserting a source sheet'); }
 function insertLexiconEntry(payload) { slidesNotYet_('Inserting a dictionary entry'); }
+// Contents in the Library window and Select multiple (docs/contents-navigation-plan.md).
+function contentsLibraryPopup(sessionDataJson, ref) { slidesNotYet_('Browsing contents in the Library window'); }
+function insertReferences(refs, opts) { slidesNotYet_('Inserting several sections'); }
 function searchLexicon(query) { slidesNotYet_('The Lexicon'); }
 function insertSourceFromSelection() { slidesNotYet_('Insert Source from Selection'); }
 function transformDivineNames() { slidesNotYet_('Transform Divine Names'); }

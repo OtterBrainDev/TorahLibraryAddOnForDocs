@@ -35,7 +35,12 @@ your Google Docs or your email address.
 2. Search for a reference (`Genesis 1:1-5`, `Berakhot 2a`, `שמות כ:א`), a book
    title or words from the text.
 3. Click a result to preview it, and choose the edition and translation you
-   want. Clicking a result only previews it.
+   want. Clicking a result only previews it. A book, or a commentary's
+   chapter or amud (`Rashi on Genesis 1`), shows its contents first: choose a
+   chapter, a verse, or the whole chapter, then **Open section**. A long whole
+   chapter is added only once you tick **Insert all**. A book with named
+   parts (`Siddur Ashkenaz`) shows one tier at a time; the path line above
+   the list (*Siddur Ashkenaz › Weekday*) goes back up.
 4. Click in the slide where the source should go, or select a text box, or
    select nothing (see [Where a source goes](#where-a-source-goes)).
 5. Click **Add Source**.
@@ -152,6 +157,8 @@ Everything else is set in the sidebar's Insertion Options.
 
 - Voices (source sheets) and the Lexicon
 - Several translations of one source at once
+- Several sections at once (**Browse…** under a list of contents, and a
+  siddur tier's *All of …*)
 - Side-by-side tables and *Line by line*
 - Link Texts, Transform Divine Names, Insert Source from Selection and
   Surprise Me

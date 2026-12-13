@@ -88,8 +88,18 @@ over the other (`cp CLAUDE.md AGENTS.md`) in the same commit.
    commit, add a row to `docs/regression-log.md`, and search the
    client HTML to update every caller.
 9. **Keep text retrieval on Sefaria Texts v3 and normalize every response at
-   the API boundary.** Ref metadata bounds a book to its first section before
-   a text request; replies must match that planned ref and index. The picker
+   the API boundary.** Never request text above a section without bounds. In
+   the sidebar, a reference above a text's section level (a book; a part such
+   as an amud of Tosafot; a heading of a book with named parts) shows its
+   contents, read from Sefaria's Ref and shape data, and a book's tiers from
+   its index schema, trusted only when its leaves pair with the shape; a
+   section, a whole part or a range is fetched only when chosen.
+   Elsewhere a part is fetched as its whole range (its parts with text) and a
+   book as its first section. Above the size limit (`WHOLE_SECTION_LIMITS_`)
+   a part is inserted only once the reader confirms, and none above its
+   ceiling is fetched whole. Where contents can't be read, the first section
+   opens and the reader is told. Replies must match the planned ref and
+   index. The picker
    catalog and fetched editions are separate fields. Preserve exact edition
    titles, including whitespace, and never fill gaps from another edition
    under a single-edition credit. In `server/sefaria-fetch.gs`, preserve
@@ -110,6 +120,11 @@ over the other (`cp CLAUDE.md AGENTS.md`) in the same commit.
     own preference. `server/source-text.gs` is canonical: regenerate
     `shared/source-text.html` with `node tools/sync-source-text.js` when it
     changes. Never infer removable commentary from arbitrary bold or brackets.
+    A commentary text (Rashi, Tosafot, Steinsaltz on a tractate) is a source
+    of its own, never inline commentary: a profile matches only its base
+    work's own categories (the Bavli exactly `Talmud`, `Bavli`, `Seder …`),
+    never the absence of a word such as `Commentary`, which Sefaria doesn't
+    file commentaries under. Notes apply to any text's marked footnotes.
 
 ## Versions: keep them in sync
 
@@ -140,7 +155,7 @@ follows it:
   it is told about.
 - **`prefsSchemaVersion` moves on its own clock:** with every migration, in
   that migration's commit (hard rule 1), and never resets. The version moves
-  at release. A listed copy that names both (`2.0.0, schema 36`) is checked
+  at release. A listed copy that names both (`2.0.0, schema 39`) is checked
   for both.
 - **Dated records keep their number:** a CHANGELOG heading, a past build's
   live test checklist, a design doc's target. Don't list them, and don't
@@ -197,7 +212,7 @@ npm ci      # once per checkout; installs the test-only devDependency
 npm test
 ```
 
-Expected: **1300 passing, 0 failing, 0 skipped**. A *skipped* count above
+Expected: **1364 passing, 0 failing, 0 skipped**. A *skipped* count above
 zero usually means `npm ci` has not been run and the sanitizer tests are
 sitting out — treat that as red, not as a pass. If anything is red, stop
 and fix it before touching the feature you came to change.
@@ -214,7 +229,9 @@ and fix it before touching the feature you came to change.
   Slides add-on's two settings their defaults and keeps a stored choice;
   schema 37 gives `search_typing_pause` its default (800) and schema 38
   `search_as_you_type` (true; schema 37's stored `enter` becomes false), each
-  keeping a choice.
+  keeping a choice; schema 39 gives `several_sections_translation` its
+  default, `most_coverage`, and keeps a stored choice (and runs 37 and 38's
+  steps for a store a pre-release copy left at 37 or 38 without them).
 - `menu-layout.test.js` — the customizable add-on menu: default layout
   matches the pre-customization menu, Preferences and Help are always last,
   dividers collapse, stored layouts are normalized; the Menu Bar's labelled
@@ -226,9 +243,16 @@ and fix it before touching the feature you came to change.
   trips; an import writes only `SETTINGS` keys with valid values, only the
   parts ticked and only what differs, refuses foreign, broken or newer files,
   and takes a file's interface mode through the Interface switch; Reset To
-  Defaults leaves one menu, the one for the interface in use.
+  Defaults leaves one menu, the one for the interface in use. The several
+  sections translation choice is in *Text and layout* and in a profile.
 - `extended-gemara.test.js`, `format-data-for-pesukim.test.js` — the
-  regressions named in `docs/regression-log.md`.
+  regressions named in `docs/regression-log.md`, and a spanning range's
+  headings: the level Sefaria nests the range by (the first address where
+  its start and end differ: *Verse 4* for Rashi, *Line 7* for Tosafot), named
+  in Hebrew from `HEBREW_SECTION_NAMES_` (Texts v3 sends no
+  `heSectionNames`), an unknown name in English. Line numbers start at the
+  first segment's address (`firstSegmentNumber_`: a Rashi verse's comments
+  from 1, not from the verse's number).
 - `search-input-normalization.test.js` — query normalization, punctuation-blind
   title matching, the close-match suggester, and that as-you-type search never
   rewrites the search box. Preferences → Sidebar → Searching (both
@@ -302,7 +326,9 @@ and fix it before touching the feature you came to change.
   by the source (titled with it, link kept); one inside a sentence is kept.
   The review dialog's "Customize this insertion" overrides reach the insert
   and the fetch (vowels are stripped at fetch time), filtered by key and
-  value, and are never stored.
+  value, and are never stored. A long whole part (`Rashi on Genesis 1`) is
+  refused before any fetch unless `confirmLong`, too long always, also when
+  only its characters make it long.
 - `selection-workflows.test.js` — work on a selection: a whole selected
   paragraph is read, and of two identical citations the selected one is mapped
   by position; a selection scan uploads only the selected slice and maps its
@@ -332,7 +358,8 @@ and fix it before touching the feature you came to change.
 - `source-text.test.js` — one generated server/browser processor: semantic
   notes, ordinary superscripts, the registered editions' profiles
   (`SOURCE_COMMENTARY_EDITIONS_`: Davidson, Kehot, Silverstein…, each only
-  in the works it was checked in),
+  in the works it was checked in; never a commentary text such as Tosafot,
+  Rashi or Steinsaltz, nor a minor tractate),
   unknown editions, nested/malformed brackets per verse, safe generated HTML
   and real captured edition fixtures. Notes is independent of Commentary;
   image descriptions are escaped text, with no external image request.
@@ -348,12 +375,31 @@ and fix it before touching the feature you came to change.
 - `sidebar-edition-selection.test.js` — single/multi/source choices survive
   refreshes, exact titles and range anchors persist, pending display saves
   delay edition/reference fetches, stale callbacks cannot enable insertion,
-  and Texts refreshes safely after switching tabs.
+  and Texts refreshes safely after switching tabs. A part's contents open its whole
+  range or one line; a long whole part keeps Add Source off until *Insert
+  all* is ticked, a too-long one is never fetched, and *‹ Contents* goes back.
+  A tier shows the tiers above it as a path line whose names open them, and
+  a passage opened from any list of contents (a book's, a part's, a tier) has
+  *‹ list* above its preview; a *Whole …* entry only its own way back.
+  A tier's *All of …* entry, or several sections sent from the Library
+  window, shows a summary of the sections in order (neighbours as one
+  passage), long ones held until *Insert all N sections* is ticked; Add
+  Source sends them to `insertReferences`; a host that says no
+  (`severalSectionsAllowed`, Slides) shows neither *All of …* nor *Browse…*.
+  The summary checks each section's translations
+  (`getSectionsTranslationCoverage`) and names the one each takes: the most
+  sections first, or, with *Let me choose*, the reader's clicked order (Add
+  Source off until one is clicked); Translation only with a section that
+  has none keeps Add Source off; an unanswered check takes Sefaria's default
+  and says so; Add Source sends `translations`. Commentary is hidden when no
+  section's translation has an edition profile (Tosafot in Buckler's), shown
+  for Davidson's Berakhot and while the check is unanswered.
 - `preview-source-notes.test.js` — aligned note labels/placement match each
   inserted line; transliteration omits marked notes and rejects older replies
   for the same reference. Vowels and Cantillation are hidden when the fetched
   Hebrew (`heTransliterationSource`) has no such marks, Line numbers and Line
-  by line for a single segment; unknown or nothing previewed shows them. With
+  by line for a single segment, Line by line for a list of one (one Tosafot
+  comment); unknown or nothing previewed shows them. With
   Both, a reply with no translation (or no Hebrew) text sets
   `sidebarMissingRoles` with a message for the tray. A right-to-left translation edition previews
   right-to-left, its title not.
@@ -398,10 +444,50 @@ and fix it before touching the feature you came to change.
   only Hebrew is transliterated.
 - `insert-title.test.js` — a sidebar insert is titled with the text chosen
   (its ref), never with what was typed in the search box.
+- `whole-section.test.js` — contents below the book (captured Ref and shape
+  payloads): *Tosafot on Berakhot 2a* lists *Whole amud · 5 comments* and the
+  lines with comments; *Rashi on Genesis 1* its verses with comments; a whole
+  part is the range of its parts with text, fetched as one source with its
+  size; above `WHOLE_SECTION_LIMITS_` it is long (inserted only when
+  confirmed), above the ceiling too long (never requested whole); unreadable
+  or mismatched shape data opens the first section with a notice; Link Texts'
+  batch recovery and `getLinkedSourceSizes` (by comments and by characters)
+  agree, and the sidebar's sentence is the server's. Live:
+  `node tools/check-sefaria-v3.js "whole part"`.
+- `book-tiers.test.js` — tiers of a book with named parts (captured Ref,
+  index and shape payloads): *Siddur Ashkenaz* lists *Weekday · 3 parts*,
+  *Weekday* its three services under a `path`, a typed heading (*Preparatory
+  Prayers*) its prayers, a prayer opens as text; one index and one shape
+  request a book, cached; *Tanya, Part I* lists its named parts, then its
+  default's chapters inline. A missing index or a shape that doesn't pair
+  leaf by leaf leaves the flat list, and a part then opens its first section
+  with a notice; outside the sidebar no tier is read. Live:
+  `node tools/check-sefaria-v3.js tiers`.
+- `multi-section-insert.test.js` — several sections at once
+  (`insertReferences`): at most 20; every one fetched and checked, and their
+  sizes summed, before anything is written, so one that fails names itself
+  and writes nothing; long together needs `confirmLong`, too long never
+  fetches; inserted in order at one place, each with its own title and
+  credit. `getContents` answers a book's or part's contents for the Library
+  window; `mergeContentsSelection` joins list neighbours into a range and
+  `contentsAllOfEntry` offers a tier of 2–20 openable parts. Which
+  translation each section takes (captured `text_only` reply,
+  `fixtures/sefaria-v3-coverage-tosafot.json`): `getSectionsTranslationCoverage`
+  counts a translation's passages where the primary edition has text, asks
+  for the language's own families only, and a section unanswered or answered
+  for another ref is unknown; each answer carries its `indexTitle` and
+  `categories`; `contentsRankByCoverage` puts the most whole
+  sections first (ties: in part, Sefaria's priority), `assignSectionTranslations`
+  gives each section the first ranked translation that has all of it; a
+  section is fetched in its translation, and a reply in another is refused
+  before any write. Live: `node tools/check-sefaria-v3.js coverage`.
 - `sefaria-unavailable.test.js` — "couldn't reach Sefaria" and a find-refs
   timeout throw, instead of reading as "no match" / "no citations".
 - `sefaria-v3.test.js` — real captured v3 and Ref payloads, exact editions and
-  credit, French/Yiddish and source roles, bounded books/default nodes, ranges,
+  credit, French/Yiddish and source roles, bounded books/default nodes, ranges
+  (a commentary range across chapters, nested chapter → verse → comment, is
+  flattened to its verses at the boundary, `flattenSpanningSections_`, each
+  keeping its address for a *Chapter 2, Verse 1* heading),
   metadata caching, nullable segments and unavailable/mismatched responses.
   Hebrew and English editions may share a title: exclude the selected edition
   itself from the other role, not every edition carrying that title.
@@ -455,7 +541,7 @@ and fix it before touching the feature you came to change.
   refs, missing segments, per-row transliteration); Stacked, the two titles
   then each verse, its transliteration and its translation down the page
   (with several translations, each one's line in the order picked); off keeps
-  one row, or one block per language. And the side-by-side transliteration's
+  one row, or one block per language, and so does a passage of one line. And the side-by-side transliteration's
   `transliteration_position` (schema 30): below the Hebrew (the default, and
   anything unknown), or a column of its own left or right of it, per row with
   Line by line; Stacked keeps it under the Hebrew, with several translations
@@ -518,6 +604,9 @@ and fix it before touching the feature you came to change.
   opening it deletes a copy an earlier version left in UserProperties. The
   dialog is given only the entries the host shows (`sessionLibraryShowsEntry`),
   its answer is stored with the rest kept, and a broken answer changes nothing.
+  *Browse…* opens it on a Contents tab (`contentsLibraryPopup`, `getContents`)
+  whose *Select multiple* sends the ticked sections, Shift-click a run, back
+  to the sidebar as `selectedRefs`, which shows them as one selection.
 - `sidebar-recovery.test.js` — a failed sidebar bootstrap is retried once,
   then reported (the Insertion Options card is not wired up without it);
   Link Texts from the sidebar shows it is opening and says why it couldn't.
@@ -787,8 +876,8 @@ and in `test/ui/`:
   markup, the CSS and Preferences; the Sidebar tab is in both interfaces (its
   Insertion Options part in Everything), saved with Save, and takes the
   Insertion Defaults sub-tabs with it.
-- `settings-profiles-ui.test.js` — the profiles column is Everything only,
-  beside the tabs, in a wider dialog; a name is drawn as text (linkedom); a
+- `settings-profiles-ui.test.js` — the profiles column is beside the tabs in
+  both interfaces (the dialog is wider in Everything); a name is drawn as text (linkedom); a
   switch or new profile asks about unsaved changes first, a rename doesn't;
   every change reloads and tells an open sidebar; the sidebar's picker shows
   with two or more and names the profile in use, and a switch there or in
@@ -921,8 +1010,8 @@ kept in storage untouched), long sources added with Insert anyway included
 updates Help's *Not in Slides yet* and `docs/slides-user-guide.md` in the same
 commit. Not built: tables
 (side-by-side, Line by line; the arithmetic is there), splitting across
-slides, several translations at once, Voices, Lexicon, Link Texts, Transform
-Divine Names.
+slides, several translations at once, several sections at once (*Browse…*,
+*All of …*), Voices, Lexicon, Link Texts, Transform Divine Names.
 
 ## What NOT to rewrite
 
@@ -992,6 +1081,10 @@ different repo.
 - `docs/slides-user-guide.md` — the Slides add-on's end-user guide; its Help
   says the same, more briefly. README *Try the Slides add-on* installs it as
   a test deployment.
+- `docs/contents-navigation-plan.md` — tables of contents below the book (a
+  commentary's amud or chapter) and tiers for books with named parts
+  (liturgy), Select multiple and the Library window's Contents tab, all
+  built, each with what differs from the plan; the owner's open questions.
 - `docs/rpc-surface-slides.json` — the Slides add-on's server-function surface.
 - `docs/VERSION-slides.json` — the Slides add-on's version (0.1).
 - `apps-script-slides/` — the Slides add-on's project. `core/` is generated.
@@ -1018,7 +1111,7 @@ different repo.
   `talmud-names.txt`. Never hand-edit the `.gs`; add a Talmud name to the
   `.txt` and re-run the generator.
 - `apps-script/server/settings-file.gs` — the settings file (Preferences → Import/Export): what an export holds and what an import may write.
-- `apps-script/server/settings-profiles.gs` — settings profiles (Everything's
+- `apps-script/server/settings-profiles.gs` — settings profiles (Preferences'
   Profiles column, the sidebar's Profile list): what a profile holds, and how
   a switch stores and restores it.
 - `test/tests/` — Node unit tests.

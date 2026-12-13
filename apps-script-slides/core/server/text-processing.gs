@@ -513,18 +513,84 @@ function normalizeTransliterationLineMarkersToGematria(text, startingVerse) {
 }
 
 /**
+ * Hebrew for the section names Sefaria uses, from its own terms
+ * (/api/terms/<name>, the primary Hebrew title). Texts v3 sends only the
+ * English names, so without this every Hebrew heading read "פרק".
+ */
+const HEBREW_SECTION_NAMES_ = {
+  'Book': 'ספר', 'Chapter': 'פרק', 'Comment': 'פירוש', 'Daf': 'דף', 'Essay': 'מאמר',
+  'Gate': 'שער', 'Halacha': 'הלכה', 'Halakhah': 'הלכה', 'Introduction': 'הקדמה',
+  'Klal': 'כלל', 'Letter': 'אות', 'Line': 'שורה', 'Midrash': 'מדרש', 'Mishnah': 'משנה',
+  'Mitzvah': 'מצוה', 'Paragraph': 'פסקה', 'Parasha': 'פרשה', 'Part': 'חלק',
+  'Pasuk': 'פסוק', 'Perek': 'פרק', 'Piska': 'פסקה', 'Psalm': 'מזמור', 'Section': 'חלק',
+  'Sefer': 'ספר', 'Seif': 'סעיף', 'Seif Katan': 'סעיף קטן', 'Sentence': 'משפט',
+  'Shoresh': 'שורש', 'Siman': 'סימן', 'Story': 'סיפור', 'Teshuva': 'תשובה',
+  'Teshuvah': 'תשובה', 'Topic': 'נושא', 'Verse': 'פסוק', 'Volume': 'כרך'
+};
+
+/**
+ * The level a spanning range's outer array counts. Sefaria nests a range from
+ * the first address where its start and end differ: Genesis 1:31-2:1 by
+ * chapter, Rashi on Genesis 1:1-31 by verse, Tosafot on Berakhot 2a:1-13 by
+ * line. Without both ends, the level above the segments; without the text's
+ * depth, the level above the last address requested.
+ */
+function spanningSectionLevel_(data) {
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  const to = Array.isArray(data.toSections) ? data.toSections : null;
+  if (to) {
+    for (let i = 0; i < Math.min(sections.length, to.length); i++) {
+      if (String(sections[i]) !== String(to[i])) return i;
+    }
+  }
+  const depth = Number(data.textDepth) ||
+    (Array.isArray(data.sectionNames) && data.sectionNames.length) || 0;
+  return Math.max(0, (depth || sections.length) - 2);
+}
+
+/**
+ * The number of a passage's first segment, for its first line marker: the
+ * address at the segment level (Genesis 1:3-5 starts at 3, Rashi on Genesis
+ * 1:4:2-3 at comment 2), or 1 when the passage starts with its section
+ * (Rashi on Genesis 1:4: its comments are 1, 2, 3, not 4, 5, 6). Without the
+ * text's depth, the second address, as before.
+ */
+function firstSegmentNumber_(data) {
+  const sections = (data && Array.isArray(data.sections)) ? data.sections : [];
+  const depth = Number(data && data.textDepth) ||
+    (data && Array.isArray(data.sectionNames) ? data.sectionNames.length : 0);
+  return Number(depth ? sections[depth - 1] : sections[1]) || 1;
+}
+
+/**
  * The heading line for one section of a spanning range ("Chapter 2" /
- * "פרק ב", "Daf 2b" / "דף ב ע״ב"). `offset` counts sections from the first
- * one requested. The span is at the level above the last (chapters of a
- * Chapter:Verse text); Talmud dapim are numbered by amud, 3 = 2a.
+ * "פרק ב", "Daf 2b" / "דף ב ע״ב", "Line 7" / "שורה ז"). `offset` counts
+ * sections from the first one requested, at spanningSectionLevel_'s level;
+ * Talmud dapim are numbered by amud, 3 = 2a. A section of a range Sefaria
+ * nested deeper (flattenSpanningSections_) is named at every level from the
+ * one where the range's ends differ: "Chapter 2, Verse 1". A section name
+ * with no known Hebrew is written in English in both languages, never as
+ * another name.
  */
 function spanningSectionHeading_(data, offset, lang) {
-  const sections = (data && Array.isArray(data.sections)) ? data.sections : [];
-  const level = Math.max(0, sections.length - 2);
-  const names = (lang === 'he') ? data.heSectionNames : data.sectionNames;
-  const name = (Array.isArray(names) && names[level]) ? String(names[level]) : (lang === 'he' ? 'פרק' : 'Chapter');
+  data = data || {};
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  const nested = Array.isArray(data.spanningSections) && Array.isArray(data.spanningSections[offset]);
+  const level = nested ? Number(data.spanningSectionLevel) || 0 : spanningSectionLevel_(data);
+  const parts = nested ? data.spanningSections[offset] : [[sections[level], offset]];
+  return parts.map(function (part, k) {
+    return sectionHeadingPart_(data, level + k, part[0], part[1], lang);
+  }).join(', ');
+}
+
+/** One level's name and address: "Verse 4", "דף ב ע״ב". */
+function sectionHeadingPart_(data, level, start, offset, lang) {
+  const enName = (Array.isArray(data.sectionNames) && data.sectionNames[level]) ? String(data.sectionNames[level]) : '';
+  const heGiven = (Array.isArray(data.heSectionNames) && data.heSectionNames[level]) ? String(data.heSectionNames[level]) : '';
+  const heName = heGiven || (enName ? (HEBREW_SECTION_NAMES_[enName] || '') : 'פרק');
+  const hebrew = (lang === 'he') && !!heName;
+  const name = hebrew ? heName : (enName || 'Chapter');
   const addressType = Array.isArray(data.addressTypes) ? data.addressTypes[level] : '';
-  const start = sections[level];
 
   let label;
   const daf = /^(\d+)([ab])$/.exec(String(start));
@@ -533,12 +599,12 @@ function spanningSectionHeading_(data, offset, lang) {
     amud += offset;
     const dafNumber = Math.ceil(amud / 2);
     const side = (amud % 2 === 1) ? 'a' : 'b';
-    label = (lang === 'he')
+    label = hebrew
       ? gematriya(dafNumber, { punctuate: false }) + ' ' + (side === 'a' ? 'ע״א' : 'ע״ב')
       : dafNumber + side;
   } else {
     const number = (Number(start) || 1) + offset;
-    label = (lang === 'he') ? gematriya(number, { punctuate: false }) : String(number);
+    label = hebrew ? gematriya(number, { punctuate: false }) : String(number);
   }
   return name + ' ' + label;
 }
@@ -562,11 +628,8 @@ function formatDataForPesukim(data, pesukim) {
   data.lineMarkersApplied = !!(lineMarkersAvailable && pesukim);
 
   // `sections` is absent on some resolved payloads (dictionary entries, complex
-  // book-level refs). insertion.gs already guards this read; do the same here so
-  // a missing `sections` can't throw on the insertion path. Number() also keeps
-  // the `fromVerse + index` arithmetic below numeric.
-  const rawFromVerse = (data && Array.isArray(data.sections)) ? data.sections[1] : undefined;
-  let heTextWrapper = "", enTextWrapper = "", fromVerse = Number(rawFromVerse) || 1;
+  // book-level refs); firstSegmentNumber_ reads it safely and numerically.
+  let heTextWrapper = "", enTextWrapper = "", fromVerse = firstSegmentNumber_(data);
 
   function addHebrewVerse(text, wrapper, pesukim, number) {
     // When line markers are on, each verse gets a numbered header and its own
@@ -669,9 +732,11 @@ function formatDataForPesukim(data, pesukim) {
  * spanning ref starts at 1), and with line markers on, a spanning ref gets the
  * same chapter heading before each chapter, in a row of its own.
  *
- * Returns null when the payload has no segments to pair (a single string, or
- * segments nested deeper than chapters), so the caller falls back to one row
- * for the whole passage. Segments the other language lacks are left blank.
+ * Returns null when the payload has no segments to pair (a single string, one
+ * segment, or segments nested deeper than chapters), so the caller falls back
+ * to one row for the whole passage, as with "Line by line" off: one line has
+ * nothing to pair, and the sidebar hides the switch for it. Segments the
+ * other language lacks are left blank.
  *
  * @param {Array<Object>} [peerData] Other editions in the same insertion.
  *   Their chapter lengths reserve shared row positions for every edition.
@@ -683,8 +748,7 @@ function formatDataForPesukim(data, pesukim) {
  */
 function buildAlignedLinePairs_(data, includeLineMarkers, peerData) {
   if (!data || !Array.isArray(data.he) || !Array.isArray(data.text)) return null;
-  const rawFromVerse = Array.isArray(data.sections) ? data.sections[1] : undefined;
-  const fromVerse = Number(rawFromVerse) || 1;
+  const fromVerse = firstSegmentNumber_(data);
   const markers = !!includeLineMarkers;
   // Every edition in a stacked multi-translation insert uses this same shape.
   // Otherwise a longer early chapter in one edition would shift later rows.
@@ -723,7 +787,7 @@ function buildAlignedLinePairs_(data, includeLineMarkers, peerData) {
       const he = data.he[i] || '';
       addPair(he, data.text[i] || '', fromVerse + i, false, sourceAligned ? source[i] || '' : he);
     }
-    return pairs.length ? pairs : null;
+    return alignedLineCount_(pairs) > 1 ? pairs : null;
   }
   // Pair within each chapter before moving to the next. Missing/short
   // chapters keep blank cells instead of consuming the next chapter's words.
@@ -758,5 +822,10 @@ function buildAlignedLinePairs_(data, includeLineMarkers, peerData) {
       addPair(heChapter[i] || '', enChapter[i] || '', firstVerse + i, false, rawChapter[i] || '');
     }
   }
-  return pairs.length ? pairs : null;
+  return alignedLineCount_(pairs) > 1 ? pairs : null;
+}
+
+/** The lines buildAlignedLinePairs_ pairs, not counting chapter headings. */
+function alignedLineCount_(pairs) {
+  return pairs.filter(function (pair) { return !pair.heading; }).length;
 }

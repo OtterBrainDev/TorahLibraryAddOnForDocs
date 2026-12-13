@@ -97,7 +97,22 @@ controls inline.
   - `session-library.gs` — the Session Library dialog's page and its
     hand-off back to the sidebar (`saveSessionLibraryAction` /
     `checkSessionLibraryAction`, in the user cache). No `DocumentApp` call:
-    `menu.gs` shows the page in a Docs dialog.
+    `menu.gs` shows the page in a Docs dialog. Opened from *Browse…*
+    (`contentsLibraryPopup`) it is also given a reference and opens on its
+    Contents tab (`getContents`, in `sefaria-fetch.gs`); *Send to sidebar*
+    adds `selectedRefs`, `contentsRef` and `contentsTitle` to the hand-off,
+    and the sidebar inserts them with `insertReferences` (`insertion.gs`),
+    which fetches and checks every section before writing any. Before that
+    the sidebar asks `getSectionsTranslationCoverage` (`sefaria-fetch.gs`,
+    one `text_only` request a section) which translations each has, ranks
+    them (`contentsRankByCoverage` / `assignSectionTranslations` in
+    `shared/contents/js.html`, by `several_sections_translation`) and sends
+    `translations: {ref: versionTitle}`; a reply in another edition stops the
+    insert before any write. Each section's answer also carries its
+    `indexTitle` and `categories`, so the sidebar can ask
+    `sourceCommentaryProfile_` whether the translation it takes is an edition
+    with an inline-commentary profile, and hide Commentary when none is (a
+    commentary text such as Tosafot never is).
   - `first-run.gs` — first-run setup and the Simple / Full interface mode
     (`ui_mode`), including the Simple menu and switching between modes.
   - `factory-preferences.gs` — the 1.0-style Factory preset, reusable profile
@@ -157,7 +172,16 @@ edition/language-family requests. Its adapter retains the internal `he` /
 publication may give both roles the same title; identity includes the edition's
 language/role, not the title alone. Link Texts'
 batch recovery uses the same metadata planner and response normalizer, with
-bounded traversal and response-identity checks. Other Sefaria operations
+bounded traversal and response-identity checks. A reference above a text's
+section level that is not a book (*Tosafot on Berakhot 2a*, *Rashi on Genesis
+1*) is a part: the sidebar lists its contents from the Ref and shape data,
+and elsewhere it is fetched as its whole range, within
+`WHOLE_SECTION_LIMITS_` (a confirmation above the limit, never whole above
+the ceiling; `getLinkedSourceSizes` tells the Link Texts dialog which parts
+need one). A book with named parts (*Siddur Ashkenaz*, *Tanya*) is listed
+in tiers in the sidebar, read from its index schema
+(`/api/v2/raw/index/<title>`) paired leaf by leaf with its shape; when they
+don't pair, its flat list stays. Other Sefaria operations
 keep their current routes. Do not reintroduce a v1 passage-reader fallback:
 the supported Versions metadata endpoint is distinct from the deprecated
 v1 content endpoint.
@@ -344,6 +368,11 @@ too and know nothing about their host:
   the sidebar's Experimental section and the Surprise Me dialog, which adds
   Cancel. `test/ui/surprise-me-shared.test.js` fails if either grows fields
   of its own.
+- `shared/contents/js` — what the sidebar and the Session Library window's
+  Contents tab both need from a list of contents: an entry's text
+  (`bookContentsEntryText`), which entries can be selected, a selection merged
+  into ranges where neighbours meet (`mergeContentsSelection`), and a tier's
+  *All of …* entry (`contentsAllOfEntry`). Shared with Slides.
 - `shared/ui/busy-overlay` — `modalBusyShow` / `modalBusyHide`: the dialogs'
   spinner overlay while a save runs (Preferences, Link Texts, first-run
   setup), in the sidebar busy overlay's colours.

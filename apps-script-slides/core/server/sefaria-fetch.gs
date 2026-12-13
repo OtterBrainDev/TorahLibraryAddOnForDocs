@@ -352,9 +352,13 @@ function sefariaRefUrl_(reference) {
   return 'https://www.sefaria.org/api/ref/' + encodeURIComponent(reference);
 }
 
-/** Small, public metadata only, in the user's ephemeral cache. */
+/**
+ * Small, public metadata only, in the user's ephemeral cache. The prefix
+ * changes when what a cached plan means changes (v3b: contents below the
+ * book, tiers), so an update never answers from an older version's plans.
+ */
 function sefariaMetadataCacheKey_(kind, reference) {
-  return 'sefaria_v3_' + kind + ':' + Utilities.base64EncodeWebSafe(
+  return 'sefaria_v3b_' + kind + ':' + Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, reference, Utilities.Charset.UTF_8));
 }
 
@@ -377,18 +381,248 @@ function writeSefariaMetadataCache_(kind, reference, value) {
 /** Shape data is optional. Keep ordinary text lookup when it is unavailable
  * or its addresses can't be verified against Ref metadata. */
 function fetchBookContents_(book) {
+  // A book with named parts lists its first tier (Siddur Ashkenaz: Weekday,
+  // Shabbat…); its flat list of every part is the fallback.
+  if (book.complex) {
+    const tiers = fetchBookTiers_(book.ref);
+    const tier = tiers && buildTierContents_(tiers, book.ref, book.ref);
+    if (tier) return Object.assign(tier, { heRef: book.heRef });
+  }
   const cached = readSefariaMetadataCache_('contents', book.ref);
   if (cached) return cached;
+  const contents = buildBookContents_(book, fetchShapePayload_(book.ref));
+  if (contents) writeSefariaMetadataCache_('contents', book.ref, contents);
+  return contents;
+}
+
+/** Sefaria's /api/shape payload for a book, or null. Cached when small. */
+function fetchShapePayload_(title) {
+  const cached = readSefariaMetadataCache_('shape', title);
+  if (cached) return cached;
   try {
-    const response = UrlFetchApp.fetch('https://www.sefaria.org/api/shape/' + encodeURIComponent(book.ref),
+    const response = UrlFetchApp.fetch('https://www.sefaria.org/api/shape/' + encodeURIComponent(title),
       { muteHttpExceptions: true });
     if (response.getResponseCode && response.getResponseCode() >= 400) return null;
-    const contents = buildBookContents_(book, parseJsonOrNull_(response.getContentText()));
-    if (contents) writeSefariaMetadataCache_('contents', book.ref, contents);
-    return contents;
+    const payload = parseJsonOrNull_(response.getContentText());
+    if (payload) writeSefariaMetadataCache_('shape', title, payload);
+    return payload;
   } catch (error) {
     return null;
   }
+}
+
+/**
+ * How much one "Whole …" choice may insert: a section of a commentary (Rashi
+ * on Genesis 1, Tosafot on Berakhot 2a) fetched as the range of its parts.
+ * Counted in segments, which Sefaria's shape data gives before any text is
+ * fetched, and in characters, counted on the fetched text (both languages).
+ * Above the limit the reader confirms first; above the ceiling the passage is
+ * not offered whole and is never fetched whole. The limit is a first guess
+ * and the ceiling a first estimate: neither has been measured in a live
+ * document yet (docs/contents-navigation-plan.md).
+ */
+var WHOLE_SECTION_LIMITS_ = { segments: 150, characters: 60000, ceilingSegments: 600, ceilingCharacters: 250000 };
+
+/** 'ok', 'long' (confirm first) or 'tooLong' (never whole). */
+function wholeSectionSize_(segments, characters) {
+  const limits = WHOLE_SECTION_LIMITS_;
+  const count = Number(segments) || 0;
+  const length = Number(characters) || 0;
+  if (count > limits.ceilingSegments || length > limits.ceilingCharacters) return 'tooLong';
+  if (count > limits.segments || length > limits.characters) return 'long';
+  return 'ok';
+}
+
+/** The letters of a fetched text, both languages, without markup or spaces. */
+function wholeSectionCharacters_(data) {
+  function count(value) {
+    if (typeof value === 'string') {
+      return value.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, 'x').replace(/\s+/g, '').length;
+    }
+    return Array.isArray(value) ? value.reduce(function (sum, item) { return sum + count(item); }, 0) : 0;
+  }
+  return count(data && data.he) + count(data && data.text);
+}
+
+/**
+ * A part of a section above the segments (an amud of a commentary, a chapter
+ * of Rashi), as /api/ref describes it, with the range of its parts:
+ * Tosafot on Berakhot 2a -> 2a:1-14. Only for a book's own numbered text;
+ * anything else (a named part of a complex book) returns null and opens its
+ * first section as before.
+ */
+function describeSectionPart_(meta) {
+  const prefix = meta.index_title + ' ';
+  const nav = meta.navigation_refs || {};
+  const path = meta.start_indexes;
+  const depth = Number(meta.depth);
+  if (meta.normalized.indexOf(prefix) !== 0 || !Array.isArray(path) ||
+      path.length !== meta.start_labels.length || !path.every(function (n) { return Number(n) >= 1; })) {
+    return null;
+  }
+  const first = nav.first_subref;
+  const last = nav.last_subref;
+  const own = meta.normalized + ':';
+  if (typeof first !== 'string' || typeof last !== 'string' || first.indexOf(own) !== 0 || last.indexOf(own) !== 0) {
+    return null;
+  }
+  const firstParts = first.slice(own.length).split(':');
+  const lastParts = last.slice(own.length).split(':');
+  if (firstParts.length !== lastParts.length) return null;
+  let differ = 0;
+  while (differ < firstParts.length - 1 && firstParts[differ] === lastParts[differ]) differ++;
+  const range = first === last ? first : first + '-' + lastParts.slice(differ).join(':');
+  const root = Array.isArray(nav.shortest_path_to_root) ? nav.shortest_path_to_root : [];
+  return {
+    ref: meta.normalized, heRef: meta.hebrew || '', indexTitle: meta.index_title,
+    path: path.map(Number), range: range, depth: depth,
+    // The parts' count, from the last part's address: checked against the shape.
+    parts: Number(lastParts[0]),
+    sectionNames: Array.isArray(meta.section_names) ? meta.section_names : [],
+    addressTypes: Array.isArray(meta.address_types) ? meta.address_types : [],
+    parentRef: typeof root[root.length - 1] === 'string' ? root[root.length - 1] : ''
+  };
+}
+
+/** The shape node of a section part, verified against its /api/ref bounds. */
+function sectionPartShape_(part) {
+  const payload = fetchShapePayload_(part.indexTitle);
+  const shapes = Array.isArray(payload) ? payload : [payload];
+  const root = shapes.find(function (shape) {
+    return shape && shape.title === part.indexTitle && shape.isComplex !== true && Array.isArray(shape.chapters);
+  });
+  if (!root) return null;
+  let node = root.chapters;
+  for (let i = 0; i < part.path.length; i++) {
+    if (!Array.isArray(node)) return null;
+    node = node[part.path[i] - 1];
+  }
+  return Array.isArray(node) && node.length === part.parts ? node : null;
+}
+
+/**
+ * The whole part as a range of its parts with text: Rashi on Exodus 12 is
+ * 12:1-49, though Sefaria's own bounds run to 12:430 (empty slots in its data),
+ * and Tosafot on Berakhot 2a is 2a:1-13. Null when no part has text.
+ */
+function wholeSectionRange_(part, node) {
+  let first = -1;
+  let last = -1;
+  node.forEach(function (child, i) {
+    if (!countShapeSegments_(child)) return;
+    if (first < 0) first = i;
+    last = i;
+  });
+  if (first < 0) return null;
+  return part.ref + ':' + (first + 1) + (last > first ? '-' + (last + 1) : '');
+}
+
+function countShapeSegments_(node) {
+  if (Array.isArray(node)) return node.reduce(function (sum, child) { return sum + countShapeSegments_(child); }, 0);
+  return Number(node) > 0 ? Number(node) : 0;
+}
+
+// English plurals of Sefaria's section names, for "5 comments".
+var SECTION_NAME_PLURALS_ = {
+  Halakhah: 'halakhot', Halacha: 'halakhot', Mishnah: 'mishnayot', Seif: 'seifim', 'Seif Katan': 'seifim katanim',
+  Siman: 'simanim', Pasuk: 'pesukim', Daf: 'dapim', Teshuva: 'teshuvot', Teshuvah: 'teshuvot', Mitzvah: 'mitzvot',
+  Parasha: 'parashot', Klal: 'klalim', Shoresh: 'shorashim', Perek: 'perakim', Piska: 'piskaot', Midrash: 'midrashim'
+};
+
+function sectionNameNoun_(name) {
+  const singular = String(name || 'Segment');
+  const plural = SECTION_NAME_PLURALS_[singular] ||
+    (/(s|sh|ch|x)$/i.test(singular) ? singular + 'es' : /[^aeiou]y$/i.test(singular) ? singular.slice(0, -1) + 'ies' : singular + 's');
+  return [singular.toLowerCase(), plural.toLowerCase()];
+}
+
+/**
+ * The contents of a section part, from the shape data: "Whole amud · 5
+ * comments" first, then each part with text ("Line 7 · 1 comment"). Choosing
+ * a part opens it, or its own contents when it is still above the segments.
+ */
+function buildSectionContents_(part, node) {
+  const level = part.path.length;
+  if (part.addressTypes[level] === 'Talmud') return null;
+  const childName = part.sectionNames[level] || 'Section';
+  const entries = [];
+  node.forEach(function (child, i) {
+    const segments = countShapeSegments_(child);
+    if (segments) entries.push({ ref: part.ref + ':' + (i + 1), label: childName + ' ' + (i + 1), segments: segments });
+  });
+  if (!entries.length) return null;
+  const total = entries.reduce(function (sum, entry) { return sum + entry.segments; }, 0);
+  const unit = part.addressTypes[level - 1] === 'Talmud' ? 'amud' : String(part.sectionNames[level - 1] || 'section').toLowerCase();
+  return {
+    ref: part.ref, heRef: part.heRef, indexTitle: part.indexTitle, contentsOf: 'section',
+    parentRef: part.parentRef, segmentNoun: sectionNameNoun_(part.sectionNames[part.depth - 1]),
+    wholeLimits: WHOLE_SECTION_LIMITS_,
+    bookContents: [Object.assign(wholeSectionInfo_(part, total, null), { ref: wholeSectionRange_(part, node), label: 'Whole ' + unit, whole: true })]
+      .concat(entries)
+  };
+}
+
+/** 1234567 -> "1,234,567"; a character count is "about" the nearest thousand. */
+function formatWholeSectionCount_(n, about) {
+  const value = about && n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(Number(n) || 0);
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+/**
+ * What a long part is described with: `message` (its size), `action` (what
+ * the reader can do) and the tickbox that confirms it. `info`: { of,
+ * segments, characters (or null), noun: [one, many], childNoun: [one, many],
+ * size }. The sidebar's action points below, to the part's contents; Link
+ * Texts and Insert from Selection point to their tickbox or the sidebar. The
+ * sidebar builds the same words (longSectionMessage in
+ * sidebar/js/search-controller); test/tests/whole-section.test.js holds the
+ * two together.
+ */
+function longSectionMessage_(info, inSidebar) {
+  const count = Number(info.segments) || 0;
+  const noun = count === 1 ? info.noun[0] : info.noun[1];
+  const size = info.of + ' is ' + formatWholeSectionCount_(count) + ' ' + noun +
+    (info.characters >= 1000 ? ', about ' + formatWholeSectionCount_(info.characters, true) + ' characters' : '');
+  const parts = info.childNoun[1];
+  if (info.size === 'tooLong') {
+    return {
+      message: size + ', too long to insert at once.',
+      action: inSidebar ? 'Choose ' + parts + ' below.' : 'Open it in the sidebar to choose ' + parts + '.',
+      confirmLabel: ''
+    };
+  }
+  return {
+    message: size + '. Inserting it all can take a minute and makes a long passage.',
+    action: inSidebar ? 'Choose ' + parts + ' below, or tick to insert it all.' : 'Tick to insert it all.',
+    confirmLabel: 'Insert all ' + formatWholeSectionCount_(count) + ' ' + noun
+  };
+}
+
+/** What longSectionMessage_ needs, from a part and its counts. */
+function wholeSectionInfo_(part, segments, characters) {
+  return {
+    of: part.ref, segments: segments, characters: characters,
+    noun: sectionNameNoun_(part.sectionNames[part.depth - 1]),
+    childNoun: sectionNameNoun_(part.sectionNames[part.path.length]),
+    size: wholeSectionSize_(segments, characters)
+  };
+}
+
+/**
+ * A reference's whole-part size, from its metadata and shape data alone (no
+ * text is fetched), or null when it is not a part above the section or its
+ * contents can't be read (it then opens its first section, as before).
+ */
+function plannedWholeSection_(reference) {
+  let plan;
+  try { plan = resolveSefariaTextRef_(String(reference || '').trim(), false); } catch (error) { return null; }
+  if (!plan || !plan.whole) return null;
+  return wholeSectionInfo_(plan.whole, plan.wholeSegments, null);
+}
+
+/** Said when a part's contents can't be read and its first section opens instead. */
+function contentsFallbackNotice_(ref, firstRef) {
+  return 'Sefaria’s contents for ' + ref + ' couldn’t be read, so only its first part, ' + firstRef + ', was opened.';
 }
 
 function buildBookContents_(book, payload) {
@@ -437,6 +671,169 @@ function buildBookContents_(book, payload) {
   return sections.length ? { ref: book.ref, heRef: book.heRef, indexTitle: book.ref, bookContents: sections } : null;
 }
 
+/**
+ * The tiers of a book with named parts (Siddur Ashkenaz → Weekday →
+ * Shacharit → Preparatory Prayers → Modeh Ani), from its index schema, one
+ * request per book. Titles are never split at commas ("Amida for Maariv,
+ * Shacharit, Mincha" is one title): each tier is a schema node. Each part
+ * with text is paired with Sefaria's shape data by position, and every one
+ * must be the shape entry its path names, or the tiers aren't trusted (null)
+ * and the book keeps its flat list. Compact, so it fits the cache:
+ * a heading {t, h, c: [children]}; a part {t, h, d: depth, n: its segment
+ * count (depth 1) or each chapter's, a: address type, s: section name,
+ * df: true for a default node, which has no tier of its own}.
+ */
+function fetchBookTiers_(indexTitle) {
+  const cached = readSefariaMetadataCache_('tiers', indexTitle);
+  if (cached) return cached.tree || null;
+  let index = null;
+  try {
+    const response = UrlFetchApp.fetch('https://www.sefaria.org/api/v2/raw/index/' + encodeURIComponent(indexTitle),
+      { muteHttpExceptions: true });
+    if (!(response.getResponseCode && response.getResponseCode() >= 400)) index = parseJsonOrNull_(response.getContentText());
+  } catch (error) {
+    index = null;
+  }
+  if (!index) return null;
+  const shape = fetchShapePayload_(indexTitle);
+  if (!shape) return null;
+  const tree = buildBookTiers_(indexTitle, index, shape);
+  writeSefariaMetadataCache_('tiers', indexTitle, { tree: tree });
+  return tree;
+}
+
+function schemaNodeTitle_(node, lang) {
+  const titles = node && Array.isArray(node.titles) ? node.titles : [];
+  const primary = titles.filter(function (title) { return title && title.primary && title.lang === lang; })[0];
+  return primary && typeof primary.text === 'string' ? primary.text : '';
+}
+
+function buildBookTiers_(indexTitle, index, shapePayload) {
+  const schema = index && index.schema;
+  if (!schema || !Array.isArray(schema.nodes) || !schema.nodes.length) return null;
+  const shapes = Array.isArray(shapePayload) ? shapePayload : [shapePayload];
+  const root = shapes.find(function (shape) {
+    return shape && shape.book === indexTitle && shape.isComplex === true && Array.isArray(shape.chapters);
+  });
+  if (!root) return null;
+  const leaves = [];
+  (function flatten(children) {
+    children.forEach(function (child) {
+      if (child && child.isComplex === true && Array.isArray(child.chapters)) flatten(child.chapters);
+      else leaves.push(child);
+    });
+  })(root.chapters);
+  let next = 0;
+  let trusted = true;
+  function build(node, parentRef) {
+    const title = schemaNodeTitle_(node, 'en');
+    const isDefault = node.default === true;
+    if (!isDefault && !title) { trusted = false; return null; }
+    const ref = isDefault ? parentRef : parentRef + ', ' + title;
+    const compact = { t: isDefault ? '' : title, h: isDefault ? '' : schemaNodeTitle_(node, 'he') };
+    if (Array.isArray(node.nodes) && node.nodes.length) {
+      if (isDefault) { trusted = false; return null; }
+      compact.c = node.nodes.map(function (child) { return build(child, ref); });
+      return compact;
+    }
+    const leaf = leaves[next++];
+    const depth = Number(node.depth);
+    if (!leaf || leaf.title !== ref || !(depth >= 1)) { trusted = false; return null; }
+    compact.d = depth;
+    compact.n = depth === 1 ? countShapeSegments_(leaf.chapters)
+      : (Array.isArray(leaf.chapters) ? leaf.chapters.map(countShapeSegments_) : []);
+    compact.a = Array.isArray(node.addressTypes) ? String(node.addressTypes[0] || '') : '';
+    compact.s = Array.isArray(node.sectionNames) ? String(node.sectionNames[0] || '') : '';
+    if (isDefault) compact.df = true;
+    return compact;
+  }
+  const tree = { t: indexTitle, h: schemaNodeTitle_(schema, 'he'),
+    c: schema.nodes.map(function (child) { return build(child, indexTitle); }) };
+  return trusted && next === leaves.length ? tree : null;
+}
+
+/** A heading whose own text is a default part with one level: it opens as that text, not a tier. */
+function tierOpensAsText_(node) {
+  return Array.isArray(node.c) && node.c.some(function (child) { return child && child.df && child.d === 1; });
+}
+
+/** Segments under a tier node, counted from its parts. */
+function tierSegments_(node) {
+  if (Array.isArray(node.c)) return node.c.reduce(function (sum, child) { return sum + tierSegments_(child); }, 0);
+  return Array.isArray(node.n) ? node.n.reduce(function (sum, n) { return sum + (Number(n) || 0); }, 0) : Number(node.n) || 0;
+}
+
+/** A chapter's address in a part (Chapter 3; a daf, 2a, for Talmud). */
+function tierChapterAddress_(node, i) {
+  return node.a === 'Talmud' ? Math.floor(i / 2) + 1 + (i % 2 ? 'b' : 'a') : String(i + 1);
+}
+
+/** The chapters with text of a part with more than one level. */
+function tierChapterEntries_(node, ref) {
+  if (!Array.isArray(node.n)) return [];
+  const name = node.s || 'Chapter';
+  const entries = [];
+  node.n.forEach(function (count, i) {
+    if (!(count > 0)) return;
+    const address = tierChapterAddress_(node, i);
+    entries.push({ ref: ref + ' ' + address, label: name + ' ' + address, segments: count });
+  });
+  return entries;
+}
+
+/** One tier's entries: its headings and parts, a default node's chapters in its parent's tier. */
+function tierEntries_(node, ref) {
+  if (!Array.isArray(node.c)) return node.d > 1 ? tierChapterEntries_(node, ref) : [];
+  const entries = [];
+  node.c.forEach(function (child) {
+    if (!tierSegments_(child)) return;
+    if (child.df) {
+      // Its text is the heading's own: a chapter list, or the heading itself.
+      if (child.d > 1) Array.prototype.push.apply(entries, tierChapterEntries_(child, ref));
+      return;
+    }
+    const childRef = ref + ', ' + child.t;
+    const entry = { ref: childRef, label: child.t, heLabel: child.h };
+    if ((Array.isArray(child.c) || child.d > 1) && !tierOpensAsText_(child)) {
+      entry.tier = true;
+      entry.count = tierEntries_(child, childRef).length;
+      entry.noun = Array.isArray(child.c) ? ['part', 'parts'] : sectionNameNoun_(child.s || 'Chapter');
+    }
+    entries.push(entry);
+  });
+  return entries;
+}
+
+/**
+ * The contents of one tier of a book with named parts, or null when the ref
+ * names no tier (a part with one level opens as text). path: the tiers above
+ * it, for the sidebar's path line.
+ */
+function buildTierContents_(tree, indexTitle, targetRef) {
+  function find(node, ref, path) {
+    if (ref === targetRef) return { node: node, ref: ref, path: path };
+    if (!Array.isArray(node.c) || targetRef.indexOf(ref + ', ') !== 0) return null;
+    const here = path.concat([{ ref: ref, label: node.t }]);
+    for (let i = 0; i < node.c.length; i++) {
+      const child = node.c[i];
+      if (!child || child.df) continue;
+      const found = find(child, ref + ', ' + child.t, here);
+      if (found) return found;
+    }
+    return null;
+  }
+  const found = find(tree, indexTitle, []);
+  if (!found || !(Array.isArray(found.node.c) || found.node.d > 1) || tierOpensAsText_(found.node)) return null;
+  const entries = tierEntries_(found.node, found.ref);
+  if (!entries.length) return null;
+  const parent = found.path[found.path.length - 1];
+  return {
+    ref: found.ref, heRef: '', indexTitle: indexTitle, contentsOf: 'tier',
+    title: found.node.t, heTitle: found.node.h, path: found.path,
+    parentRef: parent ? parent.ref : '', bookContents: entries
+  };
+}
+
 /** A metadata response, without ever logging a URL or its body. */
 function interpretSefariaRefResponse_(response, browseBook) {
   if (!response) return { unavailable: true };
@@ -468,6 +865,13 @@ function interpretSefariaRefResponse_(response, browseBook) {
       };
     }
   }
+  // A heading of a book with named parts, or one of its parts with chapters:
+  // the sidebar lists its tier; what follows is the fallback.
+  if (browseBook && meta.normalized !== meta.index_title && (meta.node_type === 'SchemaNode' ||
+      meta.node_type === 'JaggedArrayNode' && Number(meta.depth) > 1 && Array.isArray(meta.start_labels) &&
+      meta.start_labels.length === 0)) {
+    base.tierForContents = { ref: meta.normalized, heRef: meta.hebrew || '' };
+  }
   if (meta.node_type === 'SchemaNode') {
     const child = meta.default_child_node;
     if (!child || child.node_type !== 'JaggedArrayNode') return Object.assign(base, { resolved: structural });
@@ -491,10 +895,30 @@ function interpretSefariaRefResponse_(response, browseBook) {
   const isRange = JSON.stringify(starts) !== JSON.stringify(ends);
   if (!isRange && starts.length < depth - 1) {
     const first = meta.navigation_refs && meta.navigation_refs.first_available_section_ref;
-    if (typeof first !== 'string' || !first || first === meta.normalized) return Object.assign(base, { resolved: structural });
-    return Object.assign(base, { textRef: first });
+    const firstRef = typeof first === 'string' && first && first !== meta.normalized ? first : '';
+    // A part above the section (an amud of Tosafot): the sidebar lists its
+    // contents, anything else fetches it whole. A book opens its first section.
+    const part = starts.length ? describeSectionPart_(meta) : null;
+    if (part && browseBook) return Object.assign(base, { sectionForContents: part, fallbackRef: firstRef });
+    if (part) return Object.assign(base, { textRef: part.range, whole: part, fallbackRef: firstRef });
+    if (!firstRef) return Object.assign(base, { resolved: structural });
+    return Object.assign(base, { textRef: firstRef });
   }
   return Object.assign(base, { textRef: meta.normalized });
+}
+
+/**
+ * A part's plan once its size is known (resolveSefariaTextRef_): the whole
+ * range with its segment count, or, when Sefaria's contents can't be read or
+ * don't match the ref's bounds, its first section with a notice.
+ */
+function sizeWholeSectionPlan_(plan) {
+  const node = sectionPartShape_(plan.whole);
+  const range = node && wholeSectionRange_(plan.whole, node);
+  if (range) return Object.assign({}, plan, { textRef: range, wholeSegments: countShapeSegments_(node) });
+  if (!plan.fallbackRef) return { indexTitle: plan.indexTitle, unavailable: true };
+  return { indexTitle: plan.indexTitle, textRef: plan.fallbackRef,
+    contentsNotice: contentsFallbackNotice_(plan.whole.ref, plan.fallbackRef) };
 }
 
 /**
@@ -506,6 +930,12 @@ function resolveSefariaTextRef_(reference, browseBook) {
   const cacheKind = browseBook ? 'browse-ref' : 'ref';
   let current = reference;
   let expectedIndex = '';
+  // A tier whose contents couldn't be read: the text opened instead says so.
+  let unreadTier = '';
+  function withTierNotice(plan) {
+    if (!unreadTier || !plan.textRef || plan.contentsNotice || plan.textRef === unreadTier) return plan;
+    return Object.assign({}, plan, { contentsNotice: contentsFallbackNotice_(unreadTier, plan.textRef) });
+  }
   for (let hop = 0; hop < 4; hop++) {
     let plan = readSefariaMetadataCache_(cacheKind, current);
     if (!plan) {
@@ -513,20 +943,212 @@ function resolveSefariaTextRef_(reference, browseBook) {
       try { response = UrlFetchApp.fetch(sefariaRefUrl_(current), { muteHttpExceptions: true }); }
       catch (error) { throw sefariaUnavailableError_(); }
       plan = interpretSefariaRefResponse_(response, browseBook);
-      if (plan.textRef || plan.nextRef || plan.resolved) writeSefariaMetadataCache_(cacheKind, current, plan);
+      if (plan.textRef || plan.nextRef || plan.resolved || plan.sectionForContents) {
+        writeSefariaMetadataCache_(cacheKind, current, plan);
+      }
     }
     if (plan.unavailable) throw sefariaUnavailableError_(plan.status);
     const indexTitle = plan.indexTitle || (plan.resolved && plan.resolved.indexTitle);
     if (expectedIndex && indexTitle && indexTitle !== expectedIndex) throw sefariaUnavailableError_();
+    if (plan.tierForContents) {
+      const tiers = fetchBookTiers_(plan.indexTitle);
+      const tier = tiers && buildTierContents_(tiers, plan.indexTitle, plan.tierForContents.ref);
+      if (tier) return { resolved: Object.assign(tier, { heRef: plan.tierForContents.heRef }) };
+      // A heading with no text of its own stays one; a part opens its first
+      // chapter, and the reader is told.
+      if (plan.textRef && plan.textRef !== plan.tierForContents.ref || plan.nextRef) {
+        unreadTier = unreadTier || plan.tierForContents.ref;
+      }
+    }
     if (plan.bookForContents) {
       const contents = fetchBookContents_(plan.bookForContents);
       if (contents) return { resolved: contents };
+      if (plan.textRef && plan.textRef !== plan.bookForContents.ref) {
+        return Object.assign({}, plan, { contentsNotice: contentsFallbackNotice_(plan.bookForContents.ref, plan.textRef) });
+      }
     }
-    if (!plan.nextRef) return plan;
+    if (plan.sectionForContents) {
+      const part = plan.sectionForContents;
+      const node = sectionPartShape_(part);
+      const contents = node && buildSectionContents_(part, node);
+      if (contents) return { resolved: contents };
+      if (!plan.fallbackRef) throw sefariaUnavailableError_();
+      return { indexTitle: plan.indexTitle, textRef: plan.fallbackRef,
+        contentsNotice: contentsFallbackNotice_(part.ref, plan.fallbackRef) };
+    }
+    if (plan.whole) return withTierNotice(sizeWholeSectionPlan_(plan));
+    if (!plan.nextRef) return withTierNotice(plan);
     expectedIndex = plan.indexTitle;
     current = plan.nextRef;
   }
   throw sefariaUnavailableError_();
+}
+
+/**
+ * A reference's contents, for the Library window's Contents tab: what the
+ * sidebar lists for it (a book's sections, a part's lines with *Whole …*
+ * first, a tier's parts), read from Sefaria's Ref, shape and index data. No
+ * text is fetched. A reference with no contents answers `opensAsText` (it is
+ * a passage: the window hands it to the sidebar) or neither (a heading with
+ * no text of its own), with any notice its fallback gives.
+ *
+ * @param {string} ref
+ * @returns {Object|null}  null for an empty or overlong ref.
+ */
+function getContents(ref) {
+  const safe = typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
+  if (!safe) return null;
+  const plan = resolveSefariaTextRef_(safe, true);
+  if (plan.unavailable) throw sefariaUnavailableError_();
+  const resolved = plan.resolved;
+  if (resolved && Array.isArray(resolved.bookContents) && resolved.bookContents.length) return resolved;
+  return {
+    ref: plan.textRef || (resolved && resolved.ref) || safe,
+    opensAsText: !!plan.textRef,
+    contentsNotice: plan.contentsNotice || ''
+  };
+}
+
+/**
+ * Which translations have text for each of several sections, in one language
+ * (the sidebar's Add Source for several sections: "Most coverage" or "Let me
+ * choose", Preferences → Insertion). For each section Sefaria is asked once,
+ * for its primary edition and every edition of the language's families, as
+ * text only; a translation covers the section where it has text wherever the
+ * primary edition does. Nothing is inserted or stored.
+ *
+ * A section Sefaria didn't answer, or answered for another ref, is
+ * `checked: false`: unknown, never "no translation" (hard rule 9). A part
+ * above its section level is checked as its whole range, as it is inserted.
+ *
+ * @param {string[]} refs  at most 20 (insertReferences' SEVERAL_SECTIONS_MAX_)
+ * @param {{language: string}} opts  a language code ("en", "fr"); default "en"
+ * @return {{language: string, sections: Object[], incomplete: boolean}}
+ *   sections: { ref, checked, segments, editions: { versionTitle: segments
+ *   with text }, indexTitle, categories }, in the order given; an edition
+ *   with no text is left out. `indexTitle` and `categories` are the work's,
+ *   as Sefaria filed it, so the sidebar can tell a base text whose edition
+ *   weaves in commentary (Commentary, hard rule 10) from a text in Sefaria's
+ *   commentary collection, which is a source of its own.
+ *   Also `priority`: { versionTitle: Sefaria's priority }, for ties.
+ */
+function getSectionsTranslationCoverage(refs, opts) {
+  const options = opts || {};
+  const language = typeof options.language === 'string' && /^[a-z]{2,3}$/.test(options.language)
+    ? options.language : 'en';
+  const list = [];
+  (Array.isArray(refs) ? refs : []).forEach(function (ref) {
+    const safe = typeof ref === 'string' && ref.length <= 240 ? ref.trim() : '';
+    if (safe && list.indexOf(safe) < 0 && list.length < 20) list.push(safe);
+  });
+  const result = { language: language, sections: [], priority: {}, incomplete: false };
+  if (!list.length) return result;
+  const sections = list.map(function (ref) { return { ref: ref, checked: false, segments: 0, editions: {} }; });
+  result.sections = sections;
+
+  const fetchAll = makeRetryingFetchAll_();
+  const plans = resolveSefariaRefPlansBatch_(list, fetchAll).map(function (plan, i) {
+    // The batch reads a part above the section from its first section; the
+    // insert takes the whole part, so the check must too.
+    if (!plan || !plan.wholeOf) return plan;
+    try {
+      const whole = resolveSefariaTextRef_(list[i], false);
+      const indexTitle = whole && (whole.indexTitle || (whole.resolved && whole.resolved.indexTitle));
+      return whole && whole.textRef && indexTitle && !whole.unavailable ? { indexTitle: indexTitle, textRef: whole.textRef } : { unavailable: true };
+    } catch (error) {
+      return { unavailable: true };
+    }
+  });
+
+  const families = {};
+  const targets = [];
+  plans.forEach(function (plan, i) {
+    if (!plan || !plan.textRef || !plan.indexTitle) { result.incomplete = true; return; }
+    if (!families[plan.indexTitle]) {
+      let catalog;
+      try { catalog = getSefariaVersionCatalog_(plan.textRef, plan.indexTitle); } catch (error) { catalog = []; }
+      const names = [];
+      catalog.forEach(function (version) {
+        if (sefariaVersionRole_(version) !== 'en' || !sectionCoverageLanguageMatches_(version, language)) return;
+        const family = String(version.languageFamilyName || '').trim().toLowerCase();
+        if (family && family.indexOf('|') < 0 && names.indexOf(family) < 0) names.push(family);
+      });
+      families[plan.indexTitle] = names;
+    }
+    targets.push({ index: i, plan: plan, selectors: ['primary'].concat(families[plan.indexTitle].map(function (family) {
+      return family + '|all';
+    })) });
+  });
+  if (!targets.length) return result;
+
+  let responses;
+  try {
+    responses = fetchAll(targets.map(function (target) {
+      return { url: sefariaV3TextsUrl_(target.plan.textRef, target.selectors, 'text_only'), muteHttpExceptions: true };
+    }));
+  } catch (error) {
+    result.incomplete = true;
+    return result;
+  }
+
+  targets.forEach(function (target, n) {
+    const section = sections[target.index];
+    const response = responses && responses[n];
+    const status = response ? response.getResponseCode() : 0;
+    const payload = status >= 200 && status < 300 ? parseJsonOrNull_(response.getContentText()) : null;
+    if (!payload || payload.error || payload.ref !== target.plan.textRef || payload.indexTitle !== target.plan.indexTitle ||
+        !Array.isArray(payload.versions)) {
+      result.incomplete = true;
+      return;
+    }
+    const source = payload.versions.filter(function (v) { return v && sefariaVersionRole_(v) === 'he'; })[0];
+    const translations = payload.versions.filter(function (v) {
+      return v && typeof v.versionTitle === 'string' && v.versionTitle &&
+        sefariaVersionRole_(v) === 'en' && sectionCoverageLanguageMatches_(v, language);
+    });
+    // The places a translation must fill: where the primary edition has text,
+    // or, with no primary text, where any of the language's editions has.
+    const required = {};
+    if (source) sectionCoverageTextPaths_(source.text, '', required);
+    if (!Object.keys(required).length) {
+      translations.forEach(function (v) { sectionCoverageTextPaths_(v.text, '', required); });
+    }
+    const places = Object.keys(required);
+    section.checked = true;
+    section.segments = places.length;
+    section.indexTitle = String(payload.indexTitle);
+    section.categories = (Array.isArray(payload.categories) ? payload.categories : []).filter(function (c) {
+      return typeof c === 'string';
+    });
+    translations.forEach(function (v) {
+      const has = {};
+      sectionCoverageTextPaths_(v.text, '', has);
+      const covered = places.filter(function (path) { return has[path]; }).length;
+      if (!covered) return;
+      section.editions[v.versionTitle] = Math.max(section.editions[v.versionTitle] || 0, covered);
+      const priority = Number(v.priority) || 0;
+      if (!(v.versionTitle in result.priority) || priority > result.priority[v.versionTitle]) {
+        result.priority[v.versionTitle] = priority;
+      }
+    });
+  });
+  return result;
+}
+
+/** An edition in the language `code` ("en": English, also by family name). */
+function sectionCoverageLanguageMatches_(version, code) {
+  const actual = String(version.actualLanguage || '').toLowerCase();
+  if (actual) return actual === code;
+  return code === 'en' && String(version.languageFamilyName || '').toLowerCase() === 'english';
+}
+
+/** Every place in a text_only text (nested arrays) that has words, by its path. */
+function sectionCoverageTextPaths_(value, path, out) {
+  if (Array.isArray(value)) {
+    value.forEach(function (item, i) { sectionCoverageTextPaths_(item, path + '.' + i, out); });
+    return;
+  }
+  if (versionHasText_(value)) out[path || '.'] = true;
 }
 
 /** Resolve a batch's metadata, following complex default nodes at most 4 times. */
@@ -556,6 +1178,13 @@ function resolveSefariaRefPlansBatch_(refs, fetchAll) {
       if (!plan) return;
       const indexTitle = plan.indexTitle || (plan.resolved && plan.resolved.indexTitle) || '';
       if (item.indexTitle && indexTitle && item.indexTitle !== indexTitle) return;
+      // A batch reads a part above the section from its first section (a
+      // preview, a translation check) and keeps the part as the ref found.
+      if (plan.whole) {
+        plan = plan.fallbackRef
+          ? { indexTitle: plan.indexTitle, textRef: plan.fallbackRef, wholeOf: plan.whole.ref, wholeHeRef: plan.whole.heRef }
+          : { indexTitle: plan.indexTitle, textRef: plan.textRef };
+      }
       if (plan.nextRef) {
         if (item.visited.indexOf(plan.nextRef) >= 0) return;
         following.push({
@@ -753,14 +1382,77 @@ function normalizeSefariaV3TextResponse_(payload, versions) {
   data.translationVersion = en ? metadata(en) : null;
   if (he && he.sources) data.heSources = he.sources;
   if (en && en.sources) data.sources = en.sources;
-  return data;
+  return flattenSpanningSections_(data);
+}
+
+/**
+ * A range Sefaria nests deeper than sections of segments, a commentary's
+ * Rashi on Genesis 1:30-2:2 (chapters, then verses, then comments), becomes
+ * a list of its sections (here verses) in order, so every reader of `he` and
+ * `text` sees the shape a range of verses has. Each section keeps its
+ * address in `spanningSections`, read as [start, offset] per level from
+ * `spanningSectionLevel`, so its heading can name it whole ("Chapter 2,
+ * Verse 1"). The languages are walked together: a section one of them lacks
+ * stays, empty, in its place. A shape it cannot read is left as it came.
+ */
+function flattenSpanningSections_(data) {
+  if (!data || data.isSpanning !== true) return data;
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  const to = Array.isArray(data.toSections) ? data.toSections : [];
+  const depth = Number(data.textDepth) || (Array.isArray(data.sectionNames) ? data.sectionNames.length : 0);
+  let top = 0;
+  while (top < Math.min(sections.length, to.length) && String(sections[top]) === String(to[top])) top++;
+  const parent = depth - 2;
+  if (!(depth >= 3) || top >= parent) return data;
+  const keys = ['he', 'text', 'heSources', 'sources'].filter(function (key) { return Array.isArray(data[key]); });
+  const groups = {};
+  keys.forEach(function (key) { groups[key] = []; });
+  const addresses = [];
+  let readable = true;
+  function walk(nodes, level, address, first) {
+    if (!readable) return;
+    if (level === parent) {
+      keys.forEach(function (key, k) {
+        const node = nodes[k];
+        if (node !== undefined && node !== '' && !Array.isArray(node)) readable = false;
+        groups[key].push(Array.isArray(node) ? node : []);
+      });
+      addresses.push(address);
+      return;
+    }
+    if (nodes.some(function (node) { return node !== undefined && node !== '' && !Array.isArray(node); })) {
+      readable = false;
+      return;
+    }
+    const count = nodes.reduce(function (most, node) { return Math.max(most, Array.isArray(node) ? node.length : 0); }, 0);
+    const start = first && level + 1 < sections.length ? sections[level + 1] : null;
+    for (let i = 0; i < count; i++) {
+      walk(nodes.map(function (node) { return Array.isArray(node) ? node[i] : undefined; }),
+        level + 1, address.concat([[start, i]]), first && i === 0);
+    }
+  }
+  const count = keys.reduce(function (most, key) { return Math.max(most, data[key].length); }, 0);
+  for (let c = 0; c < count; c++) {
+    walk(keys.map(function (key) { return data[key][c]; }), top, [[sections[top], c]], c === 0);
+  }
+  if (!readable) return data;
+  const flat = Object.assign({}, data, { spanningSections: addresses, spanningSectionLevel: top });
+  keys.forEach(function (key) { flat[key] = groups[key]; });
+  return flat;
 }
 
 /** Fetch one exact reference; `properties` defaults to the stored preferences. */
 function fetchReference_(safeReference, versions, properties) {
   const plan = resolveSefariaTextRef_(safeReference, versions && versions.browseBook === true);
+  if (plan.unavailable) throw sefariaUnavailableError_();
   if (plan.resolved) return plan.resolved;
   if (!plan.textRef) return;
+  // A part too long to insert whole is never fetched whole: its callers say so.
+  if (plan.whole && wholeSectionSize_(plan.wholeSegments, 0) === 'tooLong') {
+    const info = wholeSectionInfo_(plan.whole, plan.wholeSegments, null);
+    return { ref: plan.textRef, heRef: '', indexTitle: plan.indexTitle, he: [], text: [], versions: [],
+      wholeSection: Object.assign(info, longSectionMessage_(info, false)) };
+  }
   const selectedVersions = resolveSefariaVersionSelectors_(plan.textRef, versions, plan.indexTitle);
   const url = sefariaTextsUrl_(plan.textRef, selectedVersions);
 
@@ -805,6 +1497,11 @@ function fetchReference_(safeReference, versions, properties) {
     data = applyPunctuationPreferences(data, userProperties);
     data = applyHebrewDivineNamePreferences(data, userProperties);
     applyEnglishDivineNamePreference(data, userProperties);
+    if (plan.whole) {
+      const info = wholeSectionInfo_(plan.whole, plan.wholeSegments, wholeSectionCharacters_(data));
+      data.wholeSection = Object.assign(info, longSectionMessage_(info, false));
+    }
+    if (plan.contentsNotice) data.contentsNotice = plan.contentsNotice;
     return data;
 
   } catch (error) {

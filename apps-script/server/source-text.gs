@@ -41,10 +41,19 @@ var SOURCE_COMMENTARY_EDITIONS_ = [
   { title: 'The Mishna with Obadiah Bartenura by Rabbi Shraga Silverstein', profile: 'bracketed', corpus: 'mishnah' }
 ];
 
-/** Whether a work's categories and title are where an edition was checked. */
+/**
+ * Whether a work's categories and title are where an edition was checked.
+ * Only the base text itself: a work in Sefaria's commentary collection
+ * (Rashi, Tosafot, Steinsaltz on a tractate) is filed deeper, under a
+ * category such as "Rishonim on Talmud" that never says "Commentary", and is
+ * a source of its own, never inline commentary to filter.
+ */
 function sourceCommentaryEditionFits_(entry, categories, book) {
+  // A Bavli tractate's categories are exactly ['Talmud', 'Bavli', 'Seder …']
+  // (all 37); its commentaries and the minor tractates are filed otherwise.
   if (entry.corpus === 'bavli') {
-    return categories[0] === 'Talmud' && categories[1] === 'Bavli' && categories.indexOf('Commentary') < 0;
+    return categories.length === 3 && categories[0] === 'Talmud' && categories[1] === 'Bavli' &&
+      /^Seder /.test(String(categories[2]));
   }
   // A Mishnah tractate's categories are exactly ['Mishnah', 'Seder …'];
   // commentaries on it (Bartenura, Rambam…) are filed deeper.

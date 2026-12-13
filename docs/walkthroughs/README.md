@@ -16,7 +16,11 @@ The end-user guide, [*Using Sefaria for Google Docs*](google-docs-walkthrough.md
 is the reference behind all five: every feature, in the order a user meets
 it. The same material is the add-on's in-app Help.
 
-The version under demo is **2.0.0, preference schema 38** (`docs/VERSION.json`
+[`narration/`](narration/README.md) holds narration scripts for a recorded
+tour of every tab of the walkthrough Google Doc, and the checklist for the
+short GIFs that go beside its steps.
+
+The version under demo is **2.0.0, preference schema 39** (`docs/VERSION.json`
 and the v2.0.0 entry in `docs/CHANGELOG.md`).
 *Help → About* should read **Current line: 2.0**.
 

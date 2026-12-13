@@ -30,6 +30,133 @@ is a fix; the second follows each style's tradition where readings differ.
   engine. Help → Transliteration styles explains both, and which styles follow
   which reading.
 
+### Several sections at once: Browse… and Select multiple
+
+- **New: Browse… opens a list of contents in the Library window.** Under
+  every table of contents in the sidebar (a book's, an amud's, a siddur's
+  tier), **Browse…** opens the Session Library window on a new **Contents**
+  tab, at the same list, twice as wide. A tier or a book's section opens its
+  own list there; a passage opens in the sidebar, as a Library entry does.
+- **New: Select multiple, in the Library window.** Ticked, clicks choose
+  entries of one list (Shift-click chooses a run), and **Send 3 to sidebar**
+  hands them to the sidebar, which shows what will be inserted, in order,
+  instead of a preview. Neighbours in the list go as one passage (*Line 7 –
+  Line 13* of an amud is *2a:7-13*, with Line by line rows), anything else
+  as a source of its own, each with its own title, citation and credit. At
+  most 20 at a time; *Whole …* and headings with tiers of their own aren't
+  chosen with others.
+- **New: All of a heading.** A siddur tier whose entries are all prayers
+  (two to twenty of them) starts its list with an entry for all of them, which
+  shows the same summary: *Blessings of the Shema* starts with *All of
+  Blessings of the Shema · 5 parts*. A tier with a heading among its entries
+  (*Preparatory Prayers* holds *Korbanot · 8 parts*) has none.
+- **How they are inserted.** **Add Source** fetches every section first and
+  checks each against **Display** (Translation needs a translation in each);
+  if any fails, nothing is written and the message names the section. Each is
+  inserted in Sefaria's primary edition for its original, with the translation
+  chosen for it (next item), and credited as such. Above the
+  same size limit as a whole part, summed (150 lines or 60,000 characters),
+  the sidebar asks first with **Insert all 3 sections**; above 600 lines or
+  250,000 characters it isn't inserted. Each section is recorded in **Recent**
+  as itself. Not in the Slides add-on yet: its sidebar has no **Browse…** and
+  no *All of …*.
+- **New: which translation each section gets (schema 39).** The summary
+  checks which translations, in the sidebar's translation language, Sefaria
+  has for each section, and names the one each will take. Preferences →
+  Insertion → **Several sections at once** chooses how:
+  - **The one with the most sections first** (the default): the translation
+    that has the most sections whole comes first, then the one with the most
+    of the rest, and so on. A section no translation has whole takes the one
+    with the most of it, and the summary says so (*1 of 2 passages
+    translated*).
+  - **Let me choose, in order**: the summary lists the translations with how
+    many sections each has (*4 of 5 sections, 1 in part*); click them in the
+    order you prefer. Each section takes the first one that has all of it.
+
+  A translation never fills another's gaps: each section is inserted in one
+  translation, under that translation's credit. A section with no translation
+  in the language inserts its original only with Original with Translation,
+  and blocks **Add Source** with Translation only, saying which. If Sefaria
+  can't say which translations it has, each section takes Sefaria's default,
+  as before, and the summary says so. If Sefaria sends a section in another
+  translation than the one chosen, nothing is inserted.
+- **Migration, schema 39.** Everyone gets *The one with the most sections
+  first*, the new behavior; a stored choice is kept. (Test copies of this
+  build numbered this step 37, then 38; a store one of them left there also
+  gets schema 37 and 38's search settings, each keeping a stored choice.) The setting is part of a
+  settings profile and of a settings file's *Text and layout* part. Nothing
+  else changes for existing users: until now, several sections at once
+  weren't available.
+- **Commentary shows only when a section's translation can use it.** With
+  several sections chosen, Insertion Options shows **Commentary** only when
+  one of the translations they take is an edition it can change (a tractate
+  in the William Davidson Edition); for Tosafot or Rashi it is hidden, its
+  choice kept, as for one passage. Until Sefaria has said which translations
+  the sections take, it stays shown.
+
+### Siddurim and other books with named parts, tier by tier
+
+- **Enhanced: a book with named parts lists one tier at a time.** *Siddur
+  Ashkenaz* shows *Weekday · 3 parts* (and its other parts); choosing it shows
+  *Shacharit*, *Minchah* and *Maariv*, and so on down to the prayers, instead
+  of one list of 456 prayers. A path line above the list (*Siddur Ashkenaz ›
+  Weekday › Shacharit*) goes back up, and a prayer opened from a tier has
+  **‹ Preparatory Prayers** above its preview. A part whose chapters are its
+  main text (*Tanya, Part I; Likkutei Amarim*) lists its named parts, then its
+  chapters. The tiers are read from Sefaria's index for the book and used only
+  when they match its table of contents entry for entry; otherwise the book's
+  contents are one list, as before. This works in the Slides add-on's sidebar
+  too.
+- **Fixed: a heading such as *Siddur Ashkenaz, Weekday, Shacharit, Preparatory
+  Prayers* couldn't be opened.** Typed or searched, it read as a heading with
+  no text of its own; it now opens at its tier. Opening a heading whole (all
+  its prayers at once) came with selecting several sections (above).
+- **Enhanced: every passage opened from a table of contents leads back to
+  it.** *Genesis 2*, opened from *Genesis*'s contents, has **‹ Genesis** above
+  its preview, as *Line 7* has **‹ Tosafot on Berakhot 2a** and a prayer its
+  tier. A whole chapter or amud keeps its own **‹ Contents of …**.
+
+### Commentary chapters and amudim: contents, and the whole part
+
+- **Enhanced: a commentary's chapter or amud lists its contents.** Searching
+  *Tosafot on Berakhot 2a* shows *Whole amud · 5 comments*, then each line
+  of Gemara that has a comment (*Line 1*, *Line 7*, *Line 10 · 2 comments*,
+  *Line 13*); *Rashi on Genesis 1* shows *Whole chapter · 55 comments* and its
+  verses with comments. Choosing *2a* in *Tosafot on Berakhot*'s table of
+  contents opens the same list, and **‹** goes back to the book. The whole
+  part is fetched as one passage, from its first to its last line or verse
+  with text, and Line by line heads each row with its verse or line. Texts
+  with two levels (Genesis, Berakhot) open a chapter or amud as before. This
+  works in the Slides add-on's sidebar too.
+- **Enhanced: long whole parts ask first.** Above 150 comments or 60,000
+  characters the sidebar says how long the part is (*Or HaChaim on Genesis 1
+  is 121 comments, about 165,000 characters…*) and keeps **Add Source**
+  disabled until **Insert all 121 comments** is ticked; choosing verses from
+  its contents works as well. Above 600 comments or 250,000 characters it is
+  not offered whole. These two sizes are provisional until they are measured
+  in a live document.
+- **Fixed: Link Texts and Insert Source from Selection inserted only a
+  commentary chapter's first verse.** A citation of *Rashi on Genesis 1*
+  inserted Rashi on Genesis 1:1 alone, without saying so. It now inserts the
+  whole chapter; a long one's row says how long and offers **Insert all**,
+  and unticked it is linked but not inserted, which the summary reports. With
+  *Just link and report a count*, a long one is linked and the report says it
+  wasn't inserted.
+- **Fixed: a part whose contents can't be read opened its first verse
+  silently.** It still opens there, and the sidebar or the summary now names
+  what was opened.
+- **A commentary text is never filtered as inline commentary.** Rashi,
+  Tosafot, Steinsaltz on a tractate and the rest of Sefaria's commentaries
+  are sources of their own; the **Commentary** setting acts only on
+  explanation woven into a translation of the text itself, in the editions
+  Help lists. Each of those editions now matches only its base work's own
+  categories. The Talmud rule used to exclude only works filed under a
+  category called *Commentary*, which Sefaria never uses (Tosafot is filed
+  under *Rishonim on Talmud*); it now takes a tractate of the Babylonian
+  Talmud alone. No commentary or minor tractate has a William Davidson
+  edition today, so no inserted text changes; this keeps it so if one is
+  ever added.
+
 ### Search enhancements
 
 These change how the Texts tab's search works. They are improvements to the
@@ -86,6 +213,39 @@ search, not repairs.
 
 ### Fixes
 
+- **A commentary's comments were numbered from its verse's number.** With
+  Line numbers on, *Rashi on Genesis 1:4* numbered its comments (4), (5)…
+  They are now numbered from 1 in each verse, or from the comment a passage
+  starts at (*Rashi on Genesis 1:4:2-3* from 2). Verses are numbered as
+  before.
+- **A commentary range across chapters inserted out of shape.** Sefaria sends
+  *Rashi on Genesis 1:30-2:2* by chapter, then verse, then comment; the add-on
+  read it as a range of verses, so a verse with no comment showed as an
+  empty numbered line and a verse's comments ran together. Such a range (and
+  a whole range of chapters, such as *Rashi on Genesis 1-2*) now goes in verse
+  by verse, each headed with its chapter: *Chapter 1, Verse 31*,
+  *Chapter 2, Verse 2*. A verse with no comment is left out, as in a range
+  within one chapter.
+- **Headings in a commentary range named the wrong section, and Hebrew
+  headings always said פרק.** With Line numbers on, a range is headed where
+  each section starts. *Rashi on Genesis 1:1-31* was headed *Chapter 1,
+  Chapter 2, Chapter 4*, and *Tosafot on Berakhot 2a:1-13* *Daf 2a, Daf 5a,
+  Daf 6b*: they are verses 1, 2 and 4, and lines 1, 7 and 10. The heading now
+  names the level Sefaria divides the range by: *Verse 4*, *Line 7*. Sefaria
+  no longer sends the sections' Hebrew names, so every Hebrew heading read
+  *פרק*, a Talmud range's too (*פרק ב ע״א*); they are now named in Hebrew
+  from Sefaria's own terms (*דף ב ע״א*, *פסוק ד*, *שורה ז*). A name with no
+  known Hebrew is written in English rather than as another name. Ranges
+  across chapters (*Genesis 1:31-2:1*) are headed as before.
+
+- **Line by line showed for a passage of one line, such as a single Tosafot
+  comment.** Searching *Tosafot on Berakhot 2a* opens its first comment,
+  2a:1, which Sefaria gives as one segment. The switch showed but had
+  nothing to pair: side by side it made the same single row, and Stacked it
+  only moved the translation's title up beside the Hebrew title. It is now
+  hidden for a one-line passage, as it already was for a single verse, and
+  such a passage is inserted as with Line by line off. Your choice is kept
+  for the next passage with more than one line.
 - **The *Searching Sefaria…* card appeared up and to the left of the result
   list**, half off the sidebar, then jumped into place a moment later. It
   borrowed the insert overlay's entrance animation, which centres that card
@@ -209,6 +369,18 @@ search, not repairs.
 These update the repository's documents and the add-on's Help text; nothing
 else in the add-on changes.
 
+- **Commentary, commentary texts and Notes told apart.** Help (*Which
+  editions support Commentary?*, the Commentary row, the commentary-contents
+  callout, Troubleshooting), the README, the Google Docs walkthrough, the
+  edition survey and the Texts v3 migration notes now say that a commentary
+  text such as Rashi is a source of its own and never filtered by the
+  Commentary setting, which acts on explanation woven into a translation;
+  Notes is an edition's marked footnotes in any text. The walkthrough gains
+  *Commentary texts, and several sections at once*, and its Preferences
+  tables the *Several sections at once* setting.
+- **What the branch did, in one place.** `docs/contents-navigation-plan.md`
+  starts with a summary of the problem, what was built and the decisions
+  taken.
 - **README: setting up.** *Try it before it is published* starts with the
   commands to download the code (`git clone`, or the ZIP). A new
   *Development tools* section lists every tool the README and the
