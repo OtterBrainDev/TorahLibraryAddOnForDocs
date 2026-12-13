@@ -6,13 +6,34 @@
 
 $('#run-sefaria').off('click').on('click', runUnifiedQuery);
 
+// How long the reader must stop typing before the search runs by itself,
+// from Preferences → Search → Advanced (`search_typing_pause`: milliseconds,
+// or "enter" for no search until Enter). The default suits someone who types
+// slowly or looks at the keys, so a search doesn't start between letters:
+// 320 ms searched after the first two. Enter and the search button always
+// search at once. The server's list is SEARCH_TYPING_PAUSES_ (preferences.gs).
+var SEARCH_TYPING_PAUSE_MS = 800;
+var SEARCH_TYPING_PAUSE_CHOICES_MS = [400, 800, 1200, 1600];
+
+// The pause in milliseconds, or null when only Enter searches. Anything the
+// Preferences menu cannot hold is the default.
+function searchTypingPauseMs() {
+  var stored = String((effectivePreferences || {}).search_typing_pause || '').trim();
+  if (stored === 'enter') return null;
+  var ms = Number(stored);
+  return SEARCH_TYPING_PAUSE_CHOICES_MS.indexOf(ms) >= 0 ? ms : SEARCH_TYPING_PAUSE_MS;
+}
+
 // Debounced unified search replaces legacy autocomplete dropdown.
 $('.input').on('input', function () {
   var value = $(this).val() || '';
   if (searchDebounceHandle) clearTimeout(searchDebounceHandle);
+  searchDebounceHandle = null;
+  var pause = searchTypingPauseMs();
+  if (pause === null) return;
   searchDebounceHandle = setTimeout(function () {
     if ((value || '').trim().length >= 2) runUnifiedQuery({ fromTyping: true });
-  }, 320);
+  }, pause);
 });
 
 $('.input').on('keydown', function (event) {
